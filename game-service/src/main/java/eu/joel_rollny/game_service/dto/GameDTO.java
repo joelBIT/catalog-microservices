@@ -1,0 +1,22 @@
+package eu.joel_rollny.game_service.dto;
+
+import eu.joel_rollny.game_service.domain.GameCategory;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+
+import java.time.LocalDate;
+
+public record GameDTO(
+        @Positive long id,
+        @NotBlank String title,
+        @Positive int players,
+        @NotBlank String publisher,
+        @NotBlank String developer,
+        @NotBlank String cover,
+        @NotBlank String description,
+        @Enumerated(EnumType.STRING) GameCategory category,
+        @NotNull LocalDate releaseDate) {
+}
