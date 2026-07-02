@@ -91,7 +91,7 @@ public class Game {
         this.cover = cover;
     }
 
-    public boolean isRom() {
+    public boolean hasRom() {
         return rom;
     }
 

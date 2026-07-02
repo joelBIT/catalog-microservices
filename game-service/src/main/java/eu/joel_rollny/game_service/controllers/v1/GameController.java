@@ -21,6 +21,16 @@ public class GameController {
         return gameService.getGames(pageNumber, pageSize);
     }
 
+    @PutMapping
+    public GameDTO updateGame(@RequestBody GameDTO game) {
+        return gameService.updateGame(game);
+    }
+
+    @PostMapping
+    public GameDTO createGame(@RequestBody GameDTO game) {
+        return gameService.createGame(game);
+    }
+
     @GetMapping("/{game_id}")
     public GameDTO getGame(@PathVariable("game_id") Long id) {
         return gameService.getGameById(id);

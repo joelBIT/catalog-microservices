@@ -24,8 +24,32 @@ public class GameMapper {
                 game.getDeveloper(),
                 coversUrl + game.getCover(),
                 game.getDescription(),
+                game.hasRom(),
                 game.getCategory(),
                 game.getReleaseDate()
         );
+    }
+
+    /**
+     * The isNew boolean is true if the GameDTO is for a newly created game that does not
+     * exist yet in the database, and false if the game exists in the database and is therefore
+     * updated. The game has an ID if it already exists.
+     */
+    public Game map(GameDTO game, boolean isNew) {
+        Game mappedGame = new Game();
+        if (!isNew) {
+            mappedGame.setId(game.getId());     // Only add ID for games that already exists
+        }
+        mappedGame.setDescription(game.getDescription());
+        mappedGame.setPublisher(game.getPublisher());
+        mappedGame.setDeveloper(game.getDeveloper());
+        mappedGame.setPlayers(game.getPlayers());
+        mappedGame.setTitle(game.getTitle());
+        mappedGame.setCategory(game.getCategory());
+        mappedGame.setCover(game.getCover());
+        mappedGame.setRom(game.hasRom());
+        mappedGame.setReleaseDate(game.getReleaseDate());
+
+        return mappedGame;
     }
 }

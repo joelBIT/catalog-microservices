@@ -56,7 +56,14 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public void saveGame(Game game) {
-        gameRepository.save(game);
+    public GameDTO createGame(GameDTO game) {
+        Game createdGame = gameRepository.save(gameMapper.map(game, true));
+        return gameMapper.map(createdGame);
+    }
+
+    @Override
+    public GameDTO updateGame(GameDTO game) {
+        Game updatedGame = gameRepository.save(gameMapper.map(game, false));
+        return gameMapper.map(updatedGame);
     }
 }

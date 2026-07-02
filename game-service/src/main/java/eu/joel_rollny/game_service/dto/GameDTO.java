@@ -17,6 +17,7 @@ public record GameDTO(
         @NotBlank String developer,
         @NotBlank String cover,
         @NotBlank String description,
+        boolean rom,
         @Enumerated(EnumType.STRING) GameCategory category,
         @NotNull LocalDate releaseDate) {
 
@@ -45,4 +46,8 @@ public record GameDTO(
     public String getCover() { return this.cover; }
 
     public LocalDate getReleaseDate() { return this.releaseDate; }
+
+    public boolean hasRom() {
+        return this.rom;
+    }
 }
