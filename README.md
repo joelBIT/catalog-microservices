@@ -1,0 +1,1 @@
+# The 8-bit Catalog Microservices backend       [![Java CI with Maven](https://github.com/joelBIT/catalog-microservices/actions/workflows/maven.yml/badge.svg)](https://github.com/joelBIT/catalog-microservices/actions/workflows/maven.yml)
