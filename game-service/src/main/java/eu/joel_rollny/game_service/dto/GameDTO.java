@@ -19,4 +19,20 @@ public record GameDTO(
         @NotBlank String description,
         @Enumerated(EnumType.STRING) GameCategory category,
         @NotNull LocalDate releaseDate) {
+
+    public Long getId() {
+        return this.id;
+    }
+
+    public String getTitle() {
+        return this.title;
+    }
+
+    public int getPlayers() {
+        return this.players;
+    }
+
+    public String getDescription() {
+        return this.description;
+    }
 }
