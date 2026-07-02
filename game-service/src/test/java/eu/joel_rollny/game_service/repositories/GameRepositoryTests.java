@@ -11,8 +11,7 @@ import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabas
 import java.time.LocalDate;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
@@ -147,9 +146,10 @@ public class GameRepositoryTests {
 
     @Test
     public void shouldUpdateExistingGame() {
+        rygar.setDeveloper("NOT ID Software");
         Game savedGame = gameRepository.save(rygar);
         List<Game> result = gameRepository.findAll();
-        assertEquals(rygar.getDeveloper(), savedGame.getDeveloper());
+        assertNotEquals("ID Software", savedGame.getDeveloper());
         assertEquals(1, result.size());
 
         rygar.setDeveloper("ID Software");

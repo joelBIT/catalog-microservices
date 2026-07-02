@@ -1,7 +1,6 @@
 package eu.joel_rollny.game_service.dto;
 
 import eu.joel_rollny.game_service.domain.GameCategory;
-import eu.joel_rollny.game_service.exceptions.NotFoundException;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.NotBlank;

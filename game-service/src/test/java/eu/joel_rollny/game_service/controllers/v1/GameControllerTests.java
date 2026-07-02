@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
+import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
 import java.util.Collections;
@@ -33,6 +34,8 @@ public class GameControllerTests {
 
     @MockitoBean
     private GameService gameService;
+
+    ObjectMapper objectMapper = new ObjectMapper();
 
     private final String GAMES_URL = "/api/v1/games";
     private GameDTO gameDTO;
@@ -74,5 +77,27 @@ public class GameControllerTests {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.publisher", CoreMatchers.is(gameDTO.getPublisher())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.players", CoreMatchers.is(gameDTO.getPlayers())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.releaseDate", CoreMatchers.is(gameDTO.getReleaseDate().toString())));
+    }
+
+    @Test
+    public void shouldReturnCreatedGame() throws Exception {
+        when(gameService.createGame(gameDTO)).thenReturn(gameDTO);
+
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.post(GAMES_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(gameDTO)));
+
+        response.andExpect(MockMvcResultMatchers.status().isCreated());
+    }
+
+    @Test
+    public void shouldReturnUpdatedGame() throws Exception {
+        when(gameService.createGame(gameDTO)).thenReturn(gameDTO);
+
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.put(GAMES_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(gameDTO)));
+
+        response.andExpect(MockMvcResultMatchers.status().isOk());
     }
 }
