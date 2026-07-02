@@ -6,6 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
+
 @Component
 public class GameMapper {
     private final String coversUrl;
@@ -17,7 +19,7 @@ public class GameMapper {
 
     public GameDTO map(Game game) {
         return new GameDTO(
-                game.getId(),
+                Optional.of(game.getId()),
                 game.getTitle(),
                 game.getPlayers(),
                 game.getPublisher(),

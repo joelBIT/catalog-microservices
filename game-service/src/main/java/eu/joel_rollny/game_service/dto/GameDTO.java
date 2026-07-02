@@ -1,6 +1,7 @@
 package eu.joel_rollny.game_service.dto;
 
 import eu.joel_rollny.game_service.domain.GameCategory;
+import eu.joel_rollny.game_service.exceptions.NotFoundException;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.NotBlank;
@@ -8,9 +9,10 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
 public record GameDTO(
-        @Positive long id,
+        @Positive Optional<Long> id,
         @NotBlank String title,
         @Positive int players,
         @NotBlank String publisher,
@@ -22,7 +24,7 @@ public record GameDTO(
         @NotNull LocalDate releaseDate) {
 
     public Long getId() {
-        return this.id;
+        return this.id.orElse(null);
     }
 
     public String getTitle() {

@@ -134,4 +134,28 @@ public class GameRepositoryTests {
         assertEquals(1, result.size());
     }
 
+    @Test
+    public void shouldPersistNewGame() {
+        List<Game> result = gameRepository.findByDeveloper("ID Software");
+        assertEquals(0, result.size());
+
+        rygar.setDeveloper("ID Software");
+        gameRepository.save(rygar);
+        result = gameRepository.findByDeveloper("ID Software");
+        assertEquals(1, result.size());
+    }
+
+    @Test
+    public void shouldUpdateExistingGame() {
+        Game savedGame = gameRepository.save(rygar);
+        List<Game> result = gameRepository.findAll();
+        assertEquals(rygar.getDeveloper(), savedGame.getDeveloper());
+        assertEquals(1, result.size());
+
+        rygar.setDeveloper("ID Software");
+        Game updatedGame = gameRepository.save(rygar);
+        result = gameRepository.findAll();
+        assertEquals("ID Software", updatedGame.getDeveloper());
+        assertEquals(1, result.size());
+    }
 }
