@@ -35,4 +35,14 @@ public record GameDTO(
     public String getDescription() {
         return this.description;
     }
+
+    public String getDeveloper() { return this.developer; }
+
+    public String getPublisher() { return this.publisher; }
+
+    public GameCategory getCategory() { return this.category; }
+
+    public String getCover() { return this.cover; }
+
+    public LocalDate getReleaseDate() { return this.releaseDate; }
 }
