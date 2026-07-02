@@ -35,6 +35,7 @@
 		<java.version>17</java.version>
 		<spring-cloud.version>2025.1.2</spring-cloud.version>
 	</properties>
+	
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -99,6 +100,8 @@
 	</dependencyManagement>
 
 	<build>
+		<finalName>game-service</finalName>
+
 		<plugins>
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
