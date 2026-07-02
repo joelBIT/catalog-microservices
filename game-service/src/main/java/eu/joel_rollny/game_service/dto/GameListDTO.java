@@ -10,4 +10,16 @@ public record GameListDTO(
         @PositiveOrZero int pageNumber,
         @Positive int pageSize,
         @NotNull Set<GameDTO> games) {
+
+    public int getPageNumber() {
+        return this.pageNumber;
+    }
+
+    public int getPageSize() {
+        return this.pageSize;
+    }
+
+    public Set<GameDTO> getGames() {
+        return this.games;
+    }
 }
