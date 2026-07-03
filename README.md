@@ -5,4 +5,4 @@
 
 <br>
 
-# Review Service [![Review Service](https://github.com/joelBIT/catalog-microservices/actions/workflows/review-service.yml/badge.svg)](https://github.com/joelBIT/catalog-microservices/actions/workflows/review-service.yml)
+# Review Service [![Review Service CI](https://github.com/joelBIT/catalog-microservices/actions/workflows/review-service.yaml/badge.svg)](https://github.com/joelBIT/catalog-microservices/actions/workflows/review-service.yaml)
