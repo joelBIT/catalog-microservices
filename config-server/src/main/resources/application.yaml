@@ -1,5 +1,14 @@
 spring:
   application:
     name: config-server
+  cloud:
+    config:
+      server:
+        git:
+          uri: https://github.com/joelBIT/catalog-microservices-configs.git # config repository uri
+          default-label: main # branch to fetch
+          username: joelBIT
+          password: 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 # fine-grained token with ONLY read access to config files
+          clone-on-start: true
 server:
   port: 8888
