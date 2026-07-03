@@ -1,18 +1,5 @@
 spring:
   application:
-    name: game-service
+    name: game-service    # Should match the config filename in config server repo
   config:
     import: "optional:configserver:http://localhost:8888"
-  datasource:
-    url: jdbc:h2:mem:db;DB_CLOSE_DELAY=-1;
-    driverClassName: org.h2.Driver
-    username: sa
-    password: sa
-  jpa:
-    database-platform: org.hibernate.dialect.H2Dialect
-    defer-datasource-initialization: true
-    hibernate:
-      ddl-auto: create-drop
-
-covers:
-  url: "https://tnkcekyijuynctkddkwy.supabase.co/storage/v1/object/public/covers/"
