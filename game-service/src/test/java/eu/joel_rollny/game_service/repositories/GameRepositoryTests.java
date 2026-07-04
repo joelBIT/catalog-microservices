@@ -1,5 +1,6 @@
 package eu.joel_rollny.game_service.repositories;
 
+import eu.joel_rollny.game_service.domain.Company;
 import eu.joel_rollny.game_service.domain.Game;
 import eu.joel_rollny.game_service.domain.GameCategory;
 import org.junit.jupiter.api.BeforeEach;
@@ -9,6 +10,7 @@ import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -20,6 +22,9 @@ public class GameRepositoryTests {
     @Autowired
     private GameRepository gameRepository;
 
+    @Autowired
+    private CompanyRepository companyRepository;
+
     private final LocalDate releaseDate = LocalDate.now();
 
     private Game turtles;
@@ -27,6 +32,9 @@ public class GameRepositoryTests {
 
     @BeforeEach
     public void createGames() {
+        companyRepository.save(new Company("Capcom Co., Ltd.", Collections.emptySet(), Collections.emptySet()));
+        companyRepository.save(new Company("Another", Collections.emptySet(), Collections.emptySet()));
+
         this.turtles = new Game();
         turtles.setId(30L);
         turtles.setCategory(GameCategory.ACTION);
@@ -34,17 +42,20 @@ public class GameRepositoryTests {
         turtles.setPlayers(1);
         turtles.setTitle("Turtles");
         turtles.setDescription("Some old game");
-        turtles.setPublisher("Capcom Co., Ltd.");
-        turtles.setDeveloper("Another");
+        turtles.setPublisher(companyRepository.findByName("Capcom Co., Ltd."));
+        turtles.setDeveloper(companyRepository.findByName("Another"));
         turtles.setReleaseDate(releaseDate);
+        gameRepository.save(turtles);
 
         this.rygar = new Game();
+        companyRepository.save(new Company("Another company", Collections.emptySet(), Collections.emptySet()));
+        companyRepository.save(new Company("Not Capcom Co., Ltd.", Collections.emptySet(), Collections.emptySet()));
         rygar.setId(44L);
         rygar.setTitle("Rygar");
         rygar.setCategory(GameCategory.ADVENTURE);
-        rygar.setDeveloper("Another company");
+        rygar.setDeveloper(companyRepository.findByName("Another company"));
         rygar.setPlayers(1);
-        rygar.setPublisher("Not Capcom Co., Ltd.");
+        rygar.setPublisher(companyRepository.findByName("Not Capcom Co., Ltd."));
         rygar.setDescription("Very nice");
         rygar.setReleaseDate(releaseDate);
         rygar.setCover("rygar.jpg");
@@ -53,7 +64,6 @@ public class GameRepositoryTests {
     @Test
     public void shouldReturnAllGames() {
         gameRepository.save(rygar);
-        gameRepository.save(turtles);
         List<Game> result = gameRepository.findAll();
 
         assertNotNull(result);
@@ -78,84 +88,51 @@ public class GameRepositoryTests {
     }
 
     @Test
-    public void shouldReturnAllDevelopers() {
-        gameRepository.save(turtles);
-        gameRepository.save(rygar);
-
-        Game megaMan = new Game();
-        megaMan.setId(304L);
-        megaMan.setCategory(GameCategory.ACTION);
-        megaMan.setTitle("Mega man");
-        megaMan.setDeveloper("Another");
-
-        gameRepository.save(megaMan);
-
-        List<String> result = gameRepository.findDistinctDevelopers();
-
-        assertEquals(2, result.size());
-    }
-
-    @Test
-    public void shouldReturnAllPublishers() {
-        gameRepository.save(turtles);
-        gameRepository.save(rygar);
-
-        Game megaMan = new Game();
-        megaMan.setId(304L);
-        megaMan.setCategory(GameCategory.ACTION);
-        megaMan.setTitle("Mega man");
-        megaMan.setDeveloper("Another");
-
-        gameRepository.save(megaMan);
-
-        List<String> result = gameRepository.findDistinctPublishers();
-
-        assertEquals(3, result.size());
-    }
-
-    @Test
     public void shouldReturnGamesByPublisher() {
-        gameRepository.save(turtles);
-        gameRepository.save(rygar);
-
-        List<Game> result = gameRepository.findByPublisher(turtles.getPublisher());
+        List<Game> result = gameRepository.findByPublisherName(turtles.getPublisher().getName());
 
         assertEquals(1, result.size());
     }
 
     @Test
     public void shouldReturnGamesByDeveloper() {
-        gameRepository.save(turtles);
-        gameRepository.save(rygar);
-
-        List<Game> result = gameRepository.findByDeveloper(turtles.getDeveloper());
+        List<Game> result = gameRepository.findByDeveloperName(turtles.getDeveloper().getName());
 
         assertEquals(1, result.size());
     }
 
     @Test
     public void shouldPersistNewGame() {
-        List<Game> result = gameRepository.findByDeveloper("ID Software");
+        List<Game> result = gameRepository.findByDeveloperName("ID Software");
         assertEquals(0, result.size());
 
-        rygar.setDeveloper("ID Software");
+        Company developer = companyRepository.save(new Company("ID Software", Collections.emptySet(), Collections.emptySet()));
+        rygar.setDeveloper(developer);
         gameRepository.save(rygar);
-        result = gameRepository.findByDeveloper("ID Software");
+        result = gameRepository.findByDeveloperName("ID Software");
         assertEquals(1, result.size());
     }
 
     @Test
     public void shouldUpdateExistingGame() {
-        rygar.setDeveloper("NOT ID Software");
-        Game savedGame = gameRepository.save(rygar);
-        List<Game> result = gameRepository.findAll();
-        assertNotEquals("ID Software", savedGame.getDeveloper());
-        assertEquals(1, result.size());
+        assertEquals("Another company", rygar.getDeveloper().getName());
 
-        rygar.setDeveloper("ID Software");
+        rygar.setDeveloper(companyRepository.findByName("Capcom Co., Ltd."));
         Game updatedGame = gameRepository.save(rygar);
-        result = gameRepository.findAll();
-        assertEquals("ID Software", updatedGame.getDeveloper());
-        assertEquals(1, result.size());
+        assertEquals("Capcom Co., Ltd.", updatedGame.getDeveloper().getName());
+    }
+
+    @Test
+    public void shouldReturnAllDevelopers() {
+        List<String> result = companyRepository.getDevelopers();
+
+        assertEquals(4, result.size());
+    }
+
+    @Test
+    public void shouldReturnAllPublishers() {
+        List<String> result = companyRepository.getPublishers();
+
+        assertEquals(4, result.size());
     }
 }

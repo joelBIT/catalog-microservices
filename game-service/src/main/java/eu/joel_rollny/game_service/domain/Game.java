@@ -10,19 +10,6 @@ public class Game {
 
     public Game() {}
 
-    public Game(Long id, String title, int players, String publisher, String developer, String cover, boolean rom, String description, GameCategory category, LocalDate releaseDate) {
-        this.id = id;
-        this.title = title;
-        this.players = players;
-        this.publisher = publisher;
-        this.developer = developer;
-        this.cover = cover;
-        this.rom = rom;
-        this.description = description;
-        this.category = category;
-        this.releaseDate = releaseDate;
-    }
-
     @Id
     private Long id;    // Is assigned manually due to existing data being migrated and no new games will be added in the future. Thus, games already have given IDs and should not get new ones in this database.
 
@@ -30,8 +17,13 @@ public class Game {
     private String title;
 
     private int players;
-    private String publisher;
-    private String developer;
+
+    @ManyToOne
+    private Company publisher;
+
+    @ManyToOne
+    private Company developer;
+
     private String cover;
     private boolean rom;
 
@@ -67,19 +59,19 @@ public class Game {
         this.players = players;
     }
 
-    public String getPublisher() {
+    public Company getPublisher() {
         return publisher;
     }
 
-    public void setPublisher(String publisher) {
+    public void setPublisher(Company publisher) {
         this.publisher = publisher;
     }
 
-    public String getDeveloper() {
+    public Company getDeveloper() {
         return developer;
     }
 
-    public void setDeveloper(String developer) {
+    public void setDeveloper(Company developer) {
         this.developer = developer;
     }
 

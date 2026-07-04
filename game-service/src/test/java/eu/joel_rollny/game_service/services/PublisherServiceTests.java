@@ -1,8 +1,10 @@
 package eu.joel_rollny.game_service.services;
 
+import eu.joel_rollny.game_service.domain.Company;
 import eu.joel_rollny.game_service.domain.Game;
 import eu.joel_rollny.game_service.dto.GameDTO;
 import eu.joel_rollny.game_service.mappers.GameMapper;
+import eu.joel_rollny.game_service.repositories.CompanyRepository;
 import eu.joel_rollny.game_service.repositories.GameRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,8 +13,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.*;
@@ -23,44 +24,50 @@ public class PublisherServiceTests {
     @Mock
     private GameRepository gameRepository;
 
+    @Mock
+    private CompanyRepository companyRepository;
+
     @InjectMocks
     private PublisherServiceImpl publisherService;
 
     private final String COVERS_URL = "/covers-url/";
-    private final GameMapper gameMapper = new GameMapper(COVERS_URL);
+    private final GameMapper gameMapper = new GameMapper(COVERS_URL, companyRepository);
     private final Game game = new Game();
 
     @BeforeEach
     void setUp() {
-        publisherService = new PublisherServiceImpl(gameRepository, gameMapper);
+        publisherService = new PublisherServiceImpl(gameRepository, companyRepository, gameMapper);
         game.setId(3L);
         game.setTitle("Turtles");
-        game.setPublisher("Capcom Co., Ltd.");
+        Company publisher = new Company("Capcom", Collections.emptySet(), Collections.emptySet());
+        publisher.setId(3L);
+        game.setPublisher(publisher);
+        game.setDeveloper(new Company("Capcom Co., Ltd.", Collections.emptySet(), Collections.emptySet()));
         game.setDescription("Some old game");
     }
 
     @Test
     public void shouldReturnAllDistinctPublishers() {
         List<String> publishers = new ArrayList<>();
-        publishers.add("Capcom");
+        publishers.add(game.getPublisher().getName());
         publishers.add("Konami");
-        when(gameRepository.findDistinctPublishers()).thenReturn(publishers);
+        when(companyRepository.getPublishers()).thenReturn(publishers);
 
         List<String> result = publisherService.getPublishers();
 
         assertEquals(2, result.size());
-        verify(gameRepository, times(1)).findDistinctPublishers();
+        verify(companyRepository, times(1)).getPublishers();
     }
 
     @Test
     public void shouldReturnAllGamesByPublisher() {
         List<Game> games = new ArrayList<>();
         games.add(game);
-        when(gameRepository.findByPublisher(game.getPublisher())).thenReturn(games);
+        when(gameRepository.findByPublisherName(game.getPublisher().getName())).thenReturn(games);
 
-        List<GameDTO> result = publisherService.getGamesByPublisher(game.getPublisher());
+        List<GameDTO> result = publisherService.getGamesByPublisher(game.getPublisher().getName());
 
         assertEquals(1, result.size());
-        verify(gameRepository, times(1)).findByPublisher(game.getPublisher());
+        verify(gameRepository, times(1)).findByPublisherName(game.getPublisher().getName());
     }
 }

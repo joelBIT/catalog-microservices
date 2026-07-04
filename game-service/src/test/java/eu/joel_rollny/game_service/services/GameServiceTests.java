@@ -1,10 +1,12 @@
 package eu.joel_rollny.game_service.services;
 
+import eu.joel_rollny.game_service.domain.Company;
 import eu.joel_rollny.game_service.domain.Game;
 import eu.joel_rollny.game_service.domain.GameCategory;
 import eu.joel_rollny.game_service.dto.GameDTO;
 import eu.joel_rollny.game_service.dto.GameListDTO;
 import eu.joel_rollny.game_service.mappers.GameMapper;
+import eu.joel_rollny.game_service.repositories.CompanyRepository;
 import eu.joel_rollny.game_service.repositories.GameRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
+import java.util.Collections;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -28,26 +31,28 @@ public class GameServiceTests {
     @Mock
     private GameRepository gameRepository;
 
+    @Mock
+    private CompanyRepository companyRepository;        // Is injected in GameMapper so do not remove
+
     @InjectMocks
     private GameServiceImpl gameService;
 
-    private final String COVERS_URL = "/covers-url/";
-    private final GameMapper gameMapper = new GameMapper(COVERS_URL);
-    private final LocalDate releaseDate = LocalDate.now();
+    @InjectMocks
+    private GameMapper gameMapper;
 
-    private Game game;
+    private final LocalDate releaseDate = LocalDate.now();
+    private final Game game = new Game();
 
     @BeforeEach
     void setUp() {
         gameService = new GameServiceImpl(gameRepository, gameMapper);
 
-        game = new Game();
         game.setId(3L);
         game.setCategory(GameCategory.ACTION);
         game.setTitle("Turtles");
         game.setDescription("Some old game");
-        game.setDeveloper("Another");
-        game.setPublisher("Capcom Co., Ltd.");
+        game.setDeveloper(new Company("Another", Collections.emptySet(), Collections.emptySet()));
+        game.setPublisher(new Company("Capcom Co., Ltd.", Collections.emptySet(), Collections.emptySet()));
         game.setPlayers(1);
         game.setCover("turtles.jpg");
     }
