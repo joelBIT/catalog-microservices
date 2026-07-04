@@ -1,9 +1,7 @@
 package eu.joel_rollny.game_service.mappers;
 
-import eu.joel_rollny.game_service.domain.Company;
 import eu.joel_rollny.game_service.domain.Game;
 import eu.joel_rollny.game_service.dto.GameDTO;
-import eu.joel_rollny.game_service.repositories.CompanyRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
@@ -13,12 +11,10 @@ import java.util.Optional;
 @Component
 public class GameMapper {
     private final String coversUrl;
-    private final CompanyRepository companyRepository;
 
     @Autowired
-    public GameMapper(@Value("${covers.url}") String coversUrl, CompanyRepository companyRepository) {
+    public GameMapper(@Value("${covers.url}") String coversUrl) {
         this.coversUrl = coversUrl;
-        this.companyRepository = companyRepository;
     }
 
     public GameDTO map(Game game) {
@@ -26,8 +22,8 @@ public class GameMapper {
                 Optional.of(game.getId()),
                 game.getTitle(),
                 game.getPlayers(),
-                game.getPublisher().getName(),
-                game.getDeveloper().getName(),
+                game.getPublisher(),
+                game.getDeveloper(),
                 coversUrl + game.getCover(),
                 game.getDescription(),
                 game.hasRom(),
@@ -47,10 +43,8 @@ public class GameMapper {
             mappedGame.setId(game.getId());     // Only add ID for games that already exists
         }
         mappedGame.setDescription(game.getDescription());
-        Company publisher = companyRepository.findByName(game.getPublisher());
-        mappedGame.setPublisher(publisher);
-        Company developer = companyRepository.findByName(game.getDeveloper());
-        mappedGame.setDeveloper(developer);
+        mappedGame.setPublisher(game.getPublisher());
+        mappedGame.setDeveloper(game.getDeveloper());
         mappedGame.setPlayers(game.getPlayers());
         mappedGame.setTitle(game.getTitle());
         mappedGame.setCategory(game.getCategory());

@@ -17,12 +17,8 @@ public class Game {
     private String title;
 
     private int players;
-
-    @ManyToOne
-    private Company publisher;
-
-    @ManyToOne
-    private Company developer;
+    private String publisher;
+    private String developer;
 
     private String cover;
     private boolean rom;
@@ -59,19 +55,19 @@ public class Game {
         this.players = players;
     }
 
-    public Company getPublisher() {
+    public String getPublisher() {
         return publisher;
     }
 
-    public void setPublisher(Company publisher) {
+    public void setPublisher(String publisher) {
         this.publisher = publisher;
     }
 
-    public Company getDeveloper() {
+    public String getDeveloper() {
         return developer;
     }
 
-    public void setDeveloper(Company developer) {
+    public void setDeveloper(String developer) {
         this.developer = developer;
     }
 
