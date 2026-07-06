@@ -7,7 +7,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -33,36 +32,36 @@ public class GameMapperTest {
         game.setPublisher("Capcom Co., Ltd.");
         game.setDescription("Some old game");
 
-        gameDTO = new GameDTO(Optional.of(3L), "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        gameDTO = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
     }
 
     @Test
     public void shouldConvertGameToGameDto() {
         GameDTO result = gameMapper.map(game);
 
-        assertEquals(game.getId(), result.getId());
-        assertEquals(game.getCategory(), result.getCategory());
-        assertEquals(game.getTitle(), result.getTitle());
-        assertEquals(game.getDescription(), result.getDescription());
-        assertEquals(game.getDeveloper(), result.getDeveloper());
-        assertEquals(game.getPublisher(), result.getPublisher());
-        assertEquals(game.getPlayers(), result.getPlayers());
-        assertEquals(COVERS_URL + game.getCover(), result.getCover());
-        assertEquals(game.getReleaseDate(), result.getReleaseDate());
+        assertEquals(game.getId(), result.id());
+        assertEquals(game.getCategory(), result.category());
+        assertEquals(game.getTitle(), result.title());
+        assertEquals(game.getDescription(), result.description());
+        assertEquals(game.getDeveloper(), result.developer());
+        assertEquals(game.getPublisher(), result.publisher());
+        assertEquals(game.getPlayers(), result.players());
+        assertEquals(COVERS_URL + game.getCover(), result.cover());
+        assertEquals(game.getReleaseDate(), result.releaseDate());
     }
 
     @Test
     public void shouldConvertGameDtoToGame() {
-        Game result = gameMapper.map(gameDTO, false);
+        Game result = gameMapper.map(gameDTO);
 
-        assertEquals(gameDTO.getId(), result.getId());
-        assertEquals(gameDTO.getCategory(), result.getCategory());
-        assertEquals(gameDTO.getTitle(), result.getTitle());
-        assertEquals(gameDTO.getDescription(), result.getDescription());
-        assertEquals(gameDTO.getDeveloper(), result.getDeveloper());
-        assertEquals(gameDTO.getPublisher(), result.getPublisher());
-        assertEquals(gameDTO.getPlayers(), result.getPlayers());
-        assertEquals(gameDTO.getCover(), result.getCover());
-        assertEquals(gameDTO.getReleaseDate(), result.getReleaseDate());
+        assertEquals(gameDTO.id(), result.getId());
+        assertEquals(gameDTO.category(), result.getCategory());
+        assertEquals(gameDTO.title(), result.getTitle());
+        assertEquals(gameDTO.description(), result.getDescription());
+        assertEquals(gameDTO.developer(), result.getDeveloper());
+        assertEquals(gameDTO.publisher(), result.getPublisher());
+        assertEquals(gameDTO.players(), result.getPlayers());
+        assertEquals(gameDTO.cover(), result.getCover());
+        assertEquals(gameDTO.releaseDate(), result.getReleaseDate());
     }
 }

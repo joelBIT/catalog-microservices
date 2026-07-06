@@ -1,6 +1,7 @@
 package eu.joel_rollny.game_service.controllers.v1;
 
 import eu.joel_rollny.game_service.domain.GameCategory;
+import eu.joel_rollny.game_service.dto.CreateGameDTO;
 import eu.joel_rollny.game_service.dto.GameDTO;
 import eu.joel_rollny.game_service.dto.GameListDTO;
 import eu.joel_rollny.game_service.services.GameService;
@@ -21,9 +22,8 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
 import java.util.Collections;
-import java.util.Optional;
 
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @WebMvcTest(GameController.class)
 @ExtendWith(MockitoExtension.class)
@@ -35,15 +35,14 @@ public class GameControllerTests {
     @MockitoBean
     private GameService gameService;
 
-    ObjectMapper objectMapper = new ObjectMapper();
-
+    private final ObjectMapper objectMapper = new ObjectMapper();
     private final String GAMES_URL = "/api/v1/games";
     private GameDTO gameDTO;
     private final LocalDate releaseDate = LocalDate.now();
 
     @BeforeEach
     void createGame() {
-        gameDTO = new GameDTO(Optional.of(3L), "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        gameDTO = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
     }
 
     @Test
@@ -58,7 +57,7 @@ public class GameControllerTests {
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.games.size()", CoreMatchers
-                        .is(gameListDTO.getGames().size())));
+                        .is(gameListDTO.games().size())));
     }
 
     @Test
@@ -69,35 +68,37 @@ public class GameControllerTests {
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.title", CoreMatchers.is(gameDTO.getTitle())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.description", CoreMatchers.is(gameDTO.getDescription())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.category", CoreMatchers.is(gameDTO.getCategory().toString())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.cover", CoreMatchers.is(gameDTO.getCover())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.developer", CoreMatchers.is(gameDTO.getDeveloper())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.publisher", CoreMatchers.is(gameDTO.getPublisher())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.players", CoreMatchers.is(gameDTO.getPlayers())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.releaseDate", CoreMatchers.is(gameDTO.getReleaseDate().toString())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.title", CoreMatchers.is(gameDTO.title())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.description", CoreMatchers.is(gameDTO.description())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.category", CoreMatchers.is(gameDTO.category().toString())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.cover", CoreMatchers.is(gameDTO.cover())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.developer", CoreMatchers.is(gameDTO.developer())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.publisher", CoreMatchers.is(gameDTO.publisher())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.players", CoreMatchers.is(gameDTO.players())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.releaseDate", CoreMatchers.is(gameDTO.releaseDate().toString())));
     }
 
     @Test
     public void shouldReturnCreatedGame() throws Exception {
-        when(gameService.createGame(gameDTO)).thenReturn(gameDTO);
+        CreateGameDTO newGame = new CreateGameDTO( "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        when(gameService.createGame(newGame)).thenReturn(gameDTO);
 
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.post(GAMES_URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(gameDTO)));
 
-        response.andExpect(MockMvcResultMatchers.status().isCreated());
+        response.andExpect(MockMvcResultMatchers.status().isCreated())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.id", CoreMatchers.is((int) gameDTO.id())));
+        verify(gameService, times(1)).createGame(newGame);
     }
 
     @Test
     public void shouldReturnUpdatedGame() throws Exception {
-        when(gameService.createGame(gameDTO)).thenReturn(gameDTO);
-
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.put(GAMES_URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(gameDTO)));
 
         response.andExpect(MockMvcResultMatchers.status().isOk());
+        verify(gameService, times(1)).updateGame(gameDTO);
     }
 }

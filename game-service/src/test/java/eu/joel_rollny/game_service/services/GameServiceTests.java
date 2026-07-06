@@ -2,6 +2,7 @@ package eu.joel_rollny.game_service.services;
 
 import eu.joel_rollny.game_service.domain.Game;
 import eu.joel_rollny.game_service.domain.GameCategory;
+import eu.joel_rollny.game_service.dto.CreateGameDTO;
 import eu.joel_rollny.game_service.dto.GameDTO;
 import eu.joel_rollny.game_service.dto.GameListDTO;
 import eu.joel_rollny.game_service.mappers.GameMapper;
@@ -55,10 +56,10 @@ public class GameServiceTests {
 
         GameDTO result = gameService.getGameById(game.getId());
 
-        assertEquals(game.getId(), result.getId());
-        assertEquals(game.getDescription(), result.getDescription());
-        assertEquals(game.getPlayers(), result.getPlayers());
-        assertEquals(game.getTitle(), result.getTitle());
+        assertEquals(game.getId(), result.id());
+        assertEquals(game.getDescription(), result.description());
+        assertEquals(game.getPlayers(), result.players());
+        assertEquals(game.getTitle(), result.title());
         verify(gameRepository, times(1)).findById(game.getId());
     }
 
@@ -77,7 +78,7 @@ public class GameServiceTests {
     public void shouldReturnCreatedGame() {
         when(gameRepository.save(any(Game.class))).thenReturn(game);
 
-        GameDTO gameDTO = new GameDTO(Optional.empty(), "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        CreateGameDTO gameDTO = new CreateGameDTO( "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
         GameDTO result = gameService.createGame(gameDTO);
 
         assertNotNull(result);
@@ -88,7 +89,7 @@ public class GameServiceTests {
     public void shouldReturnUpdatedGame() {
         when(gameRepository.save(any(Game.class))).thenReturn(game);
 
-        GameDTO gameDTO = new GameDTO(Optional.of(3L), "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        GameDTO gameDTO = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
         GameDTO result = gameService.updateGame(gameDTO);
 
         assertNotNull(result);

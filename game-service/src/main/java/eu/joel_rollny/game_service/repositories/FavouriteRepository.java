@@ -1,0 +1,11 @@
+package eu.joel_rollny.game_service.repositories;
+
+import eu.joel_rollny.game_service.domain.Favourite;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface FavouriteRepository extends JpaRepository<Favourite, Long> {
+    List<Favourite> findByUserId(Long userId);
+    void deleteById(long favouriteId);
+}

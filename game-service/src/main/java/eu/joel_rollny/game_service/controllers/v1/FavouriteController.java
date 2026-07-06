@@ -1,0 +1,44 @@
+package eu.joel_rollny.game_service.controllers.v1;
+
+import eu.joel_rollny.game_service.dto.CreateFavouriteDTO;
+import eu.joel_rollny.game_service.dto.FavouriteDTO;
+import eu.joel_rollny.game_service.services.FavouriteService;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/v1/favourites")
+public class FavouriteController {
+    private final FavouriteService favouriteService;
+
+    public FavouriteController(FavouriteService favouriteService) {
+        this.favouriteService = favouriteService;
+    }
+
+    @GetMapping("/{favourite_id}")
+    public FavouriteDTO getFavourite(@PathVariable("favourite_id") Long id) {
+        // Make a check if the user who performs the request has the userId of this favourite
+        return favouriteService.getFavouriteById(id);
+    }
+
+    @GetMapping
+    public List<FavouriteDTO> getFavourites(@RequestParam(value = "userId") long userId) {
+        // Extract the userId from the request token instead of sending it as a request param
+        return favouriteService.getFavourites(userId);
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public FavouriteDTO createFavourite(@RequestBody CreateFavouriteDTO favourite) {
+        // Extract the userId from the request token instead of sending it in the DTO
+        return favouriteService.addFavourite(favourite.userId(), favourite.gameId());
+    }
+
+    @DeleteMapping
+    public void deleteFavourite(@RequestParam(value = "favouriteId") long favouriteId) {
+        // Make a check if the user who performs the request has the userId of this favourite
+        favouriteService.deleteFavourite(favouriteId);
+    }
+}
