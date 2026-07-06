@@ -110,4 +110,9 @@ public class Game {
     public void setReleaseDate(LocalDate releaseDate) {
         this.releaseDate = releaseDate;
     }
+
+    @Override
+    public String toString() {
+        return String.format("Game[%S]", title);
+    }
 }
