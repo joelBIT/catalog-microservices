@@ -58,7 +58,7 @@ public class GameControllerTests {
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.games.size()", CoreMatchers
-                        .is(gameListDTO.getGames().size())));
+                        .is(gameListDTO.games().size())));
     }
 
     @Test
@@ -69,14 +69,14 @@ public class GameControllerTests {
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
-                .andExpect(MockMvcResultMatchers.jsonPath("$.title", CoreMatchers.is(gameDTO.getTitle())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.description", CoreMatchers.is(gameDTO.getDescription())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.category", CoreMatchers.is(gameDTO.getCategory().toString())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.cover", CoreMatchers.is(gameDTO.getCover())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.developer", CoreMatchers.is(gameDTO.getDeveloper())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.publisher", CoreMatchers.is(gameDTO.getPublisher())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.players", CoreMatchers.is(gameDTO.getPlayers())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.releaseDate", CoreMatchers.is(gameDTO.getReleaseDate().toString())));
+                .andExpect(MockMvcResultMatchers.jsonPath("$.title", CoreMatchers.is(gameDTO.title())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.description", CoreMatchers.is(gameDTO.description())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.category", CoreMatchers.is(gameDTO.category().toString())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.cover", CoreMatchers.is(gameDTO.cover())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.developer", CoreMatchers.is(gameDTO.developer())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.publisher", CoreMatchers.is(gameDTO.publisher())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.players", CoreMatchers.is(gameDTO.players())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.releaseDate", CoreMatchers.is(gameDTO.releaseDate().toString())));
     }
 
     @Test

@@ -56,9 +56,9 @@ public class GameServiceTests {
         GameDTO result = gameService.getGameById(game.getId());
 
         assertEquals(game.getId(), result.getId());
-        assertEquals(game.getDescription(), result.getDescription());
-        assertEquals(game.getPlayers(), result.getPlayers());
-        assertEquals(game.getTitle(), result.getTitle());
+        assertEquals(game.getDescription(), result.description());
+        assertEquals(game.getPlayers(), result.players());
+        assertEquals(game.getTitle(), result.title());
         verify(gameRepository, times(1)).findById(game.getId());
     }
 

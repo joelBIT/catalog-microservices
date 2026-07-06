@@ -42,15 +42,15 @@ public class GameMapper {
         if (!isNew) {
             mappedGame.setId(game.getId());     // Only add ID for games that already exists
         }
-        mappedGame.setDescription(game.getDescription());
-        mappedGame.setPublisher(game.getPublisher());
-        mappedGame.setDeveloper(game.getDeveloper());
-        mappedGame.setPlayers(game.getPlayers());
-        mappedGame.setTitle(game.getTitle());
-        mappedGame.setCategory(game.getCategory());
-        mappedGame.setCover(game.getCover());
-        mappedGame.setRom(game.hasRom());
-        mappedGame.setReleaseDate(game.getReleaseDate());
+        mappedGame.setDescription(game.description());
+        mappedGame.setPublisher(game.publisher());
+        mappedGame.setDeveloper(game.developer());
+        mappedGame.setPlayers(game.players());
+        mappedGame.setTitle(game.title());
+        mappedGame.setCategory(game.category());
+        mappedGame.setCover(game.cover());
+        mappedGame.setRom(game.rom());
+        mappedGame.setReleaseDate(game.releaseDate());
 
         return mappedGame;
     }

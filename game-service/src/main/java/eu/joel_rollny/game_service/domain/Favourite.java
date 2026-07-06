@@ -10,12 +10,12 @@ public class Favourite {
 
     @Id
     @GeneratedValue
-    private Long id;
+    public Long id;
 
-    private int userId;
+    public long userId;
 
     @OneToOne(fetch = FetchType.LAZY)
-    private Game game;
+    public Game game;
 
     public Long getId() {
         return id;
@@ -25,11 +25,11 @@ public class Favourite {
         this.id = id;
     }
 
-    public int getUserId() {
+    public long getUserId() {
         return userId;
     }
 
-    public void setUserId(int userId) {
+    public void setUserId(long userId) {
         this.userId = userId;
     }
 

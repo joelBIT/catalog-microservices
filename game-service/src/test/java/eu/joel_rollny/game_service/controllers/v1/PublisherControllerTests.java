@@ -54,9 +54,9 @@ public class PublisherControllerTests {
         GameDTO game = new GameDTO(Optional.of(3L), "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
         List<GameDTO> games = new ArrayList<>();
         games.add(game);
-        when(publisherService.getGamesByPublisher(game.getPublisher())).thenReturn(games);
+        when(publisherService.getGamesByPublisher(game.publisher())).thenReturn(games);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(PUBLISHERS_URL + "/{publisher}/games", game.getPublisher())
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(PUBLISHERS_URL + "/{publisher}/games", game.publisher())
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
