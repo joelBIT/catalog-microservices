@@ -2,6 +2,8 @@ package eu.joel_rollny.game_service.domain;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
+
 @Entity
 @Table(name = "FAVOURITES")
 public class Favourite {
@@ -16,6 +18,12 @@ public class Favourite {
 
     @ManyToOne(fetch = FetchType.LAZY)
     public Game game;
+
+    @Column(
+            updatable = false,
+            nullable = false
+    )
+    private LocalDateTime created;
 
     public Long getId() {
         return id;
@@ -44,5 +52,10 @@ public class Favourite {
     @Override
     public String toString() {
         return String.format("Favourite[User with ID %S has favourite %S]", userId, game.getTitle());
+    }
+
+    @PrePersist
+    public void onSave() {
+        this.created = LocalDateTime.now();
     }
 }

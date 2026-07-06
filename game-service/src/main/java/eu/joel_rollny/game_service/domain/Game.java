@@ -1,8 +1,11 @@
 package eu.joel_rollny.game_service.domain;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "GAMES")
@@ -17,8 +20,13 @@ public class Game {
     @Column(unique = true)
     private String title;
 
+    @Positive
     private int players;
+
+    @NotBlank
     private String publisher;
+
+    @NotBlank
     private String developer;
 
     private String cover;
@@ -31,6 +39,17 @@ public class Game {
     private GameCategory category;
 
     private LocalDate releaseDate;
+
+    @Column(
+            updatable = false,
+            nullable = false
+    )
+    private LocalDateTime created;
+
+    @Column(
+            insertable = false
+    )
+    private LocalDateTime lastModified;
 
     public Long getId() {
         return id;
@@ -115,5 +134,15 @@ public class Game {
     @Override
     public String toString() {
         return String.format("Game[%S]", title);
+    }
+
+    @PrePersist
+    public void onSave() {
+        this.created = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    public void onUpdate() {
+        this.lastModified = LocalDateTime.now();
     }
 }
