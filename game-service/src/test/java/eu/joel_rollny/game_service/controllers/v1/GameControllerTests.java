@@ -23,7 +23,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import java.util.Collections;
 
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @WebMvcTest(GameController.class)
 @ExtendWith(MockitoExtension.class)
@@ -35,8 +35,7 @@ public class GameControllerTests {
     @MockitoBean
     private GameService gameService;
 
-    ObjectMapper objectMapper = new ObjectMapper();
-
+    private final ObjectMapper objectMapper = new ObjectMapper();
     private final String GAMES_URL = "/api/v1/games";
     private GameDTO gameDTO;
     private final LocalDate releaseDate = LocalDate.now();
@@ -88,18 +87,18 @@ public class GameControllerTests {
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(gameDTO)));
 
-        response.andExpect(MockMvcResultMatchers.status().isCreated());
+        response.andExpect(MockMvcResultMatchers.status().isCreated())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.id", CoreMatchers.is((int) gameDTO.id())));
+        verify(gameService, times(1)).createGame(newGame);
     }
 
     @Test
     public void shouldReturnUpdatedGame() throws Exception {
-        CreateGameDTO newGame = new CreateGameDTO( "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
-        when(gameService.createGame(newGame)).thenReturn(gameDTO);
-
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.put(GAMES_URL)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(gameDTO)));
 
         response.andExpect(MockMvcResultMatchers.status().isOk());
+        verify(gameService, times(1)).updateGame(gameDTO);
     }
 }

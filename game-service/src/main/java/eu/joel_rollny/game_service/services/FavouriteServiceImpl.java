@@ -3,6 +3,7 @@ package eu.joel_rollny.game_service.services;
 import eu.joel_rollny.game_service.domain.Favourite;
 import eu.joel_rollny.game_service.dto.FavouriteDTO;
 import eu.joel_rollny.game_service.dto.GameDTO;
+import eu.joel_rollny.game_service.exceptions.NotFoundException;
 import eu.joel_rollny.game_service.mappers.GameMapper;
 import eu.joel_rollny.game_service.repositories.FavouriteRepository;
 import eu.joel_rollny.game_service.repositories.GameRepository;
@@ -45,12 +46,30 @@ public class FavouriteServiceImpl implements FavouriteService {
     }
 
     @Override
-    public List<GameDTO> getFavourites(long userId) {
+    public FavouriteDTO getFavouriteById(long favouriteId) {
+        logger.info("Fetching favourite with id: {}", favouriteId);
+
+        FavouriteDTO favourite = favouriteRepository.findById(favouriteId)
+                .map(this::map)
+                .orElseThrow(() -> {
+                    logger.error("Favourite not found with id: {}", favouriteId);
+                    return new NotFoundException("No favourite found for id " + favouriteId);
+                });
+
+        logger.info("Successfully fetched favourite with id: {}", favouriteId);
+        return favourite;
+    }
+
+    @Override
+    public List<FavouriteDTO> getFavourites(long userId) {
         logger.info("Retrieving favourites for user with id: {}", userId);
         return favouriteRepository.findByUserId(userId)
                 .stream()
-                .map(Favourite::getGame)
-                .map(gameMapper::map)
+                .map(this::map)
                 .toList();
+    }
+
+    private FavouriteDTO map(Favourite favourite) {
+        return new FavouriteDTO(favourite.getId(), gameMapper.map(favourite.getGame()));
     }
 }
