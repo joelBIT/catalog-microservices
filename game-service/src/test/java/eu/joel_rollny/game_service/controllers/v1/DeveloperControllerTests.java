@@ -19,7 +19,6 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 import static org.mockito.Mockito.when;
 
@@ -53,7 +52,7 @@ public class DeveloperControllerTests {
 
     @Test
     public void shouldReturnAllGamesByDeveloper() throws Exception {
-        GameDTO game = new GameDTO(Optional.of(3L), "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        GameDTO game = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
         List<GameDTO> games = new ArrayList<>();
         games.add(game);
         when(developerService.getGamesByDeveloper(game.developer())).thenReturn(games);

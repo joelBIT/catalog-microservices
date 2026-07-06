@@ -27,7 +27,6 @@ public class GameRepositoryTests {
     @BeforeEach
     public void createGames() {
         this.turtles = new Game();
-        turtles.setId(30L);
         turtles.setCategory(GameCategory.ACTION);
         turtles.setCover("turtles.jpg");
         turtles.setPlayers(1);
@@ -39,7 +38,6 @@ public class GameRepositoryTests {
         gameRepository.save(turtles);
 
         this.rygar = new Game();
-        rygar.setId(44L);
         rygar.setTitle("Rygar");
         rygar.setCategory(GameCategory.ADVENTURE);
         rygar.setDeveloper("Another company");

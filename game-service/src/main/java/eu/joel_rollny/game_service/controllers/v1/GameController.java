@@ -1,5 +1,6 @@
 package eu.joel_rollny.game_service.controllers.v1;
 
+import eu.joel_rollny.game_service.dto.CreateGameDTO;
 import eu.joel_rollny.game_service.dto.GameDTO;
 import eu.joel_rollny.game_service.dto.GameListDTO;
 import eu.joel_rollny.game_service.services.GameService;
@@ -29,7 +30,7 @@ public class GameController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public GameDTO createGame(@RequestBody GameDTO game) {
+    public GameDTO createGame(@RequestBody CreateGameDTO game) {
         return gameService.createGame(game);
     }
 

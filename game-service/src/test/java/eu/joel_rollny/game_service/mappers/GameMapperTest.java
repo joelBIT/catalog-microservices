@@ -7,7 +7,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
-import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -33,14 +32,14 @@ public class GameMapperTest {
         game.setPublisher("Capcom Co., Ltd.");
         game.setDescription("Some old game");
 
-        gameDTO = new GameDTO(Optional.of(3L), "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        gameDTO = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
     }
 
     @Test
     public void shouldConvertGameToGameDto() {
         GameDTO result = gameMapper.map(game);
 
-        assertEquals(game.getId(), result.getId());
+        assertEquals(game.getId(), result.id());
         assertEquals(game.getCategory(), result.category());
         assertEquals(game.getTitle(), result.title());
         assertEquals(game.getDescription(), result.description());
@@ -53,9 +52,9 @@ public class GameMapperTest {
 
     @Test
     public void shouldConvertGameDtoToGame() {
-        Game result = gameMapper.map(gameDTO, false);
+        Game result = gameMapper.map(gameDTO);
 
-        assertEquals(gameDTO.getId(), result.getId());
+        assertEquals(gameDTO.id(), result.getId());
         assertEquals(gameDTO.category(), result.getCategory());
         assertEquals(gameDTO.title(), result.getTitle());
         assertEquals(gameDTO.description(), result.getDescription());

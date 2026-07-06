@@ -1,6 +1,7 @@
 package eu.joel_rollny.game_service.controllers.v1;
 
 import eu.joel_rollny.game_service.domain.GameCategory;
+import eu.joel_rollny.game_service.dto.CreateGameDTO;
 import eu.joel_rollny.game_service.dto.GameDTO;
 import eu.joel_rollny.game_service.dto.GameListDTO;
 import eu.joel_rollny.game_service.services.GameService;
@@ -21,7 +22,6 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
 import java.util.Collections;
-import java.util.Optional;
 
 import static org.mockito.Mockito.when;
 
@@ -43,7 +43,7 @@ public class GameControllerTests {
 
     @BeforeEach
     void createGame() {
-        gameDTO = new GameDTO(Optional.of(3L), "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        gameDTO = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
     }
 
     @Test
@@ -81,7 +81,8 @@ public class GameControllerTests {
 
     @Test
     public void shouldReturnCreatedGame() throws Exception {
-        when(gameService.createGame(gameDTO)).thenReturn(gameDTO);
+        CreateGameDTO newGame = new CreateGameDTO( "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        when(gameService.createGame(newGame)).thenReturn(gameDTO);
 
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.post(GAMES_URL)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -92,7 +93,8 @@ public class GameControllerTests {
 
     @Test
     public void shouldReturnUpdatedGame() throws Exception {
-        when(gameService.createGame(gameDTO)).thenReturn(gameDTO);
+        CreateGameDTO newGame = new CreateGameDTO( "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        when(gameService.createGame(newGame)).thenReturn(gameDTO);
 
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.put(GAMES_URL)
                 .contentType(MediaType.APPLICATION_JSON)

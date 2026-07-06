@@ -8,10 +8,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 import java.time.LocalDate;
-import java.util.Optional;
 
 public record GameDTO(
-        @Positive Optional<Long> id,
+        @Positive long id,
         @NotBlank String title,
         @Positive int players,
         @NotBlank String publisher,
@@ -20,9 +19,4 @@ public record GameDTO(
         @NotBlank String description,
         boolean rom,
         @Enumerated(EnumType.STRING) GameCategory category,
-        @NotNull LocalDate releaseDate) {
-
-    public Long getId() {
-        return this.id.orElse(null);
-    }
-}
+        @NotNull LocalDate releaseDate) { }

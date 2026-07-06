@@ -11,6 +11,7 @@ public class Game {
     public Game() {}
 
     @Id
+    @GeneratedValue
     private Long id;    // Is assigned manually due to existing data being migrated and no new games will be added in the future. Thus, games already have given IDs and should not get new ones in this database.
 
     @Column(unique = true)

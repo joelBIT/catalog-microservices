@@ -12,9 +12,9 @@ public class Favourite {
     @GeneratedValue
     public Long id;
 
-    public long userId;
+    public Long userId;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     public Game game;
 
     public Long getId() {

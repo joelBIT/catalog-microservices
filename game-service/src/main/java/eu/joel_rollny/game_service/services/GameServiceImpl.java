@@ -1,6 +1,7 @@
 package eu.joel_rollny.game_service.services;
 
 import eu.joel_rollny.game_service.domain.Game;
+import eu.joel_rollny.game_service.dto.CreateGameDTO;
 import eu.joel_rollny.game_service.dto.GameDTO;
 import eu.joel_rollny.game_service.dto.GameListDTO;
 import eu.joel_rollny.game_service.exceptions.NotFoundException;
@@ -56,14 +57,14 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
-    public GameDTO createGame(GameDTO game) {
-        Game createdGame = gameRepository.save(gameMapper.map(game, true));
+    public GameDTO createGame(CreateGameDTO game) {
+        Game createdGame = gameRepository.save(gameMapper.map(game));
         return gameMapper.map(createdGame);
     }
 
     @Override
     public GameDTO updateGame(GameDTO game) {
-        Game updatedGame = gameRepository.save(gameMapper.map(game, false));
+        Game updatedGame = gameRepository.save(gameMapper.map(game));
         return gameMapper.map(updatedGame);
     }
 }

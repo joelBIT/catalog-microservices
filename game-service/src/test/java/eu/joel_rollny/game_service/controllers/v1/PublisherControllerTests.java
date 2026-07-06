@@ -51,7 +51,7 @@ public class PublisherControllerTests {
 
     @Test
     public void shouldReturnAllGamesByPublisher() throws Exception {
-        GameDTO game = new GameDTO(Optional.of(3L), "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        GameDTO game = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
         List<GameDTO> games = new ArrayList<>();
         games.add(game);
         when(publisherService.getGamesByPublisher(game.publisher())).thenReturn(games);

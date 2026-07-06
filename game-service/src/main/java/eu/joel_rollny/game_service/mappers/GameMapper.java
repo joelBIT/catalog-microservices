@@ -1,6 +1,7 @@
 package eu.joel_rollny.game_service.mappers;
 
 import eu.joel_rollny.game_service.domain.Game;
+import eu.joel_rollny.game_service.dto.CreateGameDTO;
 import eu.joel_rollny.game_service.dto.GameDTO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -19,7 +20,7 @@ public class GameMapper {
 
     public GameDTO map(Game game) {
         return new GameDTO(
-                Optional.of(game.getId()),
+                game.getId(),
                 game.getTitle(),
                 game.getPlayers(),
                 game.getPublisher(),
@@ -32,16 +33,24 @@ public class GameMapper {
         );
     }
 
-    /**
-     * The isNew boolean is true if the GameDTO is for a newly created game that does not
-     * exist yet in the database, and false if the game exists in the database and is therefore
-     * updated. The game has an ID if it already exists.
-     */
-    public Game map(GameDTO game, boolean isNew) {
+    public Game map(GameDTO game) {
         Game mappedGame = new Game();
-        if (!isNew) {
-            mappedGame.setId(game.getId());     // Only add ID for games that already exists
-        }
+        mappedGame.setId(game.id());
+        mappedGame.setDescription(game.description());
+        mappedGame.setPublisher(game.publisher());
+        mappedGame.setDeveloper(game.developer());
+        mappedGame.setPlayers(game.players());
+        mappedGame.setTitle(game.title());
+        mappedGame.setCategory(game.category());
+        mappedGame.setCover(game.cover());
+        mappedGame.setRom(game.rom());
+        mappedGame.setReleaseDate(game.releaseDate());
+
+        return mappedGame;
+    }
+
+    public Game map(CreateGameDTO game) {
+        Game mappedGame = new Game();
         mappedGame.setDescription(game.description());
         mappedGame.setPublisher(game.publisher());
         mappedGame.setDeveloper(game.developer());
