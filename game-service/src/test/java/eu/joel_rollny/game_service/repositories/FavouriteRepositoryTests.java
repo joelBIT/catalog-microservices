@@ -56,7 +56,6 @@ public class FavouriteRepositoryTests {
 
     @Test
     public void shouldReturnAllFavourites() {
-        System.out.println(favourite2.getGame().getId());
         List<Favourite> result = favouriteRepository.findByUserId(favourite1.getUserId());
 
         assertNotNull(result);

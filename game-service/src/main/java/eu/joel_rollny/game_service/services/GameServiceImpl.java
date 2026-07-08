@@ -58,13 +58,17 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public GameDTO createGame(CreateGameDTO game) {
+        logger.info("Creating game with title: {}", game.title());
         Game createdGame = gameRepository.save(gameMapper.map(game));
+        logger.info("Created game with title: {}", game.title());
         return gameMapper.map(createdGame);
     }
 
     @Override
     public GameDTO updateGame(GameDTO game) {
+        logger.info("Updating game with title: {}", game.title());
         Game updatedGame = gameRepository.save(gameMapper.map(game));
+        logger.info("Updated game with title: {}", game.title());
         return gameMapper.map(updatedGame);
     }
 }
