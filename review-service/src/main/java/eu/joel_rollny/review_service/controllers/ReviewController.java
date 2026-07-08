@@ -7,6 +7,8 @@ import eu.joel_rollny.review_service.services.ReviewService;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/v1/reviews")
 public class ReviewController {
@@ -23,13 +25,18 @@ public class ReviewController {
         return reviewService.getReviewById(id);
     }
 
+    @GetMapping("/user/{user_id}")
+    public List<ReviewDTO> getReviews(@PathVariable("user_id") Long id) {
+        // Extract the reviewerId (userId) from the request token instead of sending it as a request param
+        return reviewService.getReviewsForUser(id);
+    }
+
     @GetMapping
     public ReviewListDTO getReviews(
-            @RequestParam(value = "reviewerId") long reviewerId,
+            @RequestParam(value = "gameId") int gameId,
             @RequestParam(value = "pageNumber", defaultValue = "0", required = false) int pageNumber,
             @RequestParam(value = "pageSize", defaultValue = "15", required = false) int pageSize) {
-        // Extract the reviewerId (userId) from the request token instead of sending it as a request param
-        return reviewService.getReviews(reviewerId, pageNumber, pageSize);
+        return reviewService.getReviewsForGame(gameId, pageNumber, pageSize);
     }
 
     @PostMapping
@@ -42,5 +49,11 @@ public class ReviewController {
     public void deleteReview(@RequestParam(value = "reviewId") long reviewId) {
         // Make a check if the user who performs the request has the reviewerId of this review
         reviewService.deleteReview(reviewId);
+    }
+
+    @PutMapping
+    public ReviewDTO updateReview(@RequestBody ReviewDTO review) {
+        // Make a check if the user who performs the request has the reviewerId of this review
+        return reviewService.updateReview(review);
     }
 }

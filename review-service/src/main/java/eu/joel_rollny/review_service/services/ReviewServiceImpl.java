@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -67,16 +68,29 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public ReviewListDTO getReviews(long userId, int pageNumber, int pageSize) {
-        logger.info("Trying to fetch all reviews for user with id {} and page number {} and page size {}", userId, pageNumber, pageSize);
+    public List<ReviewDTO> getReviewsForUser(long userId) {
+        logger.info("Trying to fetch all reviews for user with id: {}", userId);
+
+        List<ReviewDTO> reviews = reviewRepository.findAllByReviewerId(userId)
+                .stream()
+                .map(reviewMapper::map)
+                .collect(Collectors.toList());
+
+        logger.info("Successfully fetched all reviews for user with id: {}", userId);
+        return reviews;
+    }
+
+    @Override
+    public ReviewListDTO getReviewsForGame(int gameId, int pageNumber, int pageSize) {
+        logger.info("Trying to fetch all reviews for game with id {} and page number {} and page size {}", gameId, pageNumber, pageSize);
 
         Pageable pageable = PageRequest.of(pageNumber, pageSize);
-        Set<ReviewDTO> reviews = reviewRepository.findAllByReviewerId(userId, pageable)
+        Set<ReviewDTO> reviews = reviewRepository.findAllByGameId(gameId, pageable)
                 .stream()
                 .map(reviewMapper::map)
                 .collect(Collectors.toSet());
 
-        logger.info("Successfully fetched all reviews for user with id {} and page number {} and page size {}", userId, pageNumber, pageSize);
+        logger.info("Successfully fetched all reviews for game with id {} and page number {} and page size {}", gameId, pageNumber, pageSize);
         return new ReviewListDTO(pageNumber, pageSize, reviews);
     }
 }

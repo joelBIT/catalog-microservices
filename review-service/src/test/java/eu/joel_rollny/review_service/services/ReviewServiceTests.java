@@ -66,12 +66,12 @@ public class ReviewServiceTests {
     @Test
     public void shouldReturnAllReviewsForPageAndSize() {
         Page<Review> page = mock(Page.class);
-        when(reviewRepository.findAllByReviewerId(eq(67L), any(Pageable.class))).thenReturn(page);
+        when(reviewRepository.findAllByGameId(eq(2), any(Pageable.class))).thenReturn(page);
 
-        ReviewListDTO result = reviewService.getReviews(67L, 1, 5);
+        ReviewListDTO result = reviewService.getReviewsForGame(2, 1, 5);
 
         assertNotNull(result);
-        verify(reviewRepository, times(1)).findAllByReviewerId(eq(67L), any(Pageable.class));
+        verify(reviewRepository, times(1)).findAllByGameId(eq(2), any(Pageable.class));
     }
 
     @Test
