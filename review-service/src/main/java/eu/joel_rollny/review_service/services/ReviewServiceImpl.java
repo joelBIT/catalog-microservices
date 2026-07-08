@@ -30,13 +30,17 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     public ReviewDTO addReview(CreateReviewDTO review) {
+        logger.info("Creating review for game with id: {} by user with id: {}", review.gameId(), review.reviewerId());
         Review createdReview = reviewRepository.save(reviewMapper.map(review));
+        logger.info("Created review for game with id: {} by user with id: {}", review.gameId(), review.reviewerId());
         return reviewMapper.map(createdReview);
     }
 
     @Override
     public ReviewDTO updateReview(ReviewDTO review) {
+        logger.info("Updating review for game with id: {} by user with id: {}", review.gameId(), review.reviewerId());
         Review updatedReview = reviewRepository.save(reviewMapper.map(review));
+        logger.info("Updated review for game with id: {} by user with id: {}", review.gameId(), review.reviewerId());
         return reviewMapper.map(updatedReview);
     }
 
