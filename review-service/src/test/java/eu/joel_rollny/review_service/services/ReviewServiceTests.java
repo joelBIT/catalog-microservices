@@ -1,0 +1,98 @@
+package eu.joel_rollny.review_service.services;
+
+import eu.joel_rollny.review_service.domain.Review;
+import eu.joel_rollny.review_service.dto.CreateReviewDTO;
+import eu.joel_rollny.review_service.dto.ReviewDTO;
+import eu.joel_rollny.review_service.dto.ReviewListDTO;
+import eu.joel_rollny.review_service.mappers.ReviewMapper;
+import eu.joel_rollny.review_service.repositories.ReviewRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+
+import java.time.LocalDate;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+public class ReviewServiceTests {
+
+    @Mock
+    private ReviewRepository reviewRepository;
+
+    @InjectMocks
+    private ReviewServiceImpl reviewService;
+
+    private final ReviewMapper reviewMapper = new ReviewMapper();
+    private final LocalDate reviewDate = LocalDate.now();
+    private final Review review = new Review();
+
+    @BeforeEach
+    void setUp() {
+        reviewService = new ReviewServiceImpl(reviewRepository, reviewMapper);
+
+        review.setId(3L);
+        review.setGameId(5);
+        review.setHeading("Turtles");
+        review.setReview("Some old game");
+        review.setReviewerName("Karl Kurtz");
+        review.setReviewerId(67L);
+        review.setRating(5);
+        review.setDate(reviewDate);
+    }
+
+    @Test
+    public void shouldGetReviewDTOById() {
+        when(reviewRepository.findById(review.getId())).thenReturn(Optional.of(review));
+
+        ReviewDTO result = reviewService.getReviewById(review.getId());
+
+        assertEquals(review.getId(), result.id());
+        assertEquals(review.getRating(), result.rating());
+        assertEquals(review.getGameId(), result.gameId());
+        assertEquals(review.getReviewerId(), result.reviewerId());
+        verify(reviewRepository, times(1)).findById(review.getId());
+    }
+
+    @Test
+    public void shouldReturnAllReviewsForPageAndSize() {
+        Page<Review> page = mock(Page.class);
+        when(reviewRepository.findAllByReviewerId(eq(67L), any(Pageable.class))).thenReturn(page);
+
+        ReviewListDTO result = reviewService.getReviews(67L, 1, 5);
+
+        assertNotNull(result);
+        verify(reviewRepository, times(1)).findAllByReviewerId(eq(67L), any(Pageable.class));
+    }
+
+    @Test
+    public void shouldReturnCreatedReview() {
+        when(reviewRepository.save(any(Review.class))).thenReturn(review);
+
+        CreateReviewDTO reviewDTO = new CreateReviewDTO( "Mega Man rules x5", "Mega Man", 5, 67L, "Karl Kurtz", 5, reviewDate);
+        ReviewDTO result = reviewService.addReview(reviewDTO);
+
+        assertNotNull(result);
+        verify(reviewRepository, times(1)).save(any(Review.class));
+    }
+
+    @Test
+    public void shouldReturnUpdatedReview() {
+        when(reviewRepository.save(any(Review.class))).thenReturn(review);
+
+        ReviewDTO reviewDTO = new ReviewDTO(3L, "Mega Man rules x5", "Mega Man", 5, 67L, "Karl Kurtz", 5, reviewDate);
+        ReviewDTO result = reviewService.updateReview(reviewDTO);
+
+        assertNotNull(result);
+        verify(reviewRepository, times(1)).save(any(Review.class));
+    }
+}
