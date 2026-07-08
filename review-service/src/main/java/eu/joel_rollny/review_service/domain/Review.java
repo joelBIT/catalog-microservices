@@ -24,6 +24,7 @@ public class Review {
     public String heading;
 
     @Positive
+    @Column(nullable = false)
     public int gameId;
 
     @Positive
@@ -33,6 +34,7 @@ public class Review {
     public String reviewerName;
 
     @Positive
+    @Column(nullable = false)
     public int rating;
 
     @NotNull
