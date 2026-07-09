@@ -1,4 +1,4 @@
-# The 8-bit Catalog Microservices backend      
+# The 8-bit Catalog microservices backend      
 <br>
 
 [![Game Service](https://github.com/joelBIT/catalog-microservices/actions/workflows/game-service.yml/badge.svg)](https://github.com/joelBIT/catalog-microservices/actions/workflows/game-service.yml)
