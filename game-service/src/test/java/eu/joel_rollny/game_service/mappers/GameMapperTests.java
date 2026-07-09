@@ -10,7 +10,7 @@ import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class GameMapperTest {
+public class GameMapperTests {
 
     private final String COVERS_URL = "/covers-url/";
     private GameMapper gameMapper;
