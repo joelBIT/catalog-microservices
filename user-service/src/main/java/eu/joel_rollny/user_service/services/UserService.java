@@ -6,6 +6,6 @@ import eu.joel_rollny.user_service.dto.UserDTO;
 
 public interface UserService {
     UserDTO getUserById(long userId);
-    AddressDTO getAccountByUserId(long userId);
+    AddressDTO getAddressByUserId(long userId);
     ProfileDTO getProfileByUserId(long userId);
 }
