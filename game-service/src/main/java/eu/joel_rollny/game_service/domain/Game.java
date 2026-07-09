@@ -41,13 +41,13 @@ public class Game {
     private LocalDate releaseDate;
 
     @Column(
-            updatable = false,
-            nullable = false
+        updatable = false,
+        nullable = false
     )
     private LocalDateTime created;
 
     @Column(
-            insertable = false
+        insertable = false
     )
     private LocalDateTime lastModified;
 

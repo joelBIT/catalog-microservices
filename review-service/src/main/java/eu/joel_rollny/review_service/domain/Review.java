@@ -41,13 +41,13 @@ public class Review {
     private LocalDate date;     // Date when the review was made
 
     @Column(
-            updatable = false,
-            nullable = false
+        updatable = false,
+        nullable = false
     )
     private LocalDateTime created;
 
     @Column(
-            insertable = false
+        insertable = false
     )
     private LocalDateTime lastModified;
 
@@ -89,6 +89,11 @@ public class Review {
 
     public void setDate(LocalDate date) {
         this.date = date;
+    }
+
+    @Override
+    public String toString() {
+        return String.format("Review[%S]", this.id);
     }
 
     @PrePersist

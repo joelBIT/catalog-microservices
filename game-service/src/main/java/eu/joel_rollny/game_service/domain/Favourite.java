@@ -20,8 +20,8 @@ public class Favourite {
     public Game game;
 
     @Column(
-            updatable = false,
-            nullable = false
+        updatable = false,
+        nullable = false
     )
     private LocalDateTime created;
 
