@@ -14,7 +14,7 @@ public class User {
 
     @Id
     @GeneratedValue
-    public Long id;
+    public Long id;         // Is not used as the ID between microservices (use userId instead). The client uses this as ID for the user.
 
     @Positive
     public Long userId;     // the ID the user has in the AuthService
