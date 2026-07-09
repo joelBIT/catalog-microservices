@@ -1,4 +1,4 @@
-name: User Service tests
+name: User Service CI
 
 on:
   push:
