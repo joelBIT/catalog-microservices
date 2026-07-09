@@ -6,6 +6,10 @@ import jakarta.validation.constraints.Positive;
 
 import java.time.LocalDateTime;
 
+/**
+ * A client should not be allowed to update anything in this entity (only via the AuthService or by an admin) except
+ * for fields in the Address and Profile entities.
+ */
 @Entity
 @Table(name = "USERS")
 public class User {
