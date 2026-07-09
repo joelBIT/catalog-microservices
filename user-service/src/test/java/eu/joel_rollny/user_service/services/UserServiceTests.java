@@ -1,0 +1,98 @@
+package eu.joel_rollny.user_service.services;
+
+import eu.joel_rollny.user_service.domain.Address;
+import eu.joel_rollny.user_service.domain.Profile;
+import eu.joel_rollny.user_service.domain.User;
+import eu.joel_rollny.user_service.dto.AddressDTO;
+import eu.joel_rollny.user_service.dto.ProfileDTO;
+import eu.joel_rollny.user_service.dto.UserDTO;
+import eu.joel_rollny.user_service.mappers.UserMapper;
+import eu.joel_rollny.user_service.repositories.UserRepository;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.time.LocalDate;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+public class UserServiceTests {
+
+    @Mock
+    private UserRepository userRepository;
+
+    @InjectMocks
+    private UserServiceImpl userService;
+
+    private final UserMapper userMapper = new UserMapper();
+    private final User user = new User();
+    private final Profile profile = new Profile();
+    private final Address address = new Address();
+
+    @BeforeEach
+    public void setup() {
+        userService = new UserServiceImpl(userRepository, userMapper);
+
+        user.setId(109L);
+        user.setUserId(567L);
+        user.setEmail("test@gmail.com");
+        user.setUsername("Tester");
+        user.setRole("Admin");
+
+        profile.setBio("Long long bio");
+        profile.setBirthDate(LocalDate.now());
+        profile.setId(3L);
+        profile.setUserId(user.getUserId());
+        profile.setFirstName("Karl");
+        profile.setLastName("Kurtz");
+        profile.setPhone("+08429384");
+        profile.setImageUri("http://nodomain/Profileimage.jpg");
+        user.setProfile(profile);
+
+        address.setUserId(user.getUserId());
+        address.setId(4L);
+        address.setCity("Oslo");
+        address.setCountry("Norway");
+        address.setStreet("Karlruhe street 4");
+        address.setZipCode("38427");
+        user.setAddress(address);
+
+        userRepository.save(user);
+    }
+
+    @Test
+    public void shouldGetUserDTOById() {
+        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+
+        UserDTO result = userService.getUserById(user.getId());
+
+        assertEquals(user.getId(), result.id());
+        verify(userRepository, times(1)).findById(user.getId());
+    }
+
+    @Test
+    public void shouldGetAddressDTOByUserId() {
+        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+
+        AddressDTO result = userService.getAddressByUserId(user.getId());
+
+        assertEquals(user.getAddress().getId(), result.id());
+        verify(userRepository, times(1)).findById(user.getId());
+    }
+
+    @Test
+    public void shouldGetProfileDTOByUserId() {
+        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+
+        ProfileDTO result = userService.getProfileByUserId(user.getId());
+
+        assertEquals(user.getProfile().getId(), result.id());
+        verify(userRepository, times(1)).findById(user.getId());
+    }
+}
