@@ -57,11 +57,11 @@ public class DeveloperServiceTests {
     public void shouldReturnAllGamesByDeveloper() {
         List<Game> games = new ArrayList<>();
         games.add(game);
-        when(gameRepository.findByDeveloper(game.getDeveloper())).thenReturn(games);
+        when(gameRepository.findByDeveloperIgnoreCase(game.getDeveloper())).thenReturn(games);
 
         List<GameDTO> result = developerService.getGamesByDeveloper(game.getDeveloper());
 
         assertEquals(1, result.size());
-        verify(gameRepository, times(1)).findByDeveloper(game.getDeveloper());
+        verify(gameRepository, times(1)).findByDeveloperIgnoreCase(game.getDeveloper());
     }
 }

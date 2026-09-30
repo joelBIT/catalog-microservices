@@ -56,11 +56,11 @@ public class PublisherServiceTests {
     public void shouldReturnAllGamesByPublisher() {
         List<Game> games = new ArrayList<>();
         games.add(game);
-        when(gameRepository.findByPublisher(game.getPublisher())).thenReturn(games);
+        when(gameRepository.findByPublisherIgnoreCase(game.getPublisher())).thenReturn(games);
 
         List<GameDTO> result = publisherService.getGamesByPublisher(game.getPublisher());
 
         assertEquals(1, result.size());
-        verify(gameRepository, times(1)).findByPublisher(game.getPublisher());
+        verify(gameRepository, times(1)).findByPublisherIgnoreCase(game.getPublisher());
     }
 }

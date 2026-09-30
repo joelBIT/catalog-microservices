@@ -31,7 +31,7 @@ public class DeveloperServiceImpl implements DeveloperService {
     public List<GameDTO> getGamesByDeveloper(String developerName) {
         logger.info("Fetching all games developed by {}", developerName);
 
-        List<GameDTO> games = gameRepository.findByDeveloper(developerName)
+        List<GameDTO> games = gameRepository.findByDeveloperIgnoreCase(developerName)
                 .stream()
                 .map(gameMapper::map)
                 .toList();

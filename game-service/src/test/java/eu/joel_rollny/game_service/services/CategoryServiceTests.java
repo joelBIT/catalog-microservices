@@ -57,11 +57,11 @@ public class CategoryServiceTests {
     public void shouldReturnAllGamesByCategory() {
         List<Game> games = new ArrayList<>();
         games.add(game);
-        when(gameRepository.findByCategory(game.getCategory())).thenReturn(games);
+        when(gameRepository.findByCategoryIgnoreCase(game.getCategory())).thenReturn(games);
 
         List<GameDTO> result = categoryService.getGamesByCategory(game.getCategory());
 
         assertEquals(1, result.size());
-        verify(gameRepository, times(1)).findByCategory(game.getCategory());
+        verify(gameRepository, times(1)).findByCategoryIgnoreCase(game.getCategory());
     }
 }

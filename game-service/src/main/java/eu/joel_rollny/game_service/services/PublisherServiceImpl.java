@@ -31,7 +31,7 @@ public class PublisherServiceImpl implements PublisherService {
     public List<GameDTO> getGamesByPublisher(String publisherName) {
         logger.info("Fetching all games published by {}", publisherName);
 
-        List<GameDTO> games = gameRepository.findByPublisher(publisherName)
+        List<GameDTO> games = gameRepository.findByPublisherIgnoreCase(publisherName)
                 .stream()
                 .map(gameMapper::map)
                 .toList();

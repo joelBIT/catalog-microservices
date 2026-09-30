@@ -75,33 +75,33 @@ public class GameRepositoryTests {
 
     @Test
     public void shouldReturnGamesByPublisher() {
-        List<Game> result = gameRepository.findByPublisher(turtles.getPublisher());
+        List<Game> result = gameRepository.findByPublisherIgnoreCase(turtles.getPublisher());
 
         assertEquals(1, result.size());
     }
 
     @Test
     public void shouldReturnGamesByDeveloper() {
-        List<Game> result = gameRepository.findByDeveloper(turtles.getDeveloper());
+        List<Game> result = gameRepository.findByDeveloperIgnoreCase(turtles.getDeveloper());
 
         assertEquals(1, result.size());
     }
 
     @Test
     public void shouldReturnGamesByCategory() {
-        List<Game> result = gameRepository.findByCategory("Action");
+        List<Game> result = gameRepository.findByCategoryIgnoreCase("Action");
 
         assertEquals(1, result.size());
     }
 
     @Test
     public void shouldPersistNewGame() {
-        List<Game> result = gameRepository.findByDeveloper("ID Software");
+        List<Game> result = gameRepository.findByDeveloperIgnoreCase("ID Software");
         assertEquals(0, result.size());
 
         rygar.setDeveloper("ID Software");
         gameRepository.save(rygar);
-        result = gameRepository.findByDeveloper("ID Software");
+        result = gameRepository.findByDeveloperIgnoreCase("ID Software");
         assertEquals(1, result.size());
     }
 

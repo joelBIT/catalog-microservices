@@ -31,7 +31,7 @@ public class CategoryServiceImpl implements CategoryService {
     public List<GameDTO> getGamesByCategory(String category) {
         logger.info("Fetching all games by category {}", category);
 
-        List<GameDTO> games = gameRepository.findByCategory(category)
+        List<GameDTO> games = gameRepository.findByCategoryIgnoreCase(category)
                 .stream()
                 .map(gameMapper::map)
                 .toList();
