@@ -42,7 +42,7 @@ public class GameControllerTests {
 
     @BeforeEach
     void createGame() {
-        gameDTO = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        gameDTO = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, "Action", releaseDate);
     }
 
     @Test
@@ -70,7 +70,7 @@ public class GameControllerTests {
         response.andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.title", CoreMatchers.is(gameDTO.title())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.description", CoreMatchers.is(gameDTO.description())))
-                .andExpect(MockMvcResultMatchers.jsonPath("$.category", CoreMatchers.is(gameDTO.category().toString())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.category", CoreMatchers.is(gameDTO.category())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.cover", CoreMatchers.is(gameDTO.cover())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.developer", CoreMatchers.is(gameDTO.developer())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.publisher", CoreMatchers.is(gameDTO.publisher())))

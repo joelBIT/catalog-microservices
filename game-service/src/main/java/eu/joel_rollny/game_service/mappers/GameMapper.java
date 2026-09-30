@@ -7,8 +7,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-import java.util.Optional;
-
 @Component
 public class GameMapper {
     private final String coversUrl;
@@ -56,7 +54,7 @@ public class GameMapper {
         mappedGame.setDeveloper(game.developer());
         mappedGame.setPlayers(game.players());
         mappedGame.setTitle(game.title());
-        mappedGame.setCategory(game.category());
+        mappedGame.setCategory(game.category().name());
         mappedGame.setCover(game.cover());
         mappedGame.setRom(game.rom());
         mappedGame.setReleaseDate(game.releaseDate());

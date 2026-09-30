@@ -9,6 +9,7 @@ import java.util.List;
 public interface GameRepository extends JpaRepository<Game, Long>  {
     List<Game> findByDeveloper(String developerName);
     List<Game> findByPublisher(String publisherName);
+    List<Game> findByCategory(String category);
 
     @Query(
             value = "SELECT DISTINCT g.developer FROM GAMES g",
@@ -21,4 +22,10 @@ public interface GameRepository extends JpaRepository<Game, Long>  {
             nativeQuery = true
     )
     List<String> getPublishers();
+
+    @Query(
+            value = "SELECT DISTINCT g.category FROM GAMES g",
+            nativeQuery = true
+    )
+    List<String> getCategories();
 }

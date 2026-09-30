@@ -2,7 +2,6 @@ package eu.joel_rollny.game_service.repositories;
 
 import eu.joel_rollny.game_service.domain.Favourite;
 import eu.joel_rollny.game_service.domain.Game;
-import eu.joel_rollny.game_service.domain.GameCategory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -33,7 +32,7 @@ public class FavouriteRepositoryTests {
     @BeforeEach
     public void createGames() {
         turtles = new Game();
-        turtles.setCategory(GameCategory.ACTION);
+        turtles.setCategory("Action");
         turtles.setCover("turtles.jpg");
         turtles.setPlayers(1);
         turtles.setTitle("Turtles");

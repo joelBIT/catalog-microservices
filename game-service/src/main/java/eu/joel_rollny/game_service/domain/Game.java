@@ -35,8 +35,7 @@ public class Game {
     @Lob
     private String description;
 
-    @Enumerated(EnumType.STRING)
-    private GameCategory category;
+    private String category;
 
     private LocalDate releaseDate;
 
@@ -115,11 +114,11 @@ public class Game {
         this.description = description;
     }
 
-    public GameCategory getCategory() {
+    public String getCategory() {
         return category;
     }
 
-    public void setCategory(GameCategory category) {
+    public void setCategory(String category) {
         this.category = category;
     }
 

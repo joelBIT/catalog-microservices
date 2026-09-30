@@ -41,7 +41,7 @@ public class GameServiceTests {
         gameService = new GameServiceImpl(gameRepository, gameMapper);
 
         game.setId(3L);
-        game.setCategory(GameCategory.ACTION);
+        game.setCategory("Action");
         game.setTitle("Turtles");
         game.setDescription("Some old game");
         game.setDeveloper("Another");
@@ -89,7 +89,7 @@ public class GameServiceTests {
     public void shouldReturnUpdatedGame() {
         when(gameRepository.save(any(Game.class))).thenReturn(game);
 
-        GameDTO gameDTO = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        GameDTO gameDTO = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, "Action", releaseDate);
         GameDTO result = gameService.updateGame(gameDTO);
 
         assertNotNull(result);

@@ -1,6 +1,5 @@
 package eu.joel_rollny.game_service.controllers.v1;
 
-import eu.joel_rollny.game_service.domain.GameCategory;
 import eu.joel_rollny.game_service.dto.GameDTO;
 import eu.joel_rollny.game_service.services.DeveloperService;
 import org.hamcrest.CoreMatchers;
@@ -52,7 +51,7 @@ public class DeveloperControllerTests {
 
     @Test
     public void shouldReturnAllGamesByDeveloper() throws Exception {
-        GameDTO game = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        GameDTO game = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, "Action", releaseDate);
         List<GameDTO> games = new ArrayList<>();
         games.add(game);
         when(developerService.getGamesByDeveloper(game.developer())).thenReturn(games);

@@ -1,8 +1,5 @@
 package eu.joel_rollny.game_service.dto;
 
-import eu.joel_rollny.game_service.domain.GameCategory;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -18,5 +15,5 @@ public record GameDTO(
         @NotBlank String cover,
         @NotBlank String description,
         boolean rom,
-        @Enumerated(EnumType.STRING) GameCategory category,
+        String category,
         @NotNull LocalDate releaseDate) { }

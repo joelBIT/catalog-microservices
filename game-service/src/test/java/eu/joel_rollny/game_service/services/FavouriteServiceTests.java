@@ -2,7 +2,6 @@ package eu.joel_rollny.game_service.services;
 
 import eu.joel_rollny.game_service.domain.Favourite;
 import eu.joel_rollny.game_service.domain.Game;
-import eu.joel_rollny.game_service.domain.GameCategory;
 import eu.joel_rollny.game_service.dto.*;
 import eu.joel_rollny.game_service.mappers.GameMapper;
 import eu.joel_rollny.game_service.repositories.FavouriteRepository;
@@ -42,7 +41,7 @@ public class FavouriteServiceTests {
         favouriteService = new FavouriteServiceImpl(favouriteRepository, gameRepository, gameMapper);
 
         game.setId(3L);
-        game.setCategory(GameCategory.ACTION);
+        game.setCategory("Action");
         game.setTitle("Turtles");
         game.setDescription("Some old game");
         game.setDeveloper("Another");

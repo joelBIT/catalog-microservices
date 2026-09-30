@@ -1,6 +1,5 @@
 package eu.joel_rollny.game_service.controllers.v1;
 
-import eu.joel_rollny.game_service.domain.GameCategory;
 import eu.joel_rollny.game_service.dto.CreateFavouriteDTO;
 import eu.joel_rollny.game_service.dto.FavouriteDTO;
 import eu.joel_rollny.game_service.dto.GameDTO;
@@ -43,7 +42,7 @@ public class FavouriteControllerTests {
 
     @BeforeEach
     void createGame() {
-        gameDTO = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        gameDTO = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, "Action", releaseDate);
     }
 
     @Test

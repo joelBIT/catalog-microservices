@@ -1,7 +1,6 @@
 package eu.joel_rollny.game_service.repositories;
 
 import eu.joel_rollny.game_service.domain.Game;
-import eu.joel_rollny.game_service.domain.GameCategory;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,7 +26,7 @@ public class GameRepositoryTests {
     @BeforeEach
     public void createGames() {
         this.turtles = new Game();
-        turtles.setCategory(GameCategory.ACTION);
+        turtles.setCategory("Action");
         turtles.setCover("turtles.jpg");
         turtles.setPlayers(1);
         turtles.setTitle("Turtles");
@@ -39,7 +38,7 @@ public class GameRepositoryTests {
 
         this.rygar = new Game();
         rygar.setTitle("Rygar");
-        rygar.setCategory(GameCategory.ADVENTURE);
+        rygar.setCategory("Adventure");
         rygar.setDeveloper("Another company");
         rygar.setPlayers(1);
         rygar.setPublisher("Not Capcom Co., Ltd.");
@@ -89,6 +88,13 @@ public class GameRepositoryTests {
     }
 
     @Test
+    public void shouldReturnGamesByCategory() {
+        List<Game> result = gameRepository.findByCategory("Action");
+
+        assertEquals(1, result.size());
+    }
+
+    @Test
     public void shouldPersistNewGame() {
         List<Game> result = gameRepository.findByDeveloper("ID Software");
         assertEquals(0, result.size());
@@ -120,5 +126,13 @@ public class GameRepositoryTests {
         List<String> result = gameRepository.getPublishers();
 
         assertEquals(1, result.size());
+    }
+
+    @Test
+    public void shouldReturnAllCategories() {
+        gameRepository.save(rygar);
+        List<String> result = gameRepository.getCategories();
+
+        assertEquals(2, result.size());
     }
 }

@@ -1,7 +1,6 @@
 package eu.joel_rollny.game_service.mappers;
 
 import eu.joel_rollny.game_service.domain.Game;
-import eu.joel_rollny.game_service.domain.GameCategory;
 import eu.joel_rollny.game_service.dto.GameDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,14 +24,14 @@ public class GameMapperTests {
         game.setCover("mega_man.jpg");
         game.setReleaseDate(LocalDate.now());
         game.setId(3L);
-        game.setCategory(GameCategory.ACTION);
+        game.setCategory("Action");
         game.setTitle("Mega Man");
         game.setPlayers(1);
         game.setDeveloper("Another");
         game.setPublisher("Capcom Co., Ltd.");
         game.setDescription("Some old game");
 
-        gameDTO = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
+        gameDTO = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, "Action", releaseDate);
     }
 
     @Test

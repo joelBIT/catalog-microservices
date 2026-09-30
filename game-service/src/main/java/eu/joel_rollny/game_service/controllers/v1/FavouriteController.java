@@ -8,6 +8,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Handles collections of games (i.e., games a user has marked as "favourite").
+ */
 @RestController
 @RequestMapping("/api/v1/favourites")
 public class FavouriteController {
