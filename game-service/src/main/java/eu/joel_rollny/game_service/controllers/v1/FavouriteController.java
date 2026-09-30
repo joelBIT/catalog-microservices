@@ -22,26 +22,26 @@ public class FavouriteController {
 
     @GetMapping("/{favourite_id}")
     public FavouriteDTO getFavourite(@PathVariable("favourite_id") Long id) {
-        // Make a check if the user who performs the request has the userId of this favourite
+        // TODO: Make a check if the user who performs the request has the userId of this favourite
         return favouriteService.getFavouriteById(id);
     }
 
     @GetMapping
     public List<FavouriteDTO> getFavourites(@RequestParam(value = "userId") long userId) {
-        // Extract the userId from the request token instead of sending it as a request param
+        // TODO: Extract the userId from the request token instead of sending it as a request param
         return favouriteService.getFavourites(userId);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public FavouriteDTO createFavourite(@RequestBody CreateFavouriteDTO favourite) {
-        // Extract the userId from the request token instead of sending it in the DTO
+        // TODO: Extract the userId from the request token instead of sending it in the DTO
         return favouriteService.addFavourite(favourite.userId(), favourite.gameId());
     }
 
-    @DeleteMapping
-    public void deleteFavourite(@RequestParam(value = "favouriteId") long favouriteId) {
-        // Make a check if the user who performs the request has the userId of this favourite
+    @DeleteMapping("/{favourite_id}")
+    public void deleteFavourite(@PathVariable("favourite_id") Long favouriteId) {
+        // TODO: Make a check if the user who performs the request has the userId of this favourite
         favouriteService.deleteFavourite(favouriteId);
     }
 }

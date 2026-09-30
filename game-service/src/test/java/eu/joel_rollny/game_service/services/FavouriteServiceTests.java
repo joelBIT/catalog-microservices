@@ -54,6 +54,7 @@ public class FavouriteServiceTests {
     public void shouldGetFavouriteDTOById() {
         Favourite favourite = new Favourite();
         favourite.setGame(game);
+        favourite.setUserId(4L);
         favourite.setId(1L);
         when(favouriteRepository.findById(1L)).thenReturn(Optional.of(favourite));
 

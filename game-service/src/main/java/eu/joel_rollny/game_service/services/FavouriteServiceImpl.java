@@ -29,13 +29,15 @@ public class FavouriteServiceImpl implements FavouriteService {
     @Override
     public FavouriteDTO addFavourite(long userId, long gameId) {
         logger.info("Adding game with id: {} as favourite for user with id: {}", gameId, userId);
+
         Favourite favourite = new Favourite();
         favourite.setUserId(userId);
         favourite.setGame(gameRepository.getReferenceById(gameId));
         Favourite createdFavourite = favouriteRepository.save(favourite);
         logger.info("Added game with id: {} as favourite for user with id: {}", gameId, userId);
+
         GameDTO favouriteGame = gameMapper.map(createdFavourite.getGame());
-        return new FavouriteDTO(createdFavourite.getId(), favouriteGame);
+        return new FavouriteDTO(createdFavourite.getId(), userId, favouriteGame);
     }
 
     @Override
@@ -70,6 +72,6 @@ public class FavouriteServiceImpl implements FavouriteService {
     }
 
     private FavouriteDTO map(Favourite favourite) {
-        return new FavouriteDTO(favourite.getId(), gameMapper.map(favourite.getGame()));
+        return new FavouriteDTO(favourite.getId(), favourite.getUserId(), gameMapper.map(favourite.getGame()));
     }
 }

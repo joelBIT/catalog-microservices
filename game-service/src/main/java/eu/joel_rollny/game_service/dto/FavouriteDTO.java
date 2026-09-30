@@ -5,5 +5,6 @@ import jakarta.validation.constraints.Positive;
 
 public record FavouriteDTO(
     @Positive long id,
+    @Positive long userId,
     @NotNull GameDTO game
     ) { }

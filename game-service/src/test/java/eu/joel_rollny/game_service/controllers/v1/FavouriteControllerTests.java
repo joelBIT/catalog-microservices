@@ -37,6 +37,7 @@ public class FavouriteControllerTests {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final String FAVOURITES_URL = "/api/v1/favourites";
+    private final long USER_ID = 55L;
     private GameDTO gameDTO;
     private final LocalDate releaseDate = LocalDate.now();
 
@@ -48,8 +49,8 @@ public class FavouriteControllerTests {
     @Test
     public void shouldRetrieveFavouritesForUser() throws Exception {
         List<FavouriteDTO> favourites = new ArrayList<>();
-        favourites.add(new FavouriteDTO(1L, gameDTO));
-        favourites.add(new FavouriteDTO(2L, gameDTO));
+        favourites.add(new FavouriteDTO(1L, USER_ID, gameDTO));
+        favourites.add(new FavouriteDTO(2L, USER_ID, gameDTO));
         when(favouriteService.getFavourites(3L)).thenReturn(favourites);
 
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(FAVOURITES_URL)
@@ -63,7 +64,7 @@ public class FavouriteControllerTests {
 
     @Test
     public void shouldReturnFavouriteById() throws Exception {
-        when(favouriteService.getFavouriteById(2)).thenReturn(new FavouriteDTO(1L, gameDTO));
+        when(favouriteService.getFavouriteById(2)).thenReturn(new FavouriteDTO(1L, USER_ID, gameDTO));
 
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(FAVOURITES_URL + "/{id}", 2)
                 .contentType(MediaType.APPLICATION_JSON));
@@ -75,7 +76,7 @@ public class FavouriteControllerTests {
     @Test
     public void shouldReturnCreatedFavourite() throws Exception {
         CreateFavouriteDTO newFavourite = new CreateFavouriteDTO(4L, 1);
-        FavouriteDTO favouriteDTO = new FavouriteDTO( 4L, gameDTO);
+        FavouriteDTO favouriteDTO = new FavouriteDTO( 4L, USER_ID, gameDTO);
         when(favouriteService.addFavourite(4L, 1)).thenReturn(favouriteDTO);
 
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.post(FAVOURITES_URL)
@@ -88,9 +89,8 @@ public class FavouriteControllerTests {
 
     @Test
     public void shouldDeleteFavourite() throws Exception {
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.delete(FAVOURITES_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .param("favouriteId", "1"));
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.delete(FAVOURITES_URL + "/{favourite_id}", 1)
+                .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk());
         verify(favouriteService, times(1)).deleteFavourite(1);
