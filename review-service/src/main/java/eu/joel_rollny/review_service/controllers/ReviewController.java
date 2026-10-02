@@ -4,10 +4,13 @@ import eu.joel_rollny.review_service.dto.CreateReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewListDTO;
 import eu.joel_rollny.review_service.services.ReviewService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@Validated
 @RequestMapping("/api/v1/reviews")
 public class ReviewController {
 
@@ -47,7 +50,7 @@ public class ReviewController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ReviewDTO createReview(@RequestBody CreateReviewDTO review) {
+    public ReviewDTO createReview(@RequestBody @Valid CreateReviewDTO review) {
         return reviewService.addReview(review);
     }
 
@@ -58,7 +61,7 @@ public class ReviewController {
     }
 
     @PutMapping
-    public ReviewDTO updateReview(@RequestBody ReviewDTO review) {
+    public ReviewDTO updateReview(@RequestBody @Valid ReviewDTO review) {
         // TODO: Make a check if the user who performs the request has the reviewerId of this review (or is an admin)
         return reviewService.updateReview(review);
     }

@@ -3,7 +3,9 @@ package eu.joel_rollny.game_service.controllers.v1;
 import eu.joel_rollny.game_service.dto.CreateFavouriteDTO;
 import eu.joel_rollny.game_service.dto.FavouriteDTO;
 import eu.joel_rollny.game_service.services.FavouriteService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -12,6 +14,7 @@ import java.util.List;
  * Handles collections of games (i.e., games a user has marked as "favourite").
  */
 @RestController
+@Validated
 @RequestMapping("/api/v1/favourites")
 public class FavouriteController {
     private final FavouriteService favouriteService;
@@ -34,7 +37,7 @@ public class FavouriteController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public FavouriteDTO createFavourite(@RequestBody CreateFavouriteDTO favourite) {
+    public FavouriteDTO createFavourite(@RequestBody @Valid CreateFavouriteDTO favourite) {
         // TODO: Extract the userId from the request token instead of sending it in the DTO
         return favouriteService.addFavourite(favourite.userId(), favourite.gameId());
     }

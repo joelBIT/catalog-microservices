@@ -4,10 +4,13 @@ import eu.joel_rollny.game_service.dto.CreateGameDTO;
 import eu.joel_rollny.game_service.dto.GameDTO;
 import eu.joel_rollny.game_service.dto.GameListDTO;
 import eu.joel_rollny.game_service.services.GameService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@Validated
 @RequestMapping("/api/v1/games")
 public class GameController {
     private final GameService gameService;
@@ -24,13 +27,13 @@ public class GameController {
     }
 
     @PutMapping
-    public GameDTO updateGame(@RequestBody GameDTO game) {
+    public GameDTO updateGame(@RequestBody @Valid GameDTO game) {
         return gameService.updateGame(game);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public GameDTO createGame(@RequestBody CreateGameDTO game) {
+    public GameDTO createGame(@RequestBody @Valid CreateGameDTO game) {
         return gameService.createGame(game);
     }
 

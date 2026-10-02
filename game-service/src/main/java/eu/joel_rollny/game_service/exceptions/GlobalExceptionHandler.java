@@ -1,10 +1,12 @@
 package eu.joel_rollny.game_service.exceptions;
 
+import jakarta.validation.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -34,6 +36,21 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler({ConstraintViolationException.class})
+    public ResponseEntity<?> handleConstraintViolationException(ConstraintViolationException exception) {
+        Map<String, String> errors = new HashMap<>();
+        exception.getConstraintViolations().forEach(
+                error -> {
+                    String fieldName = ((FieldError) error).getField();
+                    String errorMessage = error.getMessage();
+                    errors.put(fieldName, errorMessage);
+                }
+        );
+
+        logger.error("ConstraintViolationException", exception);
+        return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler({MethodArgumentTypeMismatchException.class})
     public ProblemDetail handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException exception) {
         logger.error("MethodArgumentTypeMismatchException", exception);
@@ -50,5 +67,11 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleNotFoundException(NotFoundException exception) {
         logger.error("NotFoundException", exception);
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class})
+    public ProblemDetail handleHttpMessageNotReadableException(HttpMessageNotReadableException exception) {
+        logger.error("HttpMessageNotReadableException", exception);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 }
