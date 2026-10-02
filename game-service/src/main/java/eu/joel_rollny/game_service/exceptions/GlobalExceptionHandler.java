@@ -1,5 +1,7 @@
 package eu.joel_rollny.game_service.exceptions;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +17,7 @@ import java.util.Map;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler({MethodArgumentNotValidException.class})
     public ResponseEntity<?> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
@@ -26,21 +29,26 @@ public class GlobalExceptionHandler {
                     errors.put(fieldName, errorMessage);
                 }
         );
+
+        logger.error("MethodArgumentNotValidException", exception);
         return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler({MethodArgumentTypeMismatchException.class})
     public ProblemDetail handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException exception) {
+        logger.error("MethodArgumentTypeMismatchException", exception);
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 
     @ExceptionHandler({HttpServerErrorException.class})
     public ProblemDetail handleHttpServerErrorException(HttpServerErrorException exception) {
+        logger.error("HttpServerErrorException", exception);
         return ProblemDetail.forStatusAndDetail(HttpStatus.valueOf(exception.getStatusCode().value()), exception.getMessage());
     }
 
     @ExceptionHandler({NotFoundException.class})
     public ProblemDetail handleNotFoundException(NotFoundException exception) {
+        logger.error("NotFoundException", exception);
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 }

@@ -69,6 +69,7 @@ public class GameServiceImpl implements GameService {
         logger.info("Updating game with title: {}", game.title());
 
         if (!gameRepository.existsById(game.id())) {
+            logger.warn("Game with id {} not found when trying to update game", game.id());
             throw new NotFoundException("Game with id " + game.id() + " not found");
         }
         Game updatedGame = gameRepository.save(gameMapper.map(game));
