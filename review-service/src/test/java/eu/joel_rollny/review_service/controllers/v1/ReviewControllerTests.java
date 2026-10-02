@@ -141,9 +141,8 @@ public class ReviewControllerTests {
 
     @Test
     public void shouldDeleteReview() throws Exception {
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.delete(REVIEWS_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .param("reviewId", reviewDTO.id() + ""));
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.delete(REVIEWS_URL + "/{review_id}", reviewDTO.id())
+                .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk());
         verify(reviewService, times(1)).deleteReview(reviewDTO.id());

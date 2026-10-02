@@ -51,8 +51,8 @@ public class ReviewController {
         return reviewService.addReview(review);
     }
 
-    @DeleteMapping
-    public void deleteReview(@RequestParam(value = "reviewId") long reviewId) {
+    @DeleteMapping("/{review_id}")
+    public void deleteReview(@PathVariable("review_id") long reviewId) {
         // TODO: Make a check if the user who performs the request has the reviewerId of this review (or is an admin)
         reviewService.deleteReview(reviewId);
     }

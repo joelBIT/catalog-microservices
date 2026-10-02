@@ -53,9 +53,8 @@ public class FavouriteControllerTests {
         favourites.add(new FavouriteDTO(2L, USER_ID, gameDTO));
         when(favouriteService.getFavourites(3L)).thenReturn(favourites);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(FAVOURITES_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .param("userId", "3"));
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(FAVOURITES_URL + "/user/{user_id}", 3)
+                .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.size()", CoreMatchers

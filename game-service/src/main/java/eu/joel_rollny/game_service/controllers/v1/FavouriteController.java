@@ -26,8 +26,8 @@ public class FavouriteController {
         return favouriteService.getFavouriteById(id);
     }
 
-    @GetMapping
-    public List<FavouriteDTO> getFavourites(@RequestParam(value = "userId") long userId) {
+    @GetMapping("/user/{user_id}")
+    public List<FavouriteDTO> getFavourites(@PathVariable("user_id") long userId) {
         // TODO: Extract the userId from the request token instead of sending it as a request param
         return favouriteService.getFavourites(userId);
     }
