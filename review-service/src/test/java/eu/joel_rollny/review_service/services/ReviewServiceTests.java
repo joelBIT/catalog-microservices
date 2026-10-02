@@ -110,6 +110,7 @@ public class ReviewServiceTests {
     @Test
     public void shouldReturnUpdatedReview() {
         when(reviewRepository.save(any(Review.class))).thenReturn(review);
+        when(reviewRepository.existsById(eq(review.getId()))).thenReturn(true);
 
         ReviewDTO reviewDTO = new ReviewDTO(3L, "Mega Man rules x5", "Mega Man", 5, 67L, "Karl Kurtz", 5, reviewDate);
         ReviewDTO result = reviewService.updateReview(reviewDTO);

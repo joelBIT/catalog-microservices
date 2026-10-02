@@ -39,7 +39,12 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public ReviewDTO updateReview(ReviewDTO review) {
         logger.info("Updating review for game with id: {} by user with id: {}", review.gameId(), review.reviewerId());
+
+        if (!reviewRepository.existsById(review.id())) {
+            throw new NotFoundException("Review with id " + review.id() + " not found");
+        }
         Review updatedReview = reviewRepository.save(reviewMapper.map(review));
+
         logger.info("Updated review for game with id: {} by user with id: {}", review.gameId(), review.reviewerId());
         return reviewMapper.map(updatedReview);
     }
