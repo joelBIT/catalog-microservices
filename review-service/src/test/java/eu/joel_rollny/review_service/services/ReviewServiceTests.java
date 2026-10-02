@@ -64,14 +64,36 @@ public class ReviewServiceTests {
     }
 
     @Test
-    public void shouldReturnAllReviewsForPageAndSize() {
+    public void shouldReturnAllReviewsByGameForPageAndSize() {
         Page<Review> page = mock(Page.class);
-        when(reviewRepository.findAllByGameId(eq(2), any(Pageable.class))).thenReturn(page);
+        when(reviewRepository.findAllByGameId(eq(review.getGameId()), any(Pageable.class))).thenReturn(page);
 
-        ReviewListDTO result = reviewService.getReviewsForGame(2, 1, 5);
+        ReviewListDTO result = reviewService.getReviewsForGame(review.getGameId(), 1, 5);
 
         assertNotNull(result);
-        verify(reviewRepository, times(1)).findAllByGameId(eq(2), any(Pageable.class));
+        verify(reviewRepository, times(1)).findAllByGameId(eq(review.getGameId()), any(Pageable.class));
+    }
+
+    @Test
+    public void shouldReturnAllReviewsByUserForPageAndSize() {
+        Page<Review> page = mock(Page.class);
+        when(reviewRepository.findAllByReviewerId(eq(review.getReviewerId()), any(Pageable.class))).thenReturn(page);
+
+        ReviewListDTO result = reviewService.getReviewsForUser(review.getReviewerId(), 1, 5);
+
+        assertNotNull(result);
+        verify(reviewRepository, times(1)).findAllByReviewerId(eq(review.getReviewerId()), any(Pageable.class));
+    }
+
+    @Test
+    public void shouldReturnAllReviewsForPageAndSize() {
+        Page<Review> page = mock(Page.class);
+        when(reviewRepository.findAll(any(Pageable.class))).thenReturn(page);
+
+        ReviewListDTO result = reviewService.getAllReviews( 1, 5);
+
+        assertNotNull(result);
+        verify(reviewRepository, times(1)).findAll(any(Pageable.class));
     }
 
     @Test
@@ -94,5 +116,12 @@ public class ReviewServiceTests {
 
         assertNotNull(result);
         verify(reviewRepository, times(1)).save(any(Review.class));
+    }
+
+    @Test
+    public void shouldDeleteReview() {
+        reviewService.deleteReview(review.getId());
+
+        verify(reviewRepository, times(1)).deleteById(eq(review.getId()));
     }
 }

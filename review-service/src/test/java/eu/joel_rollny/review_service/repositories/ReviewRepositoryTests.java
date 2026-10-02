@@ -6,6 +6,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -23,7 +26,7 @@ public class ReviewRepositoryTests {
     private Review review;
 
     @BeforeEach
-    public void createGames() {
+    public void createReviews() {
         review = new Review();
         review.setReviewerId(10L);
         review.setGameId(3);
@@ -32,11 +35,8 @@ public class ReviewRepositoryTests {
         review.setHeading("Mario Bros rules");
         review.setRating(5);
         review.setReview("Three thumbs up");
-    }
-
-    @Test
-    public void shouldReturnAllReviewsForGame() {
         reviewRepository.save(review);
+
         Review anotherReview = new Review();
         anotherReview.setRating(4);
         anotherReview.setGameId(4);
@@ -44,16 +44,38 @@ public class ReviewRepositoryTests {
         anotherReview.setReviewerId(4L);
         anotherReview.setReviewerName("Captain England");
         reviewRepository.save(anotherReview);
-        List<Review> result = reviewRepository.findAll();
+    }
+
+    @Test
+    public void shouldReturnAllReviews() {
+        Pageable pageable = PageRequest.of(0, 15);
+        Page<Review> result = reviewRepository.findAll(pageable);
 
         assertNotNull(result);
-        assertEquals(2, result.size());
+        assertEquals(2, result.getContent().size());
+    }
+
+    @Test
+    public void shouldReturnAllReviewsForReviewer() {
+        Pageable pageable = PageRequest.of(0, 15);
+        Page<Review> result = reviewRepository.findAllByReviewerId(4L, pageable);
+
+        assertNotNull(result);
+        assertEquals(1, result.getContent().size());
+    }
+
+    @Test
+    public void shouldReturnAllReviewsForGame() {
+        Pageable pageable = PageRequest.of(0, 15);
+        Page<Review> result = reviewRepository.findAllByGameId(3, pageable);
+
+        assertNotNull(result);
+        assertEquals(1, result.getContent().size());
     }
 
     @Test
     public void shouldReturnReviewById() {
-        Review storedReview = reviewRepository.save(review);
-        Review retrievedReview = reviewRepository.findById(storedReview.getId()).orElse(null);
+        Review retrievedReview = reviewRepository.findById(review.getId()).orElse(null);
 
         assertNotNull(retrievedReview);
         assertEquals(review.getReviewerName(), retrievedReview.getReviewerName());
@@ -62,11 +84,11 @@ public class ReviewRepositoryTests {
 
     @Test
     public void shouldDeleteReview() {
-        Review storedReview = reviewRepository.save(review);
-        assertNotNull(storedReview);
+        Review existingReview = reviewRepository.findById(review.getId()).orElse(null);
+        assertNotNull(existingReview);
 
-        reviewRepository.delete(storedReview);
-        Review deletedReview = reviewRepository.findById(storedReview.getId()).orElse(null);
+        reviewRepository.delete(review);
+        Review deletedReview = reviewRepository.findById(review.getId()).orElse(null);
         assertNull(deletedReview);
     }
 
@@ -74,12 +96,19 @@ public class ReviewRepositoryTests {
     public void shouldCreateReview() {
         List<Review> reviews = reviewRepository.findAll();
         assertNotNull(reviews);
-        assertEquals(0, reviews.size());
+        assertEquals(2, reviews.size());
 
-        reviewRepository.save(review);
+        Review newReview = new Review();
+        newReview.setGameId(4);
+        newReview.setReviewerId(8L);
+        newReview.setDate(reviewDate);
+        newReview.setRating(3);
+        newReview.setReviewerName("Risto Stoikov");
+        reviewRepository.save(newReview);
+
         reviews = reviewRepository.findAll();
         assertNotNull(reviews);
-        assertEquals(1, reviews.size());
+        assertEquals(3, reviews.size());
     }
 
     @Test
@@ -87,6 +116,9 @@ public class ReviewRepositoryTests {
         assertNotEquals("Updated review", review.getReview());
         review.setReview("Updated review");
         reviewRepository.save(review);
-        assertEquals("Updated review", review.getReview());
+
+        Review updatedReview = reviewRepository.findById(review.getId()).orElse((null));
+        assertNotNull(updatedReview);
+        assertEquals("Updated review", updatedReview.getReview());
     }
 }

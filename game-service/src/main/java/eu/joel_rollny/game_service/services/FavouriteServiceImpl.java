@@ -54,7 +54,7 @@ public class FavouriteServiceImpl implements FavouriteService {
         FavouriteDTO favourite = favouriteRepository.findById(favouriteId)
                 .map(this::map)
                 .orElseThrow(() -> {
-                    logger.error("Favourite not found with id: {}", favouriteId);
+                    logger.error("Favourite with id: {} not found", favouriteId);
                     return new NotFoundException("No favourite found for id " + favouriteId);
                 });
 

@@ -22,7 +22,6 @@ public class CategoryController {
 
     @GetMapping("/{category}/games")
     public List<GameDTO> getGamesByCategory(@PathVariable("category") String category) {
-        System.out.println(category);
         return categoryService.getGamesByCategory(category);
     }
 }

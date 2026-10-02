@@ -1,5 +1,6 @@
-package eu.joel_rollny.review_service.controllers;
+package eu.joel_rollny.review_service.controllers.v1;
 
+import eu.joel_rollny.review_service.controllers.ReviewController;
 import eu.joel_rollny.review_service.dto.CreateReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewListDTO;
@@ -51,15 +52,50 @@ public class ReviewControllerTests {
         ReviewListDTO reviewListDTO = new ReviewListDTO(1, 10, Collections.singleton(reviewDTO));
         when(reviewService.getReviewsForGame(5, 1, 10)).thenReturn(reviewListDTO);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(REVIEWS_URL)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(REVIEWS_URL + "/game/{game_id}", 5)
                 .contentType(MediaType.APPLICATION_JSON)
-                .param("gameId", "5")
                 .param("pageNumber", "1")
                 .param("pageSize", "10"));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.reviews.size()", CoreMatchers
-                        .is(reviewListDTO.reviews().size())));
+                        .is(reviewListDTO.reviews().size())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.pageSize", CoreMatchers.is(10)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.pageNumber", CoreMatchers.is(1)));
+    }
+
+    @Test
+    public void shouldRetrieveReviewsForReviewerByPageNumberAndPageSize() throws Exception {
+        ReviewListDTO reviewListDTO = new ReviewListDTO(1, 10, Collections.singleton(reviewDTO));
+        when(reviewService.getReviewsForUser(5, 1, 10)).thenReturn(reviewListDTO);
+
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(REVIEWS_URL + "/user/{user_id}", 5)
+                .contentType(MediaType.APPLICATION_JSON)
+                .param("pageNumber", "1")
+                .param("pageSize", "10"));
+
+        response.andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.reviews.size()", CoreMatchers
+                        .is(reviewListDTO.reviews().size())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.pageSize", CoreMatchers.is(10)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.pageNumber", CoreMatchers.is(1)));
+    }
+
+    @Test
+    public void shouldRetrieveReviewsByPageNumberAndPageSize() throws Exception {
+        ReviewListDTO reviewListDTO = new ReviewListDTO(1, 10, Collections.singleton(reviewDTO));
+        when(reviewService.getAllReviews(1, 10)).thenReturn(reviewListDTO);
+
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(REVIEWS_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .param("pageNumber", "1")
+                .param("pageSize", "10"));
+
+        response.andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.reviews.size()", CoreMatchers
+                        .is(reviewListDTO.reviews().size())))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.pageSize", CoreMatchers.is(10)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.pageNumber", CoreMatchers.is(1)));
     }
 
     @Test
@@ -101,5 +137,15 @@ public class ReviewControllerTests {
 
         response.andExpect(MockMvcResultMatchers.status().isOk());
         verify(reviewService, times(1)).updateReview(reviewDTO);
+    }
+
+    @Test
+    public void shouldDeleteReview() throws Exception {
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.delete(REVIEWS_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .param("reviewId", reviewDTO.id() + ""));
+
+        response.andExpect(MockMvcResultMatchers.status().isOk());
+        verify(reviewService, times(1)).deleteReview(reviewDTO.id());
     }
 }
