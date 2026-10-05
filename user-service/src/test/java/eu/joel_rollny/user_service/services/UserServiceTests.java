@@ -66,8 +66,6 @@ public class UserServiceTests {
         address.setStreet("Karlruhe street 4");
         address.setZipCode("38427");
         user.setAddress(address);
-
-        userRepository.save(user);
     }
 
     @Test
