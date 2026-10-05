@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * There is no POST mapping for creating a user since a user is created automatically by listening
- * for a USER_CREATED_EVENT. A USER_CREATED_EVENT is published by the AuthService when a new user register.
+ * for a USER_CREATED_EVENT. A USER_CREATED_EVENT is published by the Auth Service when a new user register.
+ * There is no PUT endpoint for users since email and password (and role) are updated in the Auth Service.
  */
 @RestController
 @Validated
