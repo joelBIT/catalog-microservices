@@ -21,7 +21,19 @@ public class AuthController {
         // TODO: Check if email already exists, return bad request if true
         // TODO: Check a list of emails in another source to decide if this user will have an admin role
         // TODO: Hash the password before storing it
-        // TODO: Publish a USER_CREATED_EVENT so that the user service creates an empty profile and address for the user
+        // TODO: Publish an USER_CREATED_EVENT so that the user service creates an empty profile and address for the user
         // TODO: Send back a JWT in a Cookie
+    }
+
+    @PutMapping("/password")
+    public void changePassword(@RequestBody @Valid String password) {
+        // TODO: Check if the request is authenticated
+    }
+
+    @PutMapping("/email")
+    public void changeEmail(@RequestBody @Valid String email) {
+        // TODO: Check if the request is authenticated
+        // TODO: Check if email already exists, return bad request if true
+        // TODO: Publish an EMAIL_UPDATED_EVENT so that the user service updates the email for the user
     }
 }

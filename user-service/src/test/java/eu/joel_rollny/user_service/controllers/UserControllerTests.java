@@ -3,6 +3,7 @@ package eu.joel_rollny.user_service.controllers;
 import eu.joel_rollny.user_service.dto.AddressDTO;
 import eu.joel_rollny.user_service.dto.ProfileDTO;
 import eu.joel_rollny.user_service.dto.UserDTO;
+import eu.joel_rollny.user_service.dto.UserListDTO;
 import eu.joel_rollny.user_service.services.UserService;
 import org.hamcrest.CoreMatchers;
 import org.junit.jupiter.api.BeforeEach;
@@ -19,6 +20,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
 import java.time.LocalDate;
+import java.util.Collections;
 
 import static org.mockito.Mockito.*;
 
@@ -81,5 +83,22 @@ public class UserControllerTests {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.id", CoreMatchers.is((int) profileDTO.id())))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.firstName", CoreMatchers.is(profileDTO.firstName())));
         verify(userService, times(1)).getProfileByUserId(userDTO.id());
+    }
+
+    @Test
+    public void shouldReturnAllUsersForPageAndSize() throws Exception {
+        UserListDTO userListDTO = new UserListDTO(1, 5, Collections.singleton(userDTO));
+        when(userService.getUsers(1, 5)).thenReturn(userListDTO);
+
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(USERS_URL)
+                .contentType(MediaType.APPLICATION_JSON)
+                .param("pageNumber", "1")
+                .param("pageSize", "5"));
+
+        response.andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.jsonPath("$.pageNumber", CoreMatchers.is(1)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.pageSize", CoreMatchers.is(5)))
+                .andExpect(MockMvcResultMatchers.jsonPath("$.users.size()", CoreMatchers.is(userListDTO.users().size())));
+        verify(userService, times(1)).getUsers(1, 5);
     }
 }

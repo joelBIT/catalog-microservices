@@ -3,12 +3,18 @@ package eu.joel_rollny.user_service.services;
 import eu.joel_rollny.user_service.dto.AddressDTO;
 import eu.joel_rollny.user_service.dto.ProfileDTO;
 import eu.joel_rollny.user_service.dto.UserDTO;
+import eu.joel_rollny.user_service.dto.UserListDTO;
 import eu.joel_rollny.user_service.exceptions.NotFoundException;
 import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Service
 public class UserServiceImpl implements UserService {
@@ -35,6 +41,20 @@ public class UserServiceImpl implements UserService {
 
         logger.info("Successfully fetched user with id: {}", userId);
         return userDTO;
+    }
+
+    @Override
+    public UserListDTO getUsers(int pageNumber, int pageSize) {
+        logger.info("Trying to fetch all users for page number {} and page size {}", pageNumber, pageSize);
+
+        Pageable pageable = PageRequest.of(pageNumber, pageSize);
+        Set<UserDTO> users = userRepository.findAll(pageable)
+                .stream()
+                .map(userMapper::map)
+                .collect(Collectors.toSet());
+
+        logger.info("Successfully fetched all user for page number {} and page size {}", pageNumber, pageSize);
+        return new UserListDTO(pageNumber, pageSize, users);
     }
 
     @Override

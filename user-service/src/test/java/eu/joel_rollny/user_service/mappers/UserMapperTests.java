@@ -3,6 +3,8 @@ package eu.joel_rollny.user_service.mappers;
 import eu.joel_rollny.user_service.domain.Address;
 import eu.joel_rollny.user_service.domain.Profile;
 import eu.joel_rollny.user_service.domain.User;
+import eu.joel_rollny.user_service.dto.AddressDTO;
+import eu.joel_rollny.user_service.dto.ProfileDTO;
 import eu.joel_rollny.user_service.dto.UserDTO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -69,5 +71,31 @@ public class UserMapperTests {
         assertEquals(user.getProfile().getLastName(), result.profile().lastName());
         assertEquals(user.getProfile().getPhone(), result.profile().phone());
         assertEquals(user.getProfile().getImageUri(), result.profile().imageUri());
+    }
+
+    @Test
+    public void shouldConvertProfileToProfileDto() {
+        ProfileDTO result = userMapper.map(profile);
+
+        assertEquals(profile.getId(), result.id());
+        assertEquals(profile.getUserId(), result.userId());
+        assertEquals(profile.getBio(), result.bio());
+        assertEquals(profile.getBirthDate(), result.birthDate());
+        assertEquals(profile.getFirstName(), result.firstName());
+        assertEquals(profile.getLastName(), result.lastName());
+        assertEquals(profile.getPhone(), result.phone());
+        assertEquals(profile.getImageUri(), result.imageUri());
+    }
+
+    @Test
+    public void shouldConvertAddressToAddressDto() {
+        AddressDTO result = userMapper.map(address);
+
+        assertEquals(address.getId(), result.id());
+        assertEquals(address.getUserId(), result.userId());
+        assertEquals(address.getCity(), result.city());
+        assertEquals(address.getCountry(), result.country());
+        assertEquals(address.getZipCode(), result.zipCode());
+        assertEquals(address.getStreet(), result.street());
     }
 }

@@ -6,6 +6,7 @@ import eu.joel_rollny.user_service.domain.User;
 import eu.joel_rollny.user_service.dto.AddressDTO;
 import eu.joel_rollny.user_service.dto.ProfileDTO;
 import eu.joel_rollny.user_service.dto.UserDTO;
+import eu.joel_rollny.user_service.dto.UserListDTO;
 import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,11 +15,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -74,6 +78,17 @@ public class UserServiceTests {
 
         assertEquals(user.getId(), result.id());
         verify(userRepository, times(1)).findById(user.getId());
+    }
+
+    @Test
+    public void shouldReturnAllUsersForPageAndSize() {
+        Page<User> page = mock(Page.class);
+        when(userRepository.findAll(any(Pageable.class))).thenReturn(page);
+
+        UserListDTO result = userService.getUsers(1, 5);
+
+        assertNotNull(result);
+        verify(userRepository, times(1)).findAll(any(Pageable.class));
     }
 
     @Test

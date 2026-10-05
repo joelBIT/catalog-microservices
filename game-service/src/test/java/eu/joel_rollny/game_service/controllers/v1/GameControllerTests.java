@@ -58,6 +58,7 @@ public class GameControllerTests {
         response.andExpect(MockMvcResultMatchers.status().isOk())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.games.size()", CoreMatchers
                         .is(gameListDTO.games().size())));
+        verify(gameService, times(1)).getGames(1, 10);
     }
 
     @Test
