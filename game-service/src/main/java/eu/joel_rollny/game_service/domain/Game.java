@@ -35,6 +35,7 @@ public class Game {
     @Lob
     private String description;
 
+    @NotBlank
     private String category;
 
     private LocalDate releaseDate;
