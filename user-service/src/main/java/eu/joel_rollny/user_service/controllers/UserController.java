@@ -25,7 +25,6 @@ public class UserController {
 
     @GetMapping("/{user_id}")
     public UserDTO getUser(@PathVariable("user_id") Long id) {
-        // TODO: Make a check if the user who performs the request has the userId of this user (or has admin role)
         return userService.getUserById(id);
     }
 
@@ -38,13 +37,11 @@ public class UserController {
 
     @GetMapping("/{user_id}/address")
     public AddressDTO getAddress(@PathVariable("user_id") Long id) {
-        // TODO: Make a check if the user who performs the request has the userId of this user (or has admin role)
         return userService.getAddressByUserId(id);
     }
 
     @GetMapping("/{user_id}/profile")
     public ProfileDTO getProfile(@PathVariable("user_id") Long id) {
-        // TODO: Make sure the request is authenticated
         return userService.getProfileByUserId(id);      // A profile can be viewed by any authenticated user
     }
 }

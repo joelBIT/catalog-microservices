@@ -2,12 +2,18 @@ package eu.joel_rollny.user_service.services;
 
 import eu.joel_rollny.user_service.domain.Profile;
 import eu.joel_rollny.user_service.dto.ProfileDTO;
+import eu.joel_rollny.user_service.dto.ProfileListDTO;
 import eu.joel_rollny.user_service.exceptions.NotFoundException;
 import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.ProfileRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Profiles cannot be deleted by themselves due to being tied to a user. A user always has an address and a profile,
@@ -38,6 +44,20 @@ public class ProfileServiceImpl implements ProfileService {
 
         logger.info("Successfully fetched profile with id: {}", profileId);
         return profileDTO;
+    }
+
+    @Override
+    public ProfileListDTO getProfiles(int pageNumber, int pageSize) {
+        logger.info("Trying to fetch all profiles for page number {} and page size {}", pageNumber, pageSize);
+
+        Pageable pageable = PageRequest.of(pageNumber, pageSize);
+        Set<ProfileDTO> profiles = profileRepository.findAll(pageable)
+                .stream()
+                .map(userMapper::map)
+                .collect(Collectors.toSet());
+
+        logger.info("Successfully fetched all profiles for page number {} and page size {}", pageNumber, pageSize);
+        return new ProfileListDTO(pageNumber, pageSize, profiles);
     }
 
     @Override

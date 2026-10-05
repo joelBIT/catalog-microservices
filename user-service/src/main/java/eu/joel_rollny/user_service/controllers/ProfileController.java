@@ -1,9 +1,11 @@
 package eu.joel_rollny.user_service.controllers;
 
+import eu.joel_rollny.user_service.dto.ProfileDTO;
+import eu.joel_rollny.user_service.dto.ProfileListDTO;
 import eu.joel_rollny.user_service.services.ProfileService;
+import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 /**
  * There is no POST mapping for creating a profile since a profile is created automatically by listening
@@ -18,5 +20,22 @@ public class ProfileController {
 
     public ProfileController(ProfileService profileService) {
         this.profileService = profileService;
+    }
+
+    @GetMapping("/{profile_id}")
+    public ProfileDTO getProfile(@PathVariable("profile_id") Long id) {
+        return profileService.getProfileById(id);
+    }
+
+    @GetMapping
+    public ProfileListDTO getProfiles(
+            @RequestParam(value = "pageNumber", defaultValue = "0", required = false) int pageNumber,
+            @RequestParam(value = "pageSize", defaultValue = "15", required = false) int pageSize) {
+        return profileService.getProfiles(pageNumber, pageSize);
+    }
+
+    @PutMapping
+    public ProfileDTO updateProfile(@RequestBody @Valid ProfileDTO profile) {
+        return profileService.updateProfile(profile);
     }
 }
