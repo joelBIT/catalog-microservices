@@ -13,6 +13,6 @@ public record CreateReviewDTO(
         @Positive long reviewerId,
         @NotBlank String reviewerName,
         @Positive int rating,
-        @NotNull LocalDate date
+        @NotNull LocalDate date     // TODO: Remove and set the review Date when storing the entity?
 ) {
 }

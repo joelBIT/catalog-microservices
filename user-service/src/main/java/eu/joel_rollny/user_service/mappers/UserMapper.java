@@ -34,6 +34,18 @@ public class UserMapper {
         );
     }
 
+    public Address map(AddressDTO addressDTO) {
+        Address address = new Address();
+        address.setCity(addressDTO.city());
+        address.setCountry(addressDTO.country());
+        address.setId(addressDTO.id());
+        address.setStreet(addressDTO.street());
+        address.setZipCode(addressDTO.zipCode());
+        address.setUserId(addressDTO.userId());
+
+        return address;
+    }
+
     public ProfileDTO map(Profile profile) {
         return new ProfileDTO(
                 profile.getId(),
@@ -45,5 +57,19 @@ public class UserMapper {
                 profile.getBio(),
                 profile.getBirthDate()
         );
+    }
+
+    public Profile map(ProfileDTO profileDTO) {
+        Profile profile = new Profile();
+        profile.setId(profileDTO.id());
+        profile.setBio(profileDTO.bio());
+        profile.setBirthDate(profileDTO.birthDate());
+        profile.setFirstName(profileDTO.firstName());
+        profile.setLastName(profileDTO.lastName());
+        profile.setImageUri(profileDTO.imageUri());
+        profile.setPhone(profileDTO.phone());
+        profile.setUserId(profileDTO.userId());
+
+        return profile;
     }
 }

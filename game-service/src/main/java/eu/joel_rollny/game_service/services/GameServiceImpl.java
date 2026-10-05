@@ -66,7 +66,7 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public GameDTO updateGame(GameDTO game) {
-        logger.info("Updating game with title: {}", game.title());
+        logger.info("Updating game with id: {}", game.id());
 
         if (!gameRepository.existsById(game.id())) {
             logger.warn("Game with id {} not found when trying to update game", game.id());
@@ -74,7 +74,7 @@ public class GameServiceImpl implements GameService {
         }
         Game updatedGame = gameRepository.save(gameMapper.map(game));
 
-        logger.info("Updated game with title: {}", game.title());
+        logger.info("Updated game with id: {}", game.id());
         return gameMapper.map(updatedGame);
     }
 }

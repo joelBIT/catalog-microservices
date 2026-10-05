@@ -1,6 +1,5 @@
 package eu.joel_rollny.review_service.controllers.v1;
 
-import eu.joel_rollny.review_service.controllers.ReviewController;
 import eu.joel_rollny.review_service.dto.CreateReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewListDTO;

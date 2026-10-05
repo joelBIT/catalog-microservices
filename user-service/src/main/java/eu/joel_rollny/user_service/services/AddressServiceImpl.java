@@ -1,0 +1,56 @@
+package eu.joel_rollny.user_service.services;
+
+import eu.joel_rollny.user_service.domain.Address;
+import eu.joel_rollny.user_service.dto.AddressDTO;
+import eu.joel_rollny.user_service.exceptions.NotFoundException;
+import eu.joel_rollny.user_service.mappers.UserMapper;
+import eu.joel_rollny.user_service.repositories.AddressRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+
+/**
+ * Addresses cannot be deleted by themselves due to being tied to a user. A user always has an address and a profile,
+ * even if they are empty. A user must be deleted in order to have the address and profile deleted in a cascade.
+ */
+@Service
+public class AddressServiceImpl implements AddressService {
+
+    private final AddressRepository addressRepository;
+    private final UserMapper userMapper;
+    private static final Logger logger = LoggerFactory.getLogger(AddressServiceImpl.class);
+
+    public AddressServiceImpl(AddressRepository addressRepository, UserMapper userMapper) {
+        this.addressRepository = addressRepository;
+        this.userMapper = userMapper;
+    }
+
+    @Override
+    public AddressDTO getAddressById(long addressId) {
+        logger.info("Fetching address with id: {}", addressId);
+
+        AddressDTO addressDTO = addressRepository.findById(addressId)
+                .map(userMapper::map)
+                .orElseThrow(() -> {
+                    logger.error("Address with id: {} not found", addressId);
+                    return new NotFoundException("No address found for address id " + addressId);
+                });
+
+        logger.info("Successfully fetched address with id: {}", addressId);
+        return addressDTO;
+    }
+
+    @Override
+    public AddressDTO updateAddress(AddressDTO address) {
+        logger.info("Updating address with id: {}", address.id());
+
+        if (!addressRepository.existsById(address.id())) {
+            logger.warn("Address with id {} not found when trying to update address", address.id());
+            throw new NotFoundException("Address with id " + address.id() + " not found");
+        }
+        Address updatedAddress = addressRepository.save(userMapper.map(address));
+
+        logger.info("Updated address with id: {}", address.id());
+        return userMapper.map(updatedAddress);
+    }
+}
