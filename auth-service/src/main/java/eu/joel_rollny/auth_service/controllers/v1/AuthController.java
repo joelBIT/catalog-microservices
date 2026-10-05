@@ -1,6 +1,6 @@
 package eu.joel_rollny.auth_service.controllers.v1;
 
-import eu.joel_rollny.auth_service.dto.CreateUserDTO;
+import eu.joel_rollny.auth_service.dto.CredentialsDTO;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -17,11 +17,18 @@ public class AuthController {
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
-    public void signUp(@RequestBody @Valid CreateUserDTO user) {
+    public void signUp(@RequestBody @Valid CredentialsDTO credentials) {
         // TODO: Check if email already exists, return bad request if true
         // TODO: Check a list of emails in another source to decide if this user will have an admin role
         // TODO: Hash the password before storing it
         // TODO: Publish an USER_CREATED_EVENT so that the user service creates an empty profile and address for the user
+        // TODO: Send back a JWT in a Cookie
+    }
+
+    @PostMapping("/signin")
+    public void signIn(@RequestBody @Valid CredentialsDTO credentials) {
+        // TODO: Check if email already exists, return bad request if false
+        // TODO: Hash the password before comparing it with the password stored for the supplied email
         // TODO: Send back a JWT in a Cookie
     }
 
