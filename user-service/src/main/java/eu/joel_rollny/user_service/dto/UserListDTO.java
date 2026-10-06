@@ -9,5 +9,6 @@ import java.util.Set;
 public record UserListDTO(
         @PositiveOrZero int pageNumber,
         @Positive int pageSize,
-        @NotNull Set<UserDTO> users) {
+        @NotNull Set<UserDTO> users
+) {
 }

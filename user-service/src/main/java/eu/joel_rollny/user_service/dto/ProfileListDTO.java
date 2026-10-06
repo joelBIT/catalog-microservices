@@ -9,5 +9,6 @@ import java.util.Set;
 public record ProfileListDTO(
         @PositiveOrZero int pageNumber,
         @Positive int pageSize,
-        @NotNull Set<ProfileDTO> profiles) {
+        @NotNull Set<ProfileDTO> profiles
+) {
 }

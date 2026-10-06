@@ -1,6 +1,8 @@
 package eu.joel_rollny.auth_service.controllers.v1;
 
 import eu.joel_rollny.auth_service.dto.CredentialsDTO;
+import eu.joel_rollny.auth_service.dto.UserDTO;
+import eu.joel_rollny.auth_service.services.AuthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -14,6 +16,11 @@ import org.springframework.web.bind.annotation.*;
 @Validated
 @RequestMapping("/api/v1/auth")
 public class AuthController {
+    private final AuthService authService;
+
+    public AuthController(AuthService authService) {
+        this.authService = authService;
+    }
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
@@ -27,8 +34,7 @@ public class AuthController {
 
     @PostMapping("/signin")
     public void signIn(@RequestBody @Valid CredentialsDTO credentials) {
-        // TODO: Check if email already exists, return bad request if false
-        // TODO: Hash the password before comparing it with the password stored for the supplied email
+        UserDTO user = authService.signIn(credentials);
         // TODO: Send back a JWT in a Cookie
     }
 

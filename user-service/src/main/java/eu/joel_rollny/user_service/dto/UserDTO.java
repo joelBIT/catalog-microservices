@@ -12,5 +12,5 @@ public record UserDTO(
         @NotBlank String role,
         @NotNull AddressDTO address,
         @NotNull ProfileDTO profile
-        ) {
+) {
 }
