@@ -4,6 +4,7 @@ import eu.joel_rollny.auth_service.dto.CredentialsDTO;
 import eu.joel_rollny.auth_service.dto.UserDTO;
 import eu.joel_rollny.auth_service.services.AuthService;
 import jakarta.validation.Valid;
+import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -24,16 +25,13 @@ public class AuthController {
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
-    public void signUp(@RequestBody @Valid CredentialsDTO credentials) {
-        // TODO: Check if email already exists, return bad request if true
-        // TODO: Check a list of emails in another source to decide if this user will have an admin role
-        // TODO: Hash the password before storing it
-        // TODO: Publish an USER_CREATED_EVENT so that the user service creates an empty profile and address for the user
+    public void signUp(@RequestBody @Valid CredentialsDTO credentials) throws BadRequestException {
+        UserDTO user = authService.signUp(credentials);
         // TODO: Send back a JWT in a Cookie
     }
 
     @PostMapping("/signin")
-    public void signIn(@RequestBody @Valid CredentialsDTO credentials) {
+    public void signIn(@RequestBody @Valid CredentialsDTO credentials) throws BadRequestException {
         UserDTO user = authService.signIn(credentials);
         // TODO: Send back a JWT in a Cookie
     }
@@ -44,7 +42,7 @@ public class AuthController {
     }
 
     @PutMapping("/email")
-    public void changeEmail(@RequestBody @Valid String email) {
+    public void changeEmail(@RequestBody @Valid String email) throws BadRequestException {
         // TODO: Check if the request is authenticated
         // TODO: Check if email already exists, return bad request if true
         // TODO: Publish an EMAIL_UPDATED_EVENT so that the user service updates the email for the user

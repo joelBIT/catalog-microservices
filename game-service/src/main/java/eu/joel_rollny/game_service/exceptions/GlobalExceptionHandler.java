@@ -1,6 +1,7 @@
 package eu.joel_rollny.game_service.exceptions;
 
 import jakarta.validation.ConstraintViolationException;
+import org.apache.coyote.BadRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -72,6 +73,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({HttpMessageNotReadableException.class})
     public ProblemDetail handleHttpMessageNotReadableException(HttpMessageNotReadableException exception) {
         logger.error("HttpMessageNotReadableException", exception);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
+    @ExceptionHandler({BadRequestException.class})
+    public ProblemDetail handleBadRequestException(BadRequestException exception) {
+        logger.error("BadRequestException", exception);
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
     }
 }

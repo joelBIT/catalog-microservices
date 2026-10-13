@@ -19,7 +19,7 @@ public class User {
     public String email;
 
     @NotBlank
-    public String password;
+    public String passwordHash;
 
     @NotBlank
     public String role;
@@ -51,12 +51,12 @@ public class User {
         this.email = email;
     }
 
-    public String getPassword() {
-        return password;
+    public String getPasswordHash() {
+        return passwordHash;
     }
 
-    public void setPassword(String password) {
-        this.password = password;
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
     }
 
     public String getRole() {

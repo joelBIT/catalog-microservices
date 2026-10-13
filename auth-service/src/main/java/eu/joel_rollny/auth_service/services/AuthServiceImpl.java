@@ -1,6 +1,7 @@
 package eu.joel_rollny.auth_service.services;
 
 import eu.joel_rollny.auth_service.domain.User;
+import eu.joel_rollny.auth_service.domain.UserRole;
 import eu.joel_rollny.auth_service.dto.CredentialsDTO;
 import eu.joel_rollny.auth_service.dto.UserDTO;
 import eu.joel_rollny.auth_service.exceptions.NotFoundException;
@@ -9,26 +10,29 @@ import eu.joel_rollny.auth_service.repositories.AuthRepository;
 import org.apache.coyote.BadRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
 public class AuthServiceImpl implements AuthService {
     private final AuthRepository authRepository;
     private final AuthMapper authMapper;
+    private final PasswordEncoder passwordEncoder;
     private static final Logger logger = LoggerFactory.getLogger(AuthServiceImpl.class);
 
-    public AuthServiceImpl(AuthRepository authRepository, AuthMapper authMapper) {
+    public AuthServiceImpl(AuthRepository authRepository, AuthMapper authMapper, PasswordEncoder passwordEncoder) {
         this.authRepository = authRepository;
         this.authMapper = authMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public void changeEmail(String newEmail, long userId) throws BadRequestException {
         logger.info("Changing to new email: {} for user with id: {}", newEmail, userId);
 
-        if (!authRepository.existsByEmail(newEmail)) {
+        if (authRepository.existsByEmail(newEmail)) {
             logger.warn("Email {} is already in use", newEmail);
-            throw new BadRequestException("User with email " + newEmail + " already exist");
+            throw new BadRequestException("Email " + newEmail + " already in use");
         }
 
         logger.info("Successfully changed email to: {} for user with id: {}", newEmail, userId);
@@ -36,46 +40,52 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public void changePassword(String hashedPassword, long userId) {
+    public void changePassword(String password, long userId) {
         logger.info("Changing password for user with id: {}", userId);
 
-        if (!authRepository.existsById(userId)) {
-            logger.warn("User with id {} not found when trying to update password", userId);
-            throw new NotFoundException("User with id " + userId + " not found");
-        }
+        User user = authRepository.findById(userId)
+                .orElseThrow(() -> {
+                    logger.warn("User with id {} not found when trying to update password", userId);
+                    return new NotFoundException("User with id " + userId + " not found");
+                });
+        user.setPasswordHash(passwordEncoder.encode(password));
+        authRepository.save(user);
 
         logger.info("Successfully changed password for user with id: {}", userId);
     }
 
     @Override
-    public UserDTO signIn(CredentialsDTO credentials) {
+    public UserDTO signIn(CredentialsDTO credentials) throws BadRequestException {
         logger.info("Signing in with email: {}", credentials.email());
 
-        if (!authRepository.existsByEmail(credentials.email())) {
-            logger.warn("Email {} does not exist", credentials.email());
-            throw new NotFoundException("Email " + credentials.email() + " does not exist");
+        User user = authRepository.findByEmail(credentials.email())
+                .orElseThrow(() -> {
+                    logger.warn("Email {} does not exist", credentials.email());
+                    return new BadRequestException("Invalid credentials");
+                });
+
+        if (!passwordEncoder.matches(credentials.password(), user.getPasswordHash())) {
+            throw new BadRequestException("Invalid credentials");
         }
 
-        // TODO: Hash the password before comparing it with the password stored for the supplied email
-
         logger.info("Successfully signed in with email: {}", credentials.email());
-        return null;
+        return authMapper.map(user);
     }
 
     @Override
     public UserDTO signUp(CredentialsDTO credentials) throws BadRequestException {
         logger.info("Creating user with email: {}", credentials.email());
 
-        if (!authRepository.existsByEmail(credentials.email())) {
+        if (authRepository.existsByEmail(credentials.email())) {
             logger.info("Email {} already in use", credentials.email());
             throw new BadRequestException("Email " + credentials.email() + " already in use");
         }
+
         User user = new User();
         user.setEmail(credentials.email());
-        // TODO: Hash password
-        // user.setPassword(hashedPassword);
+        user.setPasswordHash(passwordEncoder.encode(credentials.password()));
         // TODO: Check if user should have admin role or regular role
-        // user.setRole(UserRole.REGULAR.label);
+        user.setRole(UserRole.REGULAR.label);
         User newUser = authRepository.save(user);
 
         logger.info("Successfully created user with email: {}", newUser.getEmail());
