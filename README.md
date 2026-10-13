@@ -130,7 +130,7 @@ Base path: `/api/v1/addresses`
 
 <br><br>
 
-## Auth Service
+[![Auth Service CI](https://github.com/joelBIT/catalog-microservices/actions/workflows/auth-service.yml/badge.svg)](https://github.com/joelBIT/catalog-microservices/actions/workflows/auth-service.yml)
 
 Base path: `/api/v1/auth`
 
