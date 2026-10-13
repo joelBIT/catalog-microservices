@@ -72,10 +72,59 @@ Base path: `/api/v1/favourites`
 
 [![Review Service CI](https://github.com/joelBIT/catalog-microservices/actions/workflows/review-service.yaml/badge.svg)](https://github.com/joelBIT/catalog-microservices/actions/workflows/review-service.yaml)
 
+Base path: `/api/v1/reviews`
 
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/v1/reviews/{review_id}` | Fetch a review by ID. |
+| `GET` | `/api/v1/reviews` | List reviews with pagination (`pageNumber`, `pageSize`). |
+| `GET` | `/api/v1/reviews/user/{user_id}` | List reviews created by a specific user. |
+| `GET` | `/api/v1/reviews/game/{game_id}` | List reviews for a specific game. |
+| `POST` | `/api/v1/reviews` | Create a new review. |
+| `PUT` | `/api/v1/reviews` | Update an existing review. |
+| `DELETE` | `/api/v1/reviews/{review_id}` | Delete a review by ID. |
 
-[![User Service tests](https://github.com/joelBIT/catalog-microservices/actions/workflows/user-service.yaml/badge.svg)](https://github.com/joelBIT/catalog-microservices/actions/workflows/user-service.yaml)
+<br><br>
 
+[![User Service tests](https://github.com/joelBIT/catalog-microservices/actions/workflows/user-service.yaml/badge.svg)](https://github.com/joelBIT/catalog-microservices/actions/workflows/user-service.yaml)  
+The User Service have endpoints for users, profiles, and addresses. 
+<br>
+
+### Users
+
+Base path: `/api/v1/users`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/v1/users/{user_id}` | Fetch a user by ID. |
+| `GET` | `/api/v1/users` | List users with pagination (`pageNumber`, `pageSize`). |
+| `GET` | `/api/v1/users/{user_id}/address` | Fetch the address associated with a user. |
+| `GET` | `/api/v1/users/{user_id}/profile` | Fetch the profile associated with a user. |
+
+### Profiles
+
+Base path: `/api/v1/profiles`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/v1/profiles/{profile_id}` | Fetch a profile by ID. |
+| `GET` | `/api/v1/profiles` | List profiles with pagination (`pageNumber`, `pageSize`). |
+| `PUT` | `/api/v1/profiles` | Update an existing profile. |
+
+> Note: Profiles are created automatically when a new user is created, so there is no `POST` endpoint for profiles.
+
+### Addresses
+
+Base path: `/api/v1/addresses`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/v1/addresses/{address_id}` | Fetch an address by ID. |
+| `PUT` | `/api/v1/addresses` | Update an existing address. |
+
+> Note: Addresses are created automatically when a new user is created, so there is no `POST` endpoint for addresses.
+
+<br><br>
 
 ## Auth Service
 
