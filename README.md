@@ -101,6 +101,8 @@ Base path: `/api/v1/users`
 | `GET` | `/api/v1/users/{user_id}/address` | Fetch the address associated with a user. |
 | `GET` | `/api/v1/users/{user_id}/profile` | Fetch the profile associated with a user. |
 
+<br>
+
 ### Profiles
 
 Base path: `/api/v1/profiles`
@@ -112,6 +114,8 @@ Base path: `/api/v1/profiles`
 | `PUT` | `/api/v1/profiles` | Update an existing profile. |
 
 > Note: Profiles are created automatically when a new user is created, so there is no `POST` endpoint for profiles.
+
+<br>
 
 ### Addresses
 
