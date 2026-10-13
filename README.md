@@ -136,7 +136,7 @@ Base path: `/api/v1/auth`
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `POST` | `/api/v1/auth/signup` | Register a new user. (Currently a placeholder; TODOs mention validation, password hashing, event publication, and cookie/JWT handling.) |
+| `POST` | `/api/v1/auth/signup` | Register a new user. |
 | `POST` | `/api/v1/auth/signin` | Sign in an existing user. |
 | `PUT` | `/api/v1/auth/password` | Change a user's password. |
 | `PUT` | `/api/v1/auth/email` | Change a user's email address. |
