@@ -1,9 +1,15 @@
 package eu.joel_rollny.auth_service.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 public record CredentialsDTO(
-        @NotBlank String email,
-        @NotBlank String password
+        @NotBlank
+        @Size(max = 254)
+        String email,
+
+        @NotBlank
+        @Size(min = 8, max = 72)
+        String password
 ) {
 }

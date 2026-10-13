@@ -11,6 +11,7 @@ public class AuthMapper {
                 user.getId(),
                 user.getEmail(),
                 user.getPasswordHash(),
+                user.getUsername(),
                 user.getRole()
         );
     }

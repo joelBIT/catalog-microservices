@@ -55,6 +55,19 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    public void changeUsername(String newUsername, long userId) throws BadRequestException {
+        logger.info("Changing username to: {} for user with id: {}", newUsername, userId);
+
+        if (authRepository.existsByUsername(newUsername)) {
+            logger.warn("Username {} is already in use", newUsername);
+            throw new BadRequestException("Username " + newUsername + " already in use");
+        }
+
+        logger.info("Successfully changed username to: {} for user with id: {}", newUsername, userId);
+        // TODO: Publish a USERNAME_UPDATED_EVENT so that the user service updates the username for the user
+    }
+
+    @Override
     public UserDTO signIn(CredentialsDTO credentials) throws BadRequestException {
         logger.info("Signing in with email: {}", credentials.email());
 
@@ -81,15 +94,22 @@ public class AuthServiceImpl implements AuthService {
             throw new BadRequestException("Email " + credentials.email() + " already in use");
         }
 
-        User user = new User();
-        user.setEmail(credentials.email());
-        user.setPasswordHash(passwordEncoder.encode(credentials.password()));
-        // TODO: Check if user should have admin role or regular role
-        user.setRole(UserRole.REGULAR.label);
-        User newUser = authRepository.save(user);
+        User newUser = authRepository.save(createNewUser(credentials));
 
         logger.info("Successfully created user with email: {}", newUser.getEmail());
         // TODO: Publish an USER_CREATED_EVENT so that the user service creates an empty profile and address for the user
         return authMapper.map(newUser);
+    }
+
+    private User createNewUser(CredentialsDTO credentials) {
+        User user = new User();
+        user.setEmail(credentials.email());
+        user.setUsername(credentials.email()); // Set default username to be equal to the email address since it is unique and can be changed later
+        user.setPasswordHash(passwordEncoder.encode(credentials.password()));
+        // TODO: Check if user should have admin role or regular role
+        user.setRole(UserRole.REGULAR.label);
+        user.setEnabled(true);
+
+        return user;
     }
 }

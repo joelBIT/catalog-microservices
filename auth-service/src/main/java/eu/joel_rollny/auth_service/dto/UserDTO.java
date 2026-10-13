@@ -7,6 +7,7 @@ public record UserDTO(
         @Positive long id,
         @NotBlank String email,
         @NotBlank String password,
+        @NotBlank String username,
         @NotBlank String role
 ) {
 }
