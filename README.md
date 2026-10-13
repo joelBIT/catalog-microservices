@@ -1,14 +1,89 @@
 # The 8-bit Catalog microservices
 
 Backend for the 8-bit Catalog where a microservices architecture is used. A list of the services that constitutes the application can be found further down. A Config Server is used as a centralized point from where the services retrieves their configurations when deploying. The config files that the config server itself reads upon request are located in a specific GitHub repository.  
+
+
+This document summarizes the endpoints defined in the repository's `@RestController` classes. Each service exposes its own base path, so the routes below are relative to that service's host and port.
+
 <br>
 
-[![Game Service](https://github.com/joelBIT/catalog-microservices/actions/workflows/game-service.yml/badge.svg)](https://github.com/joelBIT/catalog-microservices/actions/workflows/game-service.yml)
+[![Game Service](https://github.com/joelBIT/catalog-microservices/actions/workflows/game-service.yml/badge.svg)](https://github.com/joelBIT/catalog-microservices/actions/workflows/game-service.yml)  
+The Game Service have endpoints for games, developers, categories, publishers, and favourites. 
+<br>
 
+### Games
 
+Base path: `/api/v1/games`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/v1/games` | List games with pagination (`pageNumber`, `pageSize`). |
+| `POST` | `/api/v1/games` | Create a new game. |
+| `PUT` | `/api/v1/games` | Update an existing game. |
+| `GET` | `/api/v1/games/{game_id}` | Fetch a single game by ID. |
+
+<br>
+
+### Developers
+
+Base path: `/api/v1/developers`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/v1/developers` | List all known developers. |
+| `GET` | `/api/v1/developers/{developer_name}/games` | List games for a specific developer. |
+
+<br>
+
+### Categories
+
+Base path: `/api/v1/categories`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/v1/categories` | List all categories. |
+| `GET` | `/api/v1/categories/{category}/games` | List games in a specific category. |
+
+<br>
+
+### Publishers
+
+Base path: `/api/v1/publishers`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/v1/publishers` | List all publishers. |
+| `GET` | `/api/v1/publishers/{publisher_name}/games` | List games for a specific publisher. |
+
+<br>
+
+### Favourites
+
+Base path: `/api/v1/favourites`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/api/v1/favourites/{favourite_id}` | Fetch a single favourite entry by ID. |
+| `GET` | `/api/v1/favourites/user/{user_id}` | List favourites for a specific user. |
+| `POST` | `/api/v1/favourites` | Add a game to a user's favourites. |
+| `DELETE` | `/api/v1/favourites/{favourite_id}` | Remove a favourite by ID. |
+
+<br><br>
 
 [![Review Service CI](https://github.com/joelBIT/catalog-microservices/actions/workflows/review-service.yaml/badge.svg)](https://github.com/joelBIT/catalog-microservices/actions/workflows/review-service.yaml)
 
 
 
 [![User Service tests](https://github.com/joelBIT/catalog-microservices/actions/workflows/user-service.yaml/badge.svg)](https://github.com/joelBIT/catalog-microservices/actions/workflows/user-service.yaml)
+
+
+## Auth Service
+
+Base path: `/api/v1/auth`
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `POST` | `/api/v1/auth/signup` | Register a new user. (Currently a placeholder; TODOs mention validation, password hashing, event publication, and cookie/JWT handling.) |
+| `POST` | `/api/v1/auth/signin` | Sign in an existing user. |
+| `PUT` | `/api/v1/auth/password` | Change a user's password. |
+| `PUT` | `/api/v1/auth/email` | Change a user's email address. |
