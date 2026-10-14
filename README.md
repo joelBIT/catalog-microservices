@@ -1,6 +1,6 @@
 # The 8-bit Catalog microservices
 
-Backend for the 8-bit Catalog where a microservices architecture is used. A list of the services that constitutes the application can be found further down. A Config Server is used as a centralized point from where the services retrieves their configurations when deploying. The config files that the config server itself reads upon request are located in a specific GitHub repository.  
+Backend for the 8-bit Catalog where a microservices architecture is used. A list of the services that constitutes the application can be found further down. A Config Server is used as a centralized point from where the services retrieves their configurations when deploying. The config files that the config server itself reads upon request are located in a specific GitHub repository. An API Gateway handles all incoming requests and routes them to other services.
 
 
 This document summarizes the endpoints defined in the repository's `@RestController` classes. Each service exposes its own base path, so the routes below are relative to that service's host and port. If you are interested in a more detailed description about the endpoints you can look in the [REST_API_ENDPOINTS](REST_API_ENDPOINTS.md) file.
