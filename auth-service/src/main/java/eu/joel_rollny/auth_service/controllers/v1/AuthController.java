@@ -4,6 +4,10 @@ import eu.joel_rollny.auth_service.dto.CredentialsDTO;
 import eu.joel_rollny.auth_service.dto.UserDTO;
 import eu.joel_rollny.auth_service.services.AuthService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
@@ -45,14 +49,16 @@ public class AuthController {
     }
 
     @PutMapping("/email")
-    public void changeEmail(@RequestBody @Valid String email) throws BadRequestException {
+    public void changeEmail(@RequestBody @Valid @Email String email) throws BadRequestException {
         // TODO: Check if the request is authenticated
         // TODO: Check if email already exists, return bad request if true
         // TODO: Publish a EMAIL_UPDATED_EVENT so that the user service updates the email for the user
     }
 
     @PutMapping("/username")
-    public void changeUsername(@RequestBody @Valid String username) throws BadRequestException {
+    public void changeUsername(@RequestBody @Valid @NotBlank @Size(min = 3, max = 50)
+                                   @Pattern(regexp = "^[a-zA-Z0-9@._-]+$", message = "may only contain letters, digits, '@', '.', '_' and '-'")
+                                   String username) throws BadRequestException {
         // TODO: Check if the request is authenticated
         // TODO: Check if username already exists, return bad request if true
         // TODO: Publish a USERNAME_UPDATED_EVENT so that the user service updates the username for the user

@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 @Entity
 @Table(name = "USERS")
@@ -36,15 +37,10 @@ public class User {
     @Column(nullable = false)
     private boolean enabled;
 
-    @Column(
-        updatable = false,
-        nullable = false
-    )
+    @Column(updatable = false, nullable = false)
     private LocalDateTime created;
 
-    @Column(
-        insertable = false
-    )
+    @Column(insertable = false)
     private LocalDateTime lastModified;
 
     public Long getId() {
@@ -60,7 +56,7 @@ public class User {
     }
 
     public void setEmail(String email) {
-        this.email = email.toLowerCase(); // Store lower-case so the unique constraint is effectively case-insensitive
+        this.email = email.trim().toLowerCase(Locale.ROOT); // Store lower-case so the unique constraint is effectively case-insensitive
     }
 
     public String getUsername() {
@@ -68,7 +64,7 @@ public class User {
     }
 
     public void setUsername(String username) {
-        this.username = username.toLowerCase(); // Store lower-case so the unique constraint is effectively case-insensitive
+        this.username = username.trim().toLowerCase(Locale.ROOT); // Store lower-case so the unique constraint is effectively case-insensitive
     }
 
     public String getPasswordHash() {
