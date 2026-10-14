@@ -6,6 +6,7 @@ import eu.joel_rollny.user_service.dto.ProfileListDTO;
 import eu.joel_rollny.user_service.exceptions.NotFoundException;
 import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.ProfileRepository;
+import org.apache.coyote.BadRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
@@ -61,15 +62,21 @@ public class ProfileServiceImpl implements ProfileService {
     }
 
     @Override
-    public ProfileDTO updateProfile(ProfileDTO profile) {
+    public ProfileDTO updateProfile(ProfileDTO profile, String userId) throws BadRequestException {
         logger.info("Updating profile with id: {}", profile.id());
 
-        if (!profileRepository.existsById(profile.id())) {
-            logger.warn("Profile with id {} not found when trying to update profile", profile.id());
-            throw new NotFoundException("Profile with id " + profile.id() + " not found");
-        }
-        Profile updatedProfile = profileRepository.save(userMapper.map(profile));
+        Profile foundProfile = profileRepository.findById(profile.id())
+                .orElseThrow(() -> {
+                    logger.warn("Profile with id {} not found when trying to update profile", profile.id());
+                    return new NotFoundException("Profile with id " + profile.id() + " not found");
+                });
 
+        if (!userId.equalsIgnoreCase(String.valueOf(foundProfile.userId))) {
+            logger.warn("Profile with id {} have userId {} when trying to update profile for user with id {}", profile.id(), foundProfile.getUserId(), userId);
+            throw new BadRequestException("The profile is not yours");
+        }
+
+        Profile updatedProfile = profileRepository.save(userMapper.map(profile));
         logger.info("Updated profile with id: {}", profile.id());
         return userMapper.map(updatedProfile);
     }

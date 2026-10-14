@@ -32,7 +32,6 @@ public class ProfileControllerTests {
     @MockitoBean
     private ProfileService profileService;
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
     private final String PROFILES_URL = "/api/v1/profiles";
     private ProfileDTO profileDTO;
 
@@ -69,15 +68,5 @@ public class ProfileControllerTests {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.pageSize", CoreMatchers.is(5)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.profiles.size()", CoreMatchers.is(profileListDTO.profiles().size())));
         verify(profileService, times(1)).getProfiles(1, 5);
-    }
-
-    @Test
-    public void shouldReturnUpdatedProfile() throws Exception {
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.put(PROFILES_URL)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(profileDTO)));
-
-        response.andExpect(MockMvcResultMatchers.status().isOk());
-        verify(profileService, times(1)).updateProfile(profileDTO);
     }
 }

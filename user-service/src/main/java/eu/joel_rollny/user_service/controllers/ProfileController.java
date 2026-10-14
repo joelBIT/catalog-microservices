@@ -4,6 +4,10 @@ import eu.joel_rollny.user_service.dto.ProfileDTO;
 import eu.joel_rollny.user_service.dto.ProfileListDTO;
 import eu.joel_rollny.user_service.services.ProfileService;
 import jakarta.validation.Valid;
+import org.apache.coyote.BadRequestException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,7 +41,8 @@ public class ProfileController {
     }
 
     @PutMapping
-    public ProfileDTO updateProfile(@RequestBody @Valid ProfileDTO profile) {
-        return profileService.updateProfile(profile);
+    @PreAuthorize("hasAuthority('SCOPE_api.update')")
+    public ProfileDTO updateProfile(@RequestBody @Valid ProfileDTO profile, @AuthenticationPrincipal Jwt jwt) throws BadRequestException {
+        return profileService.updateProfile(profile, jwt.getSubject());
     }
 }

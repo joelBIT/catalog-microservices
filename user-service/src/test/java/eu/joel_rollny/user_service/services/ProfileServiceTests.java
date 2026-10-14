@@ -5,6 +5,7 @@ import eu.joel_rollny.user_service.dto.ProfileDTO;
 import eu.joel_rollny.user_service.dto.ProfileListDTO;
 import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.ProfileRepository;
+import org.apache.coyote.BadRequestException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -69,11 +70,11 @@ public class ProfileServiceTests {
     }
 
     @Test
-    public void shouldReturnUpdatedProfile() {
+    public void shouldReturnUpdatedProfile() throws BadRequestException {
         when(profileRepository.save(any(Profile.class))).thenReturn(profile);
-        when(profileRepository.existsById(eq(profile.getId()))).thenReturn(true);
+        when(profileRepository.findById(eq(profile.getId()))).thenReturn(Optional.of(profile));
 
-        ProfileDTO result = profileService.updateProfile(userMapper.map(profile));
+        ProfileDTO result = profileService.updateProfile(userMapper.map(profile), String.valueOf(profile.getUserId()));
 
         assertNotNull(result);
         verify(profileRepository, times(1)).save(any(Profile.class));
