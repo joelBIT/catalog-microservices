@@ -35,8 +35,9 @@ public class GatewaySecurityConfig {
                         // the login form needs valid credentials, /oauth2/token needs a valid code
                         // and PKCE verifier (or client credentials), and registration is validated.
                         .pathMatchers(HttpMethod.POST,
-                                "/api/v1/auth/signup", "/api/v1/auth/signin", "/oauth2/token", "/oauth2/authorize").permitAll()
+                                "/api/v1/auth/signup", "/api/v1/auth/signin", "/api/v1/reviews/**", "/oauth2/token", "/oauth2/authorize").permitAll()
                         .pathMatchers(HttpMethod.GET,
+                                "/api/v1/games/**", "/api/v1/reviews/**", "/api/v1/profiles/**", "/api/v1/users/**",
                                 "/login", "/default-ui.css", "/oauth2/authorize", "/oauth2/jwks",
                                 "/.well-known/openid-configuration", "/.well-known/oauth-authorization-server").permitAll()
                         // Everything else needs a valid opaque token.
