@@ -8,6 +8,8 @@ import eu.joel_rollny.user_service.services.UserService;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import static eu.joel_rollny.user_service.utils.ServiceUtils.USERS_ENDPOINT;
+
 /**
  * There is no POST mapping for creating a user since a user is created automatically by listening
  * for a USER_CREATED_EVENT. A USER_CREATED_EVENT is published by the Auth Service when a new user register.
@@ -15,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
  */
 @RestController
 @Validated
-@RequestMapping("/api/v1/users")
+@RequestMapping(USERS_ENDPOINT)
 public class UserController {
 
     private final UserService userService;
@@ -43,6 +45,6 @@ public class UserController {
 
     @GetMapping("/{user_id}/profile")
     public ProfileDTO getProfile(@PathVariable("user_id") Long id) {
-        return userService.getProfileByUserId(id);      // A profile can be viewed by any authenticated user
+        return userService.getProfileByUserId(id);
     }
 }

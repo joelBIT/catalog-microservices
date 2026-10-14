@@ -7,13 +7,15 @@ import jakarta.validation.Valid;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import static eu.joel_rollny.user_service.utils.ServiceUtils.PROFILES_ENDPOINT;
+
 /**
  * There is no POST mapping for creating a profile since a profile is created automatically by listening
  * for a USER_CREATED_EVENT. A USER_CREATED_EVENT is published by the AuthService when a new user register.
  */
 @RestController
 @Validated
-@RequestMapping("/api/v1/profiles")
+@RequestMapping(PROFILES_ENDPOINT)
 public class ProfileController {
 
     private final ProfileService profileService;
