@@ -1,3 +1,10 @@
 spring:
   application:
-    name: gateway-server
+    name: api-gateway   # Should match the config filename in config server repo
+  config:
+    import: "optional:configserver:http://localhost:8888"
+  profiles:
+    active: dev
+  cloud:
+    config:
+      profile: dev
