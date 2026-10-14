@@ -5,6 +5,7 @@ import eu.joel_rollny.user_service.dto.AddressDTO;
 import eu.joel_rollny.user_service.exceptions.NotFoundException;
 import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.AddressRepository;
+import org.apache.coyote.BadRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -15,7 +16,6 @@ import org.springframework.stereotype.Service;
  */
 @Service
 public class AddressServiceImpl implements AddressService {
-
     private final AddressRepository addressRepository;
     private final UserMapper userMapper;
     private static final Logger logger = LoggerFactory.getLogger(AddressServiceImpl.class);
@@ -41,13 +41,20 @@ public class AddressServiceImpl implements AddressService {
     }
 
     @Override
-    public AddressDTO updateAddress(AddressDTO address) {
+    public AddressDTO updateAddress(AddressDTO address, String userId) throws BadRequestException {
         logger.info("Updating address with id: {}", address.id());
 
-        if (!addressRepository.existsById(address.id())) {
-            logger.warn("Address with id {} not found when trying to update address", address.id());
-            throw new NotFoundException("Address with id " + address.id() + " not found");
+        Address foundAddress = addressRepository.findById(address.id())
+                .orElseThrow(() -> {
+                    logger.warn("Address with id {} not found when trying to update address", address.id());
+                    return new NotFoundException("Address with id " + address.id() + " not found");
+                });
+
+        if (!userId.equalsIgnoreCase(String.valueOf(foundAddress.userId))) {
+            logger.warn("Address with id {} have userId {} when trying to update address for user with id {}", address.id(), foundAddress.getUserId(), userId);
+            throw new BadRequestException("The address is not yours");
         }
+
         Address updatedAddress = addressRepository.save(userMapper.map(address));
 
         logger.info("Updated address with id: {}", address.id());

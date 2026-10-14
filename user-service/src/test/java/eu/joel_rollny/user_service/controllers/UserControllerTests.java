@@ -1,5 +1,6 @@
 package eu.joel_rollny.user_service.controllers;
 
+import eu.joel_rollny.user_service.configs.SecurityConfig;
 import eu.joel_rollny.user_service.dto.AddressDTO;
 import eu.joel_rollny.user_service.dto.ProfileDTO;
 import eu.joel_rollny.user_service.dto.UserDTO;
@@ -12,7 +13,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -26,6 +29,7 @@ import static org.mockito.Mockito.*;
 
 @WebMvcTest(UserController.class)
 @ExtendWith(MockitoExtension.class)
+@Import(SecurityConfig.class)
 public class UserControllerTests {
 
     @Autowired
@@ -33,6 +37,9 @@ public class UserControllerTests {
 
     @MockitoBean
     private UserService userService;
+
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     private final String USERS_URL = "/api/v1/users";
     private UserDTO userDTO;

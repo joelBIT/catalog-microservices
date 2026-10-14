@@ -3,6 +3,10 @@ package eu.joel_rollny.user_service.controllers;
 import eu.joel_rollny.user_service.dto.AddressDTO;
 import eu.joel_rollny.user_service.services.AddressService;
 import jakarta.validation.Valid;
+import org.apache.coyote.BadRequestException;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,7 +33,8 @@ public class AddressController {
     }
 
     @PutMapping
-    public AddressDTO updateAddress(@RequestBody @Valid AddressDTO address) {
-        return addressService.updateAddress(address);
+    @PreAuthorize("hasAuthority('SCOPE_api.write')")
+    public AddressDTO updateAddress(@RequestBody @Valid AddressDTO address, @AuthenticationPrincipal Jwt jwt) throws BadRequestException {
+        return addressService.updateAddress(address, jwt.getSubject());
     }
 }

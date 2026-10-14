@@ -41,7 +41,7 @@ public class ProfileController {
     }
 
     @PutMapping
-    @PreAuthorize("hasAuthority('SCOPE_api.update')")
+    @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public ProfileDTO updateProfile(@RequestBody @Valid ProfileDTO profile, @AuthenticationPrincipal Jwt jwt) throws BadRequestException {
         return profileService.updateProfile(profile, jwt.getSubject());
     }

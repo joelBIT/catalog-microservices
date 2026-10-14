@@ -26,7 +26,6 @@ import java.util.UUID;
  */
 @Component
 public class InternalTokenIssuer {
-
     private final JwtEncoder encoder;
     private final String issuer;
     private final long ttlSeconds;

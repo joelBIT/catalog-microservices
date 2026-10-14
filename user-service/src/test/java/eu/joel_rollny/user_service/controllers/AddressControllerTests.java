@@ -1,5 +1,6 @@
 package eu.joel_rollny.user_service.controllers;
 
+import eu.joel_rollny.user_service.configs.SecurityConfig;
 import eu.joel_rollny.user_service.dto.AddressDTO;
 import eu.joel_rollny.user_service.services.AddressService;
 import org.hamcrest.CoreMatchers;
@@ -9,7 +10,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -18,9 +21,11 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
 @WebMvcTest(AddressController.class)
 @ExtendWith(MockitoExtension.class)
+@Import(SecurityConfig.class)
 public class AddressControllerTests {
 
     @Autowired
@@ -28,6 +33,9 @@ public class AddressControllerTests {
 
     @MockitoBean
     private AddressService addressService;
+
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final String ADDRESSES_URL = "/api/v1/addresses";
@@ -54,10 +62,11 @@ public class AddressControllerTests {
     @Test
     public void shouldReturnUpdatedAddress() throws Exception {
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.put(ADDRESSES_URL)
+                .with(jwt().jwt(j -> j.subject(String.valueOf(addressDTO.userId())).claim("scope", "api.write")))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(addressDTO)));
 
         response.andExpect(MockMvcResultMatchers.status().isOk());
-        verify(addressService, times(1)).updateAddress(addressDTO);
+        verify(addressService, times(1)).updateAddress(eq(addressDTO), any());
     }
 }

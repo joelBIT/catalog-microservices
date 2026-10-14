@@ -1,5 +1,6 @@
 package eu.joel_rollny.user_service.controllers;
 
+import eu.joel_rollny.user_service.configs.SecurityConfig;
 import eu.joel_rollny.user_service.dto.*;
 import eu.joel_rollny.user_service.services.ProfileService;
 import org.hamcrest.CoreMatchers;
@@ -9,7 +10,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -21,9 +24,11 @@ import java.time.LocalDate;
 import java.util.Collections;
 
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 
 @WebMvcTest(ProfileController.class)
 @ExtendWith(MockitoExtension.class)
+@Import(SecurityConfig.class)
 public class ProfileControllerTests {
 
     @Autowired
@@ -32,6 +37,10 @@ public class ProfileControllerTests {
     @MockitoBean
     private ProfileService profileService;
 
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
+
+    private final ObjectMapper objectMapper = new ObjectMapper();
     private final String PROFILES_URL = "/api/v1/profiles";
     private ProfileDTO profileDTO;
 
@@ -68,5 +77,16 @@ public class ProfileControllerTests {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.pageSize", CoreMatchers.is(5)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.profiles.size()", CoreMatchers.is(profileListDTO.profiles().size())));
         verify(profileService, times(1)).getProfiles(1, 5);
+    }
+
+    @Test
+    public void shouldReturnUpdatedProfile() throws Exception {
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.put(PROFILES_URL)
+                .with(jwt().jwt(j -> j.subject(String.valueOf(profileDTO.userId())).claim("scope", "api.write")))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(profileDTO)));
+
+        response.andExpect(MockMvcResultMatchers.status().isOk());
+        verify(profileService, times(1)).updateProfile(eq(profileDTO), any());
     }
 }
