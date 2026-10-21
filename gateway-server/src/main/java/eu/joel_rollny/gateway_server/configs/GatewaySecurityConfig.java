@@ -23,28 +23,26 @@ public class GatewaySecurityConfig {
      * request is rejected with 401 here and never reaches an internal service.
      */
     @Bean
-    SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http,
-                                                  ReactiveOpaqueTokenIntrospector introspector) {
-        http
-                .authorizeExchange(ex -> ex
-                        // The gateway's own endpoints.
-                        .pathMatchers("/actuator/health", "/.well-known/internal-jwks.json").permitAll()
-                        // Public routes to auth-service (route "auth-service" in application.yml).
-                        // Nobody has a token yet when registering or logging in, so these skip the
-                        // opaque-token requirement. Auth-service applies its own rules behind them:
-                        // the login form needs valid credentials, /oauth2/token needs a valid code
-                        // and PKCE verifier (or client credentials), and registration is validated.
-                        .pathMatchers(HttpMethod.POST,
-                                "/api/v1/auth/signup", "/api/v1/auth/signin", "/api/v1/reviews/**", "/oauth2/token", "/oauth2/authorize").permitAll()
-                        .pathMatchers(HttpMethod.GET,
-                                "/api/v1/games/**", "/api/v1/reviews/**", "/api/v1/profiles/**", "/api/v1/users/**",
-                                "/login", "/default-ui.css", "/oauth2/authorize", "/oauth2/jwks",
-                                "/.well-known/openid-configuration", "/.well-known/oauth-authorization-server").permitAll()
-                        // Everything else needs a valid opaque token.
-                        .anyExchange().authenticated())
-                .oauth2ResourceServer(rs -> rs.opaqueToken(opaque -> opaque.introspector(introspector)))
-                .securityContextRepository(NoOpServerSecurityContextRepository.getInstance()) // stateless
-                .csrf(ServerHttpSecurity.CsrfSpec::disable);
+    SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http, ReactiveOpaqueTokenIntrospector introspector) {
+        http.authorizeExchange(ex -> ex
+                    // The gateway's own endpoints.
+                    .pathMatchers("/actuator/health", "/.well-known/internal-jwks.json").permitAll()
+                    // Public routes to auth-service (route "auth-service" in application.yml).
+                    // Nobody has a token yet when registering or logging in, so these skip the
+                    // opaque-token requirement. Auth-service applies its own rules behind them:
+                    // the login form needs valid credentials, /oauth2/token needs a valid code
+                    // and PKCE verifier (or client credentials), and registration is validated.
+                    .pathMatchers(HttpMethod.POST,
+                            "/api/v1/auth/signup", "/api/v1/auth/signin", "/api/v1/reviews/**", "/oauth2/token", "/oauth2/authorize").permitAll()
+                    .pathMatchers(HttpMethod.GET,
+                            "/api/v1/games/**", "/api/v1/reviews/**", "/api/v1/profiles/**", "/api/v1/users/**",
+                            "/login", "/default-ui.css", "/oauth2/authorize", "/oauth2/jwks",
+                            "/.well-known/openid-configuration", "/.well-known/oauth-authorization-server").permitAll()
+                    // Everything else needs a valid opaque token.
+                    .anyExchange().authenticated())
+            .oauth2ResourceServer(rs -> rs.opaqueToken(opaque -> opaque.introspector(introspector)))
+            .securityContextRepository(NoOpServerSecurityContextRepository.getInstance()) // stateless
+            .csrf(ServerHttpSecurity.CsrfSpec::disable);
         return http.build();
     }
 

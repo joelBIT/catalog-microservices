@@ -21,7 +21,6 @@ import static eu.joel_rollny.user_service.utils.ServiceUtils.PROFILES_ENDPOINT;
 @Validated
 @RequestMapping(PROFILES_ENDPOINT)
 public class ProfileController {
-
     private final ProfileService profileService;
 
     public ProfileController(ProfileService profileService) {
