@@ -50,8 +50,7 @@ public class AuthController {
     public UserDTO signIn(@RequestBody @Valid CredentialsDTO credentials, HttpServletRequest request, HttpServletResponse response) {
         String email = credentials.email().trim().toLowerCase(Locale.ROOT);
 
-        Authentication authentication = authenticationManager
-                .authenticate(UsernamePasswordAuthenticationToken.unauthenticated(email, credentials.password()));
+        Authentication authentication = authenticationManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(email, credentials.password()));
 
         if (request.getSession(false) != null) {
             request.changeSessionId();
@@ -67,20 +66,27 @@ public class AuthController {
     }
 
     @PutMapping("/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changePassword(@RequestBody @Valid ChangePasswordDTO dto, @AuthenticationPrincipal Jwt jwt) {
         authService.changePassword(dto.currentPassword(), dto.newPassword(), jwt.getSubject());
     }
 
+    /**
+     * Change the email address of the currently authenticated user.
+     * This will also revoke all existing tokens for the user, so they will need to log in again with the new email.
+     * If switch the subject to the user id, an email change no longer invalidates anything,
+     * and the revoke can be skipped entirely.
+     */
     @PutMapping("/email")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changeEmail(@RequestBody @Valid ChangeEmailDTO dto, @AuthenticationPrincipal Jwt jwt) {
-        String oldEmail = jwt.getSubject();
-        System.out.println("Changing email for user with old email: " + oldEmail + " to new email: " + dto.email());
+        authService.changeEmail(dto.email(), dto.currentPassword(), jwt.getSubject());
 
-        // TODO: Check if email already exists, return bad request if true
         // TODO: Publish a EMAIL_UPDATED_EVENT so that the user service updates the email for the user
     }
 
     @PutMapping("/username")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void changeUsername(@RequestBody @Valid ChangeUsernameDTO newUsername, @AuthenticationPrincipal Jwt jwt) {
         String email = jwt.getSubject();
 

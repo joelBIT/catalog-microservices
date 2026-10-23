@@ -34,15 +34,33 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public void changeEmail(String newEmail, String oldEmail) {
-        logger.info("Changing to new email: {} for user with email: {}", newEmail, oldEmail);
+    @Transactional
+    public void changeEmail(String newEmail, String currentPassword, String oldEmail) {
+        String normalizedNew = newEmail.trim().toLowerCase(Locale.ROOT);
+        String normalizedOld = oldEmail.trim().toLowerCase(Locale.ROOT);
 
-        if (authRepository.existsByEmail(newEmail.toLowerCase(Locale.ROOT))) {
-            logger.warn("Email {} is already in use", newEmail);
-            throw new BadRequestException("Email " + newEmail + " already in use");
+        User user = authRepository.findByEmail(normalizedOld).orElseThrow(() -> new NotFoundException("User not found"));
+        // Check the password first, before anything that reveals information about other users.
+        // Otherwise, an attacker could enumerate emails by trying to change the email of a user they don't know the password for.
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new BadCredentialsException("Invalid credentials");
         }
 
-        logger.info("Successfully changed email to: {} for user with old email: {}", newEmail, oldEmail);
+        if (normalizedNew.equals(normalizedOld)) {
+            return; // nothing to change, and no reason to log the user out
+        }
+
+        if (authRepository.existsByEmail(normalizedNew)) {
+            throw new DuplicateException("Email already in use");
+        }
+
+        user.setEmail(normalizedNew);
+        authRepository.saveAndFlush(user); // flush now so a unique-constraint race fails here, inside the transaction
+
+        // Tokens are stored under the OLD email as principal_name, so revoke by that.
+        tokenRevoker.revokeAllFor(normalizedOld);
+
+        logger.info("Changed email for user id {}", user.getId());
         // TODO: Publish an EMAIL_UPDATED_EVENT so that the user service updates the email for the user
     }
 
