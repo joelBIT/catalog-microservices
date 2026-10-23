@@ -87,10 +87,8 @@ public class AuthController {
 
     @PutMapping("/username")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void changeUsername(@RequestBody @Valid ChangeUsernameDTO newUsername, @AuthenticationPrincipal Jwt jwt) {
-        String email = jwt.getSubject();
-
-        // TODO: Check if username already exists, return bad request if true
+    public void changeUsername(@RequestBody @Valid ChangeUsernameDTO dto, @AuthenticationPrincipal Jwt jwt) {
+        authService.changeUsername(dto.username(), jwt.getSubject());
         // TODO: Publish a USERNAME_UPDATED_EVENT so that the user service updates the username for the user
     }
 }

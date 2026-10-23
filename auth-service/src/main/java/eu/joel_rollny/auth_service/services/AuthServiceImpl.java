@@ -80,22 +80,24 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional
     public void changeUsername(String newUsername, String email) {
-        logger.info("Changing username to: {} for user with email: {}", newUsername, email);
+        String normalized = newUsername.trim().toLowerCase(Locale.ROOT);
 
-        if (newUsername.contains("@")) {
-            logger.warn("Username {} contains @, which is not allowed", newUsername);
-            throw new BadRequestException("Username " + newUsername + " contains @, which is not allowed");
+        User user = authRepository.findByEmail(email.trim().toLowerCase(Locale.ROOT)).orElseThrow(() -> new NotFoundException("User not found"));
+
+        if (normalized.equals(user.getUsername())) {
+            return; // unchanged
         }
 
-        if (authRepository.existsByUsername(newUsername)) {
-            logger.warn("Username {} is already in use", newUsername);
-            throw new BadRequestException("Username " + newUsername + " already in use");
+        if (authRepository.existsByUsername(normalized)) {
+            throw new DuplicateException("Username already in use");
         }
 
-        // TODO: Update the username in the database for the user with the given email
+        user.setUsername(normalized);
+        authRepository.saveAndFlush(user); // a unique-constraint race fails here, inside the transaction
 
-        logger.info("Successfully changed username to: {} for user with email: {}", newUsername, email);
+        logger.info("Changed username for user id {}", user.getId());
         // TODO: Publish a USERNAME_UPDATED_EVENT so that the user service updates the username for the user
     }
 
