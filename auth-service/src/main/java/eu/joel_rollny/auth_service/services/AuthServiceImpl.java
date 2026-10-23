@@ -9,8 +9,10 @@ import eu.joel_rollny.auth_service.exceptions.NotFoundException;
 import eu.joel_rollny.auth_service.exceptions.BadRequestException;
 import eu.joel_rollny.auth_service.mappers.AuthMapper;
 import eu.joel_rollny.auth_service.repositories.AuthRepository;
+import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -21,12 +23,14 @@ public class AuthServiceImpl implements AuthService {
     private final AuthRepository authRepository;
     private final AuthMapper authMapper;
     private final PasswordEncoder passwordEncoder;
+    private final UserTokenRevoker tokenRevoker;
     private static final Logger logger = LoggerFactory.getLogger(AuthServiceImpl.class);
 
-    public AuthServiceImpl(AuthRepository authRepository, AuthMapper authMapper, PasswordEncoder passwordEncoder) {
+    public AuthServiceImpl(AuthRepository authRepository, AuthMapper authMapper, PasswordEncoder passwordEncoder, UserTokenRevoker tokenRevoker) {
         this.authRepository = authRepository;
         this.authMapper = authMapper;
         this.passwordEncoder = passwordEncoder;
+        this.tokenRevoker = tokenRevoker;
     }
 
     @Override
@@ -43,22 +47,22 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public synchronized void changePassword(String password, String email) {
-        logger.info("Changing password for user with email: {}", email);
-
+    @Transactional
+    public void changePassword(String currentPassword, String newPassword, String email) {
         User user = authRepository.findByEmail(email.toLowerCase(Locale.ROOT))
-                .orElseThrow(() -> {
-                    logger.warn("User with email {} not found when trying to update password", email);
-                    return new NotFoundException("User with email " + email + " not found");
-                });
-        user.setPasswordHash(passwordEncoder.encode(password));
-        authRepository.save(user);
+                .orElseThrow(() -> new NotFoundException("User not found"));
 
-        logger.info("Successfully changed password for user with email: {}", email);
+        if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
+            throw new BadCredentialsException("Invalid credentials");
+        }
+
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        authRepository.save(user);
+        tokenRevoker.revokeAllFor(user.getEmail());
     }
 
     @Override
-    public synchronized void changeUsername(String newUsername, String email) {
+    public void changeUsername(String newUsername, String email) {
         logger.info("Changing username to: {} for user with email: {}", newUsername, email);
 
         if (newUsername.contains("@")) {

@@ -5,7 +5,7 @@ import eu.joel_rollny.auth_service.dto.UserDTO;
 
 public interface AuthService {
     void changeEmail(String newEmail, String oldEmail);
-    void changePassword(String password, String email);
+    void changePassword(String currentPassword, String newPassword, String email);
     void changeUsername(String newUsername, String email);
     UserDTO signUp(CredentialsDTO credentials);
 }

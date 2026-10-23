@@ -67,14 +67,14 @@ public class AuthController {
     }
 
     @PutMapping("/password")
-    public void changePassword(@RequestBody @Valid ChangePasswordDTO newPassword, @AuthenticationPrincipal Jwt jwt) {
-        String email = jwt.getSubject();
+    public void changePassword(@RequestBody @Valid ChangePasswordDTO dto, @AuthenticationPrincipal Jwt jwt) {
+        authService.changePassword(dto.currentPassword(), dto.newPassword(), jwt.getSubject());
     }
 
     @PutMapping("/email")
-    public void changeEmail(@RequestBody @Valid ChangeEmailDTO newEmail, @AuthenticationPrincipal Jwt jwt) {
+    public void changeEmail(@RequestBody @Valid ChangeEmailDTO dto, @AuthenticationPrincipal Jwt jwt) {
         String oldEmail = jwt.getSubject();
-        System.out.println("Changing email for user with old email: " + oldEmail + " to new email: " + newEmail.email());
+        System.out.println("Changing email for user with old email: " + oldEmail + " to new email: " + dto.email());
 
         // TODO: Check if email already exists, return bad request if true
         // TODO: Publish a EMAIL_UPDATED_EVENT so that the user service updates the email for the user

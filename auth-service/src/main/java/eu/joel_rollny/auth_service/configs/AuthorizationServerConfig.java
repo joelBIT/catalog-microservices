@@ -8,6 +8,7 @@ import com.nimbusds.jose.proc.SecurityContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.security.config.annotation.web.configuration.OAuth2AuthorizationServerConfiguration;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -15,6 +16,8 @@ import org.springframework.security.oauth2.core.AuthorizationGrantType;
 import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 import org.springframework.security.oauth2.core.oidc.OidcScopes;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.server.authorization.JdbcOAuth2AuthorizationService;
+import org.springframework.security.oauth2.server.authorization.OAuth2AuthorizationService;
 import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
 import org.springframework.security.oauth2.server.authorization.client.InMemoryRegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClient;
@@ -52,7 +55,7 @@ public class AuthorizationServerConfig {
             @Value("${auth.clients.gateway-secret}") String gatewaySecret) {
 
         // 1) Public client for a browser SPA / mobile app: authorization code + PKCE, no secret.
-        RegisteredClient webApp = RegisteredClient.withId(UUID.randomUUID().toString())
+        RegisteredClient webApp = RegisteredClient.withId("web-app-id")
                 .clientId("web-app")
                 .clientAuthenticationMethod(ClientAuthenticationMethod.NONE)
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
@@ -77,7 +80,7 @@ public class AuthorizationServerConfig {
                 .build();
 
         // 2) Confidential client for service-to-service calls: client credentials.
-        RegisteredClient internalService = RegisteredClient.withId(UUID.randomUUID().toString())
+        RegisteredClient internalService = RegisteredClient.withId("internal-service-id")
                 .clientId("internal-service")
                 .clientSecret(passwordEncoder.encode(serviceSecret))
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
@@ -93,7 +96,7 @@ public class AuthorizationServerConfig {
         //    A registered client needs at least one grant type; it is never meant to request tokens,
         //    so it has no scopes. Consider removing client_credentials once you move to JDBC clients
         //    and allow introspection another way.
-        RegisteredClient apiGateway = RegisteredClient.withId(UUID.randomUUID().toString())
+        RegisteredClient apiGateway = RegisteredClient.withId("api-gateway-id")
                 .clientId("api-gateway")
                 .clientSecret(passwordEncoder.encode(gatewaySecret))
                 .clientAuthenticationMethod(ClientAuthenticationMethod.CLIENT_SECRET_BASIC)
@@ -107,6 +110,11 @@ public class AuthorizationServerConfig {
     @Bean
     AuthorizationServerSettings authorizationServerSettings(@Value("${auth.issuer}") String issuer) {
         return AuthorizationServerSettings.builder().issuer(issuer).build();
+    }
+
+    @Bean
+    OAuth2AuthorizationService authorizationService(JdbcOperations jdbcOperations, RegisteredClientRepository clients) {
+        return new JdbcOAuth2AuthorizationService(jdbcOperations, clients);
     }
 
     /**
