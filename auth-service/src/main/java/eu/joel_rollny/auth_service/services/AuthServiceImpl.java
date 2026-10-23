@@ -78,26 +78,6 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public UserDTO signIn(CredentialsDTO credentials) {
-        logger.info("Signing in with email: {}", credentials.email());
-
-        User user = authRepository.findByEmail(credentials.email().toLowerCase(Locale.ROOT))
-                .orElseThrow(() -> {
-                    logger.warn("Email {} does not exist", credentials.email());
-                    return new BadRequestException("Invalid credentials");
-                });
-
-        // TODO: Check if the user is enabled, return bad request if false
-
-        if (!passwordEncoder.matches(credentials.password(), user.getPasswordHash())) {
-            throw new BadRequestException("Invalid credentials");
-        }
-
-        logger.info("Successfully signed in with email: {}", credentials.email());
-        return authMapper.map(user);
-    }
-
-    @Override
     public UserDTO signUp(CredentialsDTO credentials) {
         logger.info("Creating user with email: {}", credentials.email());
 
