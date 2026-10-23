@@ -6,7 +6,7 @@ import org.apache.coyote.BadRequestException;
 
 public interface AuthService {
     void changeEmail(String newEmail, String oldEmail) throws BadRequestException;
-    void changePassword(String hashedPassword, String email);
+    void changePassword(String password, String email);
     void changeUsername(String newUsername, String email) throws BadRequestException;
     UserDTO signIn(CredentialsDTO credentials) throws BadRequestException;
     UserDTO signUp(CredentialsDTO credentials) throws BadRequestException;

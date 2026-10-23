@@ -1,8 +1,8 @@
 package eu.joel_rollny.auth_service.domain;
 
 public enum UserRole {
-    ADMIN("Admin"),
-    REGULAR("Regular");
+    ADMIN("ADMIN"),
+    REGULAR("REGULAR");
 
     public final String label;
 

@@ -10,7 +10,8 @@ import org.springframework.stereotype.Service;
 import java.util.Locale;
 
 /**
- * Lets people log in with either their username or their email address.
+ * Lets people log in with their email address. The gateway sets sub to the principal name, which is the username
+ * in AuthUserDetailsService. The controller then calls findByEmail(jwt.getSubject())
  */
 @Service
 public class AuthUserDetailsService implements UserDetailsService {
@@ -23,14 +24,14 @@ public class AuthUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
         String key = login.trim().toLowerCase(Locale.ROOT);
-        User user = authRepository.findByUsername(key)
-                .or(() -> authRepository.findByEmail(key))
-                .orElseThrow(() -> new UsernameNotFoundException("Unknown user"));
+        User user = authRepository.findByEmail(key).orElseThrow(() -> new UsernameNotFoundException("Unknown user"));
 
         return org.springframework.security.core.userdetails.User
-                .withUsername(user.getUsername())
+                .withUsername(user.getEmail())
                 .password(user.getPasswordHash())
-                .authorities(user.getRoles().toArray(String[]::new))
+                .authorities(user.getRoles().stream()
+                        .map(r -> "ROLE_" + r.toUpperCase(Locale.ROOT))
+                        .toArray(String[]::new))
                 .disabled(!user.isEnabled())
                 .build();
     }

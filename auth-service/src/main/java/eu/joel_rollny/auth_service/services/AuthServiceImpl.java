@@ -42,7 +42,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public void changePassword(String password, String email) {
+    public synchronized void changePassword(String password, String email) {
         logger.info("Changing password for user with email: {}", email);
 
         User user = authRepository.findByEmail(email.toLowerCase(Locale.ROOT))
@@ -57,8 +57,13 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public void changeUsername(String newUsername, String email) throws BadRequestException {
+    public synchronized void changeUsername(String newUsername, String email) throws BadRequestException {
         logger.info("Changing username to: {} for user with email: {}", newUsername, email);
+
+        if (newUsername.contains("@")) {
+            logger.warn("Username {} contains @, which is not allowed", newUsername);
+            throw new BadRequestException("Username " + newUsername + " contains @, which is not allowed");
+        }
 
         if (authRepository.existsByUsername(newUsername)) {
             logger.warn("Username {} is already in use", newUsername);
