@@ -10,9 +10,8 @@ public class AuthMapper {
         return new UserDTO(
                 user.getId(),
                 user.getEmail(),
-                user.getPasswordHash(),
                 user.getUsername(),
-                user.getRole()
+                user.getRoles()
         );
     }
 }

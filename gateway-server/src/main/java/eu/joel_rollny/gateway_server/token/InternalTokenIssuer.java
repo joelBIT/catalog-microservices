@@ -13,10 +13,7 @@ import org.springframework.security.oauth2.server.resource.authentication.Bearer
 import org.springframework.stereotype.Component;
 
 import java.time.Instant;
-import java.util.Collection;
-import java.util.Set;
-import java.util.TreeSet;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * STEP 2 of the phantom token pattern: turn the introspection result into a short-lived JWT.
@@ -46,7 +43,7 @@ public class InternalTokenIssuer {
         Set<String> scopes = new TreeSet<>();
         for (GrantedAuthority authority : authentication.getAuthorities()) {
             String name = authority.getAuthority();
-            if (name.startsWith("SCOPE_")) {
+            if (Objects.nonNull(name) && name.startsWith("SCOPE_")) {
                 scopes.add(name.substring("SCOPE_".length()));
             }
         }

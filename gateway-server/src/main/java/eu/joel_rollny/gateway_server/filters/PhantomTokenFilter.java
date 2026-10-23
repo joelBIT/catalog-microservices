@@ -1,6 +1,7 @@
 package eu.joel_rollny.gateway_server.filters;
 
 import eu.joel_rollny.gateway_server.token.InternalTokenIssuer;
+import org.jspecify.annotations.NonNull;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -26,7 +27,6 @@ import reactor.core.publisher.Mono;
  */
 @Component
 public class PhantomTokenFilter implements GlobalFilter, Ordered {
-
     private final InternalTokenIssuer tokenIssuer;
 
     public PhantomTokenFilter(InternalTokenIssuer tokenIssuer) {
@@ -34,7 +34,7 @@ public class PhantomTokenFilter implements GlobalFilter, Ordered {
     }
 
     @Override
-    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+    public @NonNull Mono<Void> filter(@NonNull ServerWebExchange exchange, GatewayFilterChain chain) {
         return ReactiveSecurityContextHolder.getContext()
                 .flatMap(context -> Mono.justOrEmpty(context.getAuthentication()))
                 .filter(BearerTokenAuthentication.class::isInstance)
@@ -53,7 +53,9 @@ public class PhantomTokenFilter implements GlobalFilter, Ordered {
         return exchange.mutate().request(request).build();
     }
 
-    /** Must run before the filter that actually sends the request downstream. */
+    /**
+     * Must run before the filter that actually sends the request downstream. Order -1 means before the routing filter.
+     */
     @Override
     public int getOrder() {
         return -1;

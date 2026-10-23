@@ -13,6 +13,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
+import java.util.Locale;
+
 @Service
 public class AuthServiceImpl implements AuthService {
     private final AuthRepository authRepository;
@@ -30,7 +33,7 @@ public class AuthServiceImpl implements AuthService {
     public void changeEmail(String newEmail, long userId) throws BadRequestException {
         logger.info("Changing to new email: {} for user with id: {}", newEmail, userId);
 
-        if (authRepository.existsByEmail(newEmail)) {
+        if (authRepository.existsByEmail(newEmail.toLowerCase(Locale.ROOT))) {
             logger.warn("Email {} is already in use", newEmail);
             throw new BadRequestException("Email " + newEmail + " already in use");
         }
@@ -71,11 +74,13 @@ public class AuthServiceImpl implements AuthService {
     public UserDTO signIn(CredentialsDTO credentials) throws BadRequestException {
         logger.info("Signing in with email: {}", credentials.email());
 
-        User user = authRepository.findByEmail(credentials.email())
+        User user = authRepository.findByEmail(credentials.email().toLowerCase(Locale.ROOT))
                 .orElseThrow(() -> {
                     logger.warn("Email {} does not exist", credentials.email());
                     return new BadRequestException("Invalid credentials");
                 });
+
+        // TODO: Check if the user is enabled, return bad request if false
 
         if (!passwordEncoder.matches(credentials.password(), user.getPasswordHash())) {
             throw new BadRequestException("Invalid credentials");
@@ -89,7 +94,7 @@ public class AuthServiceImpl implements AuthService {
     public UserDTO signUp(CredentialsDTO credentials) throws BadRequestException {
         logger.info("Creating user with email: {}", credentials.email());
 
-        if (authRepository.existsByEmail(credentials.email())) {
+        if (authRepository.existsByEmail(credentials.email().toLowerCase(Locale.ROOT))) {
             logger.info("Email {} already in use", credentials.email());
             throw new BadRequestException("Email " + credentials.email() + " already in use");
         }
@@ -103,11 +108,11 @@ public class AuthServiceImpl implements AuthService {
 
     private User createNewUser(CredentialsDTO credentials) {
         User user = new User();
-        user.setEmail(credentials.email());
+        user.setEmail(credentials.email().toLowerCase(Locale.ROOT));
         user.setUsername(credentials.email()); // Set default username to be equal to the email address since it is unique and can be changed later
         user.setPasswordHash(passwordEncoder.encode(credentials.password()));
         // TODO: Check if user should have admin role or regular role
-        user.setRole(UserRole.REGULAR.label);
+        user.setRoles(UserRole.REGULAR.label);
         user.setEnabled(true);
 
         return user;

@@ -4,7 +4,10 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
 import java.time.LocalDateTime;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.Locale;
+import java.util.Set;
 
 @Entity
 @Table(name = "USERS")
@@ -30,8 +33,10 @@ public class User {
     @Column(nullable = false, unique = true, length = 50)
     public String username;
 
-    @NotBlank
-    public String role;
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "role", nullable = false)
+    private Set<String> roles = new HashSet<>();
 
     /** Whether the user is enabled or disabled. Disabled users cannot log in. */
     @Column(nullable = false)
@@ -75,12 +80,12 @@ public class User {
         this.passwordHash = passwordHash;
     }
 
-    public String getRole() {
-        return role;
+    public Set<String> getRoles() {
+        return roles;
     }
 
-    public void setRole(String role) {
-        this.role = role;
+    public void setRoles(String... roles) {
+        this.roles.addAll(Arrays.stream(roles).toList());
     }
 
     public boolean isEnabled() {

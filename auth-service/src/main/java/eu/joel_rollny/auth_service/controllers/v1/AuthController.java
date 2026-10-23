@@ -3,6 +3,8 @@ package eu.joel_rollny.auth_service.controllers.v1;
 import eu.joel_rollny.auth_service.dto.CredentialsDTO;
 import eu.joel_rollny.auth_service.dto.UserDTO;
 import eu.joel_rollny.auth_service.services.AuthService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -10,8 +12,17 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.context.SecurityContextHolderStrategy;
+import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Locale;
 
 import static eu.joel_rollny.auth_service.utils.AuthUtils.AUTH_ENDPOINT;
 
@@ -24,23 +35,40 @@ import static eu.joel_rollny.auth_service.utils.AuthUtils.AUTH_ENDPOINT;
 @RequestMapping(AUTH_ENDPOINT)
 public class AuthController {
     private final AuthService authService;
+    private final AuthenticationManager authenticationManager;
+    private final SecurityContextRepository securityContextRepository;
+    private final SecurityContextHolderStrategy securityContextHolderStrategy = SecurityContextHolder.getContextHolderStrategy();
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, AuthenticationManager authenticationManager, SecurityContextRepository securityContextRepository) {
         this.authService = authService;
+        this.authenticationManager = authenticationManager;
+        this.securityContextRepository = securityContextRepository;
     }
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
-    public void signUp(@RequestBody @Valid CredentialsDTO credentials) throws BadRequestException {
-        UserDTO user = authService.signUp(credentials);
-        // TODO: Send back a JWT in a Cookie
-        // TODO: Set default username to be equal to the email address since it is unique and can be changed later
+    public UserDTO signUp(@RequestBody @Valid CredentialsDTO credentials) throws BadRequestException {
+        return authService.signUp(credentials);
     }
 
     @PostMapping("/signin")
-    public void signIn(@RequestBody @Valid CredentialsDTO credentials) throws BadRequestException {
-        UserDTO user = authService.signIn(credentials);
-        // TODO: Send back a JWT in a Cookie
+    public UserDTO signIn(@RequestBody @Valid CredentialsDTO credentials, HttpServletRequest request, HttpServletResponse response) throws BadRequestException {
+        String email = credentials.email().trim().toLowerCase(Locale.ROOT);
+
+        // Throws BadCredentialsException / DisabledException on failure (handled in step 4).
+        Authentication authentication = authenticationManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(email, credentials.password()));
+
+        // Guard against session fixation: keep the session content, change its id.
+        if (request.getSession(false) != null) {
+            request.changeSessionId();
+        }
+
+        SecurityContext context = securityContextHolderStrategy.createEmptyContext();
+        context.setAuthentication(authentication);
+        securityContextHolderStrategy.setContext(context);
+        securityContextRepository.saveContext(context, request, response); // creates the session + Set-Cookie
+
+        return authService.signIn(credentials);
     }
 
     @PutMapping("/password")
