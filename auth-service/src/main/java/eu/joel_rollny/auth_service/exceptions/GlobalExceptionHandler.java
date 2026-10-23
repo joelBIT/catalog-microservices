@@ -43,7 +43,7 @@ public class GlobalExceptionHandler {
         Map<String, String> errors = new HashMap<>();
         exception.getConstraintViolations().forEach(
                 error -> {
-                    String fieldName = ((FieldError) error).getField();
+                    String fieldName = error.getPropertyPath().toString();
                     String errorMessage = error.getMessage();
                     errors.put(fieldName, errorMessage);
                 }

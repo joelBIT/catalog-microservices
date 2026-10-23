@@ -1,25 +1,21 @@
 package eu.joel_rollny.auth_service.controllers.v1;
 
-import eu.joel_rollny.auth_service.dto.CredentialsDTO;
-import eu.joel_rollny.auth_service.dto.UserDTO;
+import eu.joel_rollny.auth_service.dto.*;
 import eu.joel_rollny.auth_service.services.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Size;
 import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.context.SecurityContextHolderStrategy;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.web.context.SecurityContextRepository;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Locale;
@@ -31,7 +27,6 @@ import static eu.joel_rollny.auth_service.utils.AuthUtils.AUTH_ENDPOINT;
  * requests.
  */
 @RestController
-@Validated
 @RequestMapping(AUTH_ENDPOINT)
 public class AuthController {
     private final AuthService authService;
@@ -72,22 +67,23 @@ public class AuthController {
     }
 
     @PutMapping("/password")
-    public void changePassword(@RequestBody @Valid String password) {
-        // TODO: Check if the request is authenticated
+    public void changePassword(@RequestBody @Valid ChangePasswordDTO newPassword, @AuthenticationPrincipal Jwt jwt) {
+        String email = jwt.getSubject();
     }
 
     @PutMapping("/email")
-    public void changeEmail(@RequestBody @Valid @Email String email) throws BadRequestException {
-        // TODO: Check if the request is authenticated
+    public void changeEmail(@RequestBody @Valid ChangeEmailDTO newEmail, @AuthenticationPrincipal Jwt jwt) throws BadRequestException {
+        String oldEmail = jwt.getSubject();
+        System.out.println("Changing email for user with old email: " + oldEmail + " to new email: " + newEmail.email());
+
         // TODO: Check if email already exists, return bad request if true
         // TODO: Publish a EMAIL_UPDATED_EVENT so that the user service updates the email for the user
     }
 
     @PutMapping("/username")
-    public void changeUsername(@RequestBody @Valid @NotBlank @Size(min = 3, max = 50)
-                                   @Pattern(regexp = "^[a-zA-Z0-9@._-]+$", message = "may only contain letters, digits, '@', '.', '_' and '-'")
-                                   String username) throws BadRequestException {
-        // TODO: Check if the request is authenticated
+    public void changeUsername(@RequestBody @Valid ChangeUsernameDTO newUsername, @AuthenticationPrincipal Jwt jwt) throws BadRequestException {
+        String email = jwt.getSubject();
+
         // TODO: Check if username already exists, return bad request if true
         // TODO: Publish a USERNAME_UPDATED_EVENT so that the user service updates the username for the user
     }

@@ -1,6 +1,7 @@
 package eu.joel_rollny.auth_service.configs;
 
 import eu.joel_rollny.auth_service.repositories.AuthRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -15,6 +16,8 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.context.DelegatingSecurityContextRepository;
@@ -53,23 +56,21 @@ public class SecurityConfig {
         return http.build();
     }
 
-    /**
-     * Chain 2: everything else. Sessions are allowed, because the login (JSON signin or
-     * the /login form) is remembered in the session and /oauth2/authorize reads it from there.
-     */
     @Bean
     @Order(2)
-    public SecurityFilterChain securityFilterChain(HttpSecurity http, AuthenticationManager authenticationManager, SecurityContextRepository securityContextRepository) {
-        http.authenticationManager(authenticationManager)
-                .securityContext(sc -> sc.securityContextRepository(securityContextRepository))
-                // CSRF stays on (the /login form is session based); only the JSON endpoints are exempt.
-                .csrf(csrf -> csrf.ignoringRequestMatchers(
-                        AUTH_ENDPOINT + "/signup", AUTH_ENDPOINT + "/signin"))
+    SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http, @Value("${gateway.internal-jwks-uri}") String jwksUri, @Value("${gateway.internal-issuer}") String issuer) {
+
+        // Built here, not as a @Bean: a second JwtDecoder bean would clash with the one chain 1 use.
+        NimbusJwtDecoder internalDecoder = NimbusJwtDecoder.withJwkSetUri(jwksUri).build();
+        internalDecoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(issuer));
+
+        http.csrf(csrf -> csrf.ignoringRequestMatchers(AUTH_ENDPOINT + "/signup", AUTH_ENDPOINT + "/signin"))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(AUTH_ENDPOINT + "/signup", AUTH_ENDPOINT + "/signin").permitAll()
                         .requestMatchers("/login", "/default-ui.css", "/error", "/actuator/health").permitAll()
                         .anyRequest().authenticated())
-                .formLogin(Customizer.withDefaults());
+                .formLogin(Customizer.withDefaults())
+                .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.decoder(internalDecoder)));
         return http.build();
     }
 

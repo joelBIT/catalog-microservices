@@ -6,5 +6,5 @@ package eu.joel_rollny.auth_service.dto;
  * @param id       the unique identifier of the user
  * @param username the username of the user
  */
-public record AuthResponse(Long id, String username) { }
+public record AuthResponseDTO(Long id, String username) { }
 

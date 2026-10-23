@@ -13,7 +13,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
 import java.util.Locale;
 
 @Service
@@ -30,43 +29,45 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public void changeEmail(String newEmail, long userId) throws BadRequestException {
-        logger.info("Changing to new email: {} for user with id: {}", newEmail, userId);
+    public void changeEmail(String newEmail, String oldEmail) throws BadRequestException {
+        logger.info("Changing to new email: {} for user with email: {}", newEmail, oldEmail);
 
         if (authRepository.existsByEmail(newEmail.toLowerCase(Locale.ROOT))) {
             logger.warn("Email {} is already in use", newEmail);
             throw new BadRequestException("Email " + newEmail + " already in use");
         }
 
-        logger.info("Successfully changed email to: {} for user with id: {}", newEmail, userId);
+        logger.info("Successfully changed email to: {} for user with old email: {}", newEmail, oldEmail);
         // TODO: Publish an EMAIL_UPDATED_EVENT so that the user service updates the email for the user
     }
 
     @Override
-    public void changePassword(String password, long userId) {
-        logger.info("Changing password for user with id: {}", userId);
+    public void changePassword(String password, String email) {
+        logger.info("Changing password for user with email: {}", email);
 
-        User user = authRepository.findById(userId)
+        User user = authRepository.findByEmail(email.toLowerCase(Locale.ROOT))
                 .orElseThrow(() -> {
-                    logger.warn("User with id {} not found when trying to update password", userId);
-                    return new NotFoundException("User with id " + userId + " not found");
+                    logger.warn("User with email {} not found when trying to update password", email);
+                    return new NotFoundException("User with email " + email + " not found");
                 });
         user.setPasswordHash(passwordEncoder.encode(password));
         authRepository.save(user);
 
-        logger.info("Successfully changed password for user with id: {}", userId);
+        logger.info("Successfully changed password for user with email: {}", email);
     }
 
     @Override
-    public void changeUsername(String newUsername, long userId) throws BadRequestException {
-        logger.info("Changing username to: {} for user with id: {}", newUsername, userId);
+    public void changeUsername(String newUsername, String email) throws BadRequestException {
+        logger.info("Changing username to: {} for user with email: {}", newUsername, email);
 
         if (authRepository.existsByUsername(newUsername)) {
             logger.warn("Username {} is already in use", newUsername);
             throw new BadRequestException("Username " + newUsername + " already in use");
         }
 
-        logger.info("Successfully changed username to: {} for user with id: {}", newUsername, userId);
+        // TODO: Update the username in the database for the user with the given email
+
+        logger.info("Successfully changed username to: {} for user with email: {}", newUsername, email);
         // TODO: Publish a USERNAME_UPDATED_EVENT so that the user service updates the username for the user
     }
 
