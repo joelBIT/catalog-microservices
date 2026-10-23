@@ -5,7 +5,6 @@ import eu.joel_rollny.auth_service.services.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
-import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -42,12 +41,12 @@ public class AuthController {
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
-    public UserDTO signUp(@RequestBody @Valid CredentialsDTO credentials) throws BadRequestException {
+    public UserDTO signUp(@RequestBody @Valid CredentialsDTO credentials) {
         return authService.signUp(credentials);
     }
 
     @PostMapping("/signin")
-    public UserDTO signIn(@RequestBody @Valid CredentialsDTO credentials, HttpServletRequest request, HttpServletResponse response) throws BadRequestException {
+    public UserDTO signIn(@RequestBody @Valid CredentialsDTO credentials, HttpServletRequest request, HttpServletResponse response) {
         String email = credentials.email().trim().toLowerCase(Locale.ROOT);
 
         // Throws BadCredentialsException / DisabledException on failure (handled in step 4).
@@ -72,7 +71,7 @@ public class AuthController {
     }
 
     @PutMapping("/email")
-    public void changeEmail(@RequestBody @Valid ChangeEmailDTO newEmail, @AuthenticationPrincipal Jwt jwt) throws BadRequestException {
+    public void changeEmail(@RequestBody @Valid ChangeEmailDTO newEmail, @AuthenticationPrincipal Jwt jwt) {
         String oldEmail = jwt.getSubject();
         System.out.println("Changing email for user with old email: " + oldEmail + " to new email: " + newEmail.email());
 
@@ -81,7 +80,7 @@ public class AuthController {
     }
 
     @PutMapping("/username")
-    public void changeUsername(@RequestBody @Valid ChangeUsernameDTO newUsername, @AuthenticationPrincipal Jwt jwt) throws BadRequestException {
+    public void changeUsername(@RequestBody @Valid ChangeUsernameDTO newUsername, @AuthenticationPrincipal Jwt jwt) {
         String email = jwt.getSubject();
 
         // TODO: Check if username already exists, return bad request if true

@@ -4,6 +4,8 @@ import eu.joel_rollny.auth_service.domain.User;
 import eu.joel_rollny.auth_service.dto.UserDTO;
 import org.springframework.stereotype.Component;
 
+import java.util.Set;
+
 @Component
 public class AuthMapper {
     public UserDTO map(User user) {
@@ -11,7 +13,7 @@ public class AuthMapper {
                 user.getId(),
                 user.getEmail(),
                 user.getUsername(),
-                user.getRoles()
+                Set.copyOf(user.getRoles())
         );
     }
 }

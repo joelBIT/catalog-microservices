@@ -1,12 +1,10 @@
 package eu.joel_rollny.auth_service.exceptions;
 
 import jakarta.validation.ConstraintViolationException;
-import org.apache.coyote.BadRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
-import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
@@ -24,7 +22,7 @@ public class GlobalExceptionHandler {
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler({MethodArgumentNotValidException.class})
-    public ResponseEntity<?> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
+    public ProblemDetail handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
         Map<String, String> errors = new HashMap<>();
         exception.getBindingResult().getAllErrors().forEach(
                 error -> {
@@ -35,11 +33,11 @@ public class GlobalExceptionHandler {
         );
 
         logger.error("MethodArgumentNotValidException", exception);
-        return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request body: " + errors);
     }
 
     @ExceptionHandler({ConstraintViolationException.class})
-    public ResponseEntity<?> handleConstraintViolationException(ConstraintViolationException exception) {
+    public ProblemDetail handleConstraintViolationException(ConstraintViolationException exception) {
         Map<String, String> errors = new HashMap<>();
         exception.getConstraintViolations().forEach(
                 error -> {
@@ -50,7 +48,7 @@ public class GlobalExceptionHandler {
         );
 
         logger.error("ConstraintViolationException", exception);
-        return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request parameters: " + errors);
     }
 
     @ExceptionHandler({MethodArgumentTypeMismatchException.class})
@@ -87,5 +85,11 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleAuthenticationException(AuthenticationException exception) {
         logger.warn("Failed sign-in: {}", exception.getMessage());
         return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, "Invalid credentials");
+    }
+
+    @ExceptionHandler(DuplicateException.class)
+    public ProblemDetail handleDuplicateException(DuplicateException exception) {
+        logger.warn("DuplicateException: {}", exception.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, exception.getMessage());
     }
 }

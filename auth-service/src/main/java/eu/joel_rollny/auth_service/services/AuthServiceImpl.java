@@ -4,10 +4,11 @@ import eu.joel_rollny.auth_service.domain.User;
 import eu.joel_rollny.auth_service.domain.UserRole;
 import eu.joel_rollny.auth_service.dto.CredentialsDTO;
 import eu.joel_rollny.auth_service.dto.UserDTO;
+import eu.joel_rollny.auth_service.exceptions.DuplicateException;
 import eu.joel_rollny.auth_service.exceptions.NotFoundException;
+import eu.joel_rollny.auth_service.exceptions.BadRequestException;
 import eu.joel_rollny.auth_service.mappers.AuthMapper;
 import eu.joel_rollny.auth_service.repositories.AuthRepository;
-import org.apache.coyote.BadRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -29,7 +30,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public void changeEmail(String newEmail, String oldEmail) throws BadRequestException {
+    public void changeEmail(String newEmail, String oldEmail) {
         logger.info("Changing to new email: {} for user with email: {}", newEmail, oldEmail);
 
         if (authRepository.existsByEmail(newEmail.toLowerCase(Locale.ROOT))) {
@@ -57,7 +58,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public synchronized void changeUsername(String newUsername, String email) throws BadRequestException {
+    public synchronized void changeUsername(String newUsername, String email) {
         logger.info("Changing username to: {} for user with email: {}", newUsername, email);
 
         if (newUsername.contains("@")) {
@@ -77,7 +78,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public UserDTO signIn(CredentialsDTO credentials) throws BadRequestException {
+    public UserDTO signIn(CredentialsDTO credentials) {
         logger.info("Signing in with email: {}", credentials.email());
 
         User user = authRepository.findByEmail(credentials.email().toLowerCase(Locale.ROOT))
@@ -97,12 +98,12 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    public UserDTO signUp(CredentialsDTO credentials) throws BadRequestException {
+    public UserDTO signUp(CredentialsDTO credentials) {
         logger.info("Creating user with email: {}", credentials.email());
 
         if (authRepository.existsByEmail(credentials.email().toLowerCase(Locale.ROOT))) {
             logger.info("Email {} already in use", credentials.email());
-            throw new BadRequestException("Email " + credentials.email() + " already in use");
+            throw new DuplicateException("Email " + credentials.email() + " already in use");
         }
 
         User newUser = authRepository.save(createNewUser(credentials));
