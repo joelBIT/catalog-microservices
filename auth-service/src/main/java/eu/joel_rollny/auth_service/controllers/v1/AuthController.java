@@ -1,6 +1,7 @@
 package eu.joel_rollny.auth_service.controllers.v1;
 
 import eu.joel_rollny.auth_service.dto.*;
+import eu.joel_rollny.auth_service.security.AuthUserPrincipal;
 import eu.joel_rollny.auth_service.services.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -49,10 +50,9 @@ public class AuthController {
     public UserDTO signIn(@RequestBody @Valid CredentialsDTO credentials, HttpServletRequest request, HttpServletResponse response) {
         String email = credentials.email().trim().toLowerCase(Locale.ROOT);
 
-        // Throws BadCredentialsException / DisabledException on failure (handled in step 4).
-        Authentication authentication = authenticationManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(email, credentials.password()));
+        Authentication authentication = authenticationManager
+                .authenticate(UsernamePasswordAuthenticationToken.unauthenticated(email, credentials.password()));
 
-        // Guard against session fixation: keep the session content, change its id.
         if (request.getSession(false) != null) {
             request.changeSessionId();
         }
@@ -60,9 +60,10 @@ public class AuthController {
         SecurityContext context = securityContextHolderStrategy.createEmptyContext();
         context.setAuthentication(authentication);
         securityContextHolderStrategy.setContext(context);
-        securityContextRepository.saveContext(context, request, response); // creates the session + Set-Cookie
+        securityContextRepository.saveContext(context, request, response);
 
-        return authService.signIn(credentials);
+        AuthUserPrincipal principal = (AuthUserPrincipal) authentication.getPrincipal();
+        return new UserDTO(principal.getId(), principal.getEmail(), principal.getHandle(), principal.getRoles());
     }
 
     @PutMapping("/password")

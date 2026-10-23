@@ -2,6 +2,7 @@ package eu.joel_rollny.auth_service.services;
 
 import eu.joel_rollny.auth_service.domain.User;
 import eu.joel_rollny.auth_service.repositories.AuthRepository;
+import eu.joel_rollny.auth_service.security.AuthUserPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -24,15 +25,11 @@ public class AuthUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
         String key = login.trim().toLowerCase(Locale.ROOT);
-        User user = authRepository.findByEmail(key).orElseThrow(() -> new UsernameNotFoundException("Unknown user"));
+        User user = authRepository.findByEmail(key)
+                .orElseThrow(() -> new UsernameNotFoundException("Unknown user"));
 
-        return org.springframework.security.core.userdetails.User
-                .withUsername(user.getEmail())
-                .password(user.getPasswordHash())
-                .authorities(user.getRoles().stream()
-                        .map(r -> "ROLE_" + r.toUpperCase(Locale.ROOT))
-                        .toArray(String[]::new))
-                .disabled(!user.isEnabled())
-                .build();
+        return new AuthUserPrincipal(
+                user.getId(), user.getEmail(), user.getUsername(),
+                user.getPasswordHash(), user.getRoles(), user.isEnabled());
     }
 }
