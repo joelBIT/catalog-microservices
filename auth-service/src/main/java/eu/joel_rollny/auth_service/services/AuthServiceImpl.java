@@ -6,7 +6,6 @@ import eu.joel_rollny.auth_service.dto.CredentialsDTO;
 import eu.joel_rollny.auth_service.dto.UserDTO;
 import eu.joel_rollny.auth_service.exceptions.DuplicateException;
 import eu.joel_rollny.auth_service.exceptions.NotFoundException;
-import eu.joel_rollny.auth_service.exceptions.BadRequestException;
 import eu.joel_rollny.auth_service.mappers.AuthMapper;
 import eu.joel_rollny.auth_service.repositories.AuthRepository;
 import jakarta.transaction.Transactional;

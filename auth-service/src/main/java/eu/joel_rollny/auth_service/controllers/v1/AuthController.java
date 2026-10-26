@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -22,10 +23,6 @@ import java.util.Locale;
 
 import static eu.joel_rollny.auth_service.utils.AuthUtils.AUTH_ENDPOINT;
 
-/**
- * When a request is authenticated, add Set-Cookie to response so that the client will use the cookie in its subsequent
- * requests.
- */
 @RestController
 @RequestMapping(AUTH_ENDPOINT)
 public class AuthController {
@@ -67,6 +64,7 @@ public class AuthController {
 
     @PutMapping("/password")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public void changePassword(@RequestBody @Valid ChangePasswordDTO dto, @AuthenticationPrincipal Jwt jwt) {
         authService.changePassword(dto.currentPassword(), dto.newPassword(), jwt.getSubject());
     }
@@ -79,6 +77,7 @@ public class AuthController {
      */
     @PutMapping("/email")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public void changeEmail(@RequestBody @Valid ChangeEmailDTO dto, @AuthenticationPrincipal Jwt jwt) {
         authService.changeEmail(dto.email(), dto.currentPassword(), jwt.getSubject());
 
@@ -87,6 +86,7 @@ public class AuthController {
 
     @PutMapping("/username")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public void changeUsername(@RequestBody @Valid ChangeUsernameDTO dto, @AuthenticationPrincipal Jwt jwt) {
         authService.changeUsername(dto.username(), jwt.getSubject());
         // TODO: Publish a USERNAME_UPDATED_EVENT so that the user service updates the username for the user
