@@ -1,7 +1,22 @@
-# The 8-bit Catalog microservices
+# The 8-bit Catalog microservices backend
 
 Backend for the 8-bit Catalog where a microservices architecture is used. A list of the services that constitutes the application can be found further down. A Config Server is used as a centralized point from where the services retrieves their configurations when deploying. The config files that the config server itself reads upon request are located in a specific GitHub repository. An API Gateway handles all incoming requests and routes them to other services. The gateway includes a circuit breaker that informs clients if a service is temporarily down or slow.
 
+<br>
+
+## The Phantom Pattern
+
+The front-end only ever sees the opaque token. The gateway introspects it, swaps it for a short-lived JWT, and forwards that JWT to the internal services. The client never receives, stores, or decodes a JWT, so the front-end is just an ordinary client of a Bearer-token API.
+
+<pre>
+Frontend ──(Bearer opaque)──▶ Gateway ──introspect──▶ auth-service  
+                                 │  
+                                 └──(Bearer JWT)──▶ user-service, ...
+</pre>
+
+<br>
+
+## Microservices
 
 This document summarizes the endpoints defined in the repository's `@RestController` classes. Each service exposes its own base path, so the routes below are relative to that service's host and port. If you are interested in a more detailed description about the endpoints you can look in the [REST_API_ENDPOINTS](REST_API_ENDPOINTS.md) file.
 
