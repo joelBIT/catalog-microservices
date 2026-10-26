@@ -14,6 +14,8 @@ import org.springframework.security.web.server.context.NoOpServerSecurityContext
 @Configuration
 @EnableWebFluxSecurity
 public class GatewaySecurityConfig {
+    private static final String READ = "SCOPE_api.read";
+    private static final String WRITE = "SCOPE_api.write";
 
     /**
      * STEP 1 of the phantom token pattern: authenticate the external request.
@@ -25,25 +27,29 @@ public class GatewaySecurityConfig {
     @Bean
     SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http, ReactiveOpaqueTokenIntrospector introspector) {
         http.authorizeExchange(ex -> ex
-                    // The gateway's own endpoints.
-                    .pathMatchers("/actuator/health", "/.well-known/internal-jwks.json").permitAll()
-                    // Public routes to auth-service (route "auth-service" in application.yml).
-                    // Nobody has a token yet when registering or logging in, so these skip the
-                    // opaque-token requirement. Auth-service applies its own rules behind them:
-                    // the login form needs valid credentials, /oauth2/token needs a valid code
-                    // and PKCE verifier (or client credentials), and registration is validated.
-                    .pathMatchers(HttpMethod.POST,
-                            "/api/v1/auth/signup", "/api/v1/auth/signin", "/login", "/api/v1/reviews/**",
-                            "/oauth2/token", "/oauth2/authorize").permitAll()
-                    .pathMatchers(HttpMethod.GET,
-                            "/api/v1/games/**", "/api/v1/reviews/**", "/api/v1/profiles/**", "/api/v1/users/**",
-                            "/login", "/default-ui.css", "/oauth2/authorize", "/oauth2/jwks",
-                            "/.well-known/openid-configuration", "/.well-known/oauth-authorization-server").permitAll()
-                    // Everything else needs a valid opaque token.
-                    .anyExchange().authenticated())
+            // The gateway's own endpoints.
+            .pathMatchers("/actuator/health", "/.well-known/internal-jwks.json").permitAll()
+            // Public routes to auth-service. Nobody has a token yet when registering, signing in
+            // or exchanging a code. Auth-service applies its own rules behind them.
+            .pathMatchers(HttpMethod.POST, "/api/v1/auth/signup", "/api/v1/auth/signin", "/oauth2/token", "/oauth2/authorize").permitAll()
+            .pathMatchers(HttpMethod.GET, "/oauth2/authorize", "/oauth2/jwks",
+                    "/.well-known/openid-configuration", "/.well-known/oauth-authorization-server").permitAll()
+            // Public read-only catalogue data.
+            // TODO: decide whether /api/v1/users/** should really be public; it exposes user records.
+            .pathMatchers(HttpMethod.GET,
+                    "/api/v1/games/**", "/api/v1/reviews/**", "/api/v1/profiles/**", "/api/v1/users/**").permitAll()
+            // Everything else under /api needs a valid opaque token AND the right scope.
+            .pathMatchers(HttpMethod.GET, "/api/**").hasAuthority(READ)
+            .pathMatchers(HttpMethod.POST, "/api/**").hasAuthority(WRITE)
+            .pathMatchers(HttpMethod.PUT, "/api/**").hasAuthority(WRITE)
+            .pathMatchers(HttpMethod.PATCH, "/api/**").hasAuthority(WRITE)
+            .pathMatchers(HttpMethod.DELETE, "/api/**").hasAuthority(WRITE)
+            // Anything else (for example /oauth2/introspect) is never reachable from outside.
+            .anyExchange().denyAll())
             .oauth2ResourceServer(rs -> rs.opaqueToken(opaque -> opaque.introspector(introspector)))
             .securityContextRepository(NoOpServerSecurityContextRepository.getInstance()) // stateless
             .csrf(ServerHttpSecurity.CsrfSpec::disable);
+
         return http.build();
     }
 
