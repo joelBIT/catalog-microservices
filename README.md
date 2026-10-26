@@ -155,3 +155,4 @@ Base path: `/api/v1/auth`
 | `POST` | `/api/v1/auth/signin` | Sign in an existing user. |
 | `PUT` | `/api/v1/auth/password` | Change a user's password. |
 | `PUT` | `/api/v1/auth/email` | Change a user's email address. |
+| `PUT` | `/api/v1/auth/username` | Change a user's username. |
