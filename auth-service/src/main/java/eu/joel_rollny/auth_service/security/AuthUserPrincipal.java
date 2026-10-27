@@ -32,11 +32,17 @@ public class AuthUserPrincipal implements UserDetails, CredentialsContainer {
     public Set<String> getRoles() { return roles; }
 
     /**
-     * The login name is the email, so the token's subject stays the email, as it is today.
+     * Returns the user id, not the email.
+     *
+     * Spring uses this value as the authentication name, and Spring Authorization Server stores it as
+     * principal_name and uses it as the "sub" of every token, introspection response and /userinfo response.
+     * The id never changes, so "sub" is stable (OIDC requires that) and changing the email or username
+     * no longer changes who the user is. People still LOG IN with their email: AuthUserDetailsService
+     * looks the user up by email and returns this principal.
      */
     @Override
     public String getUsername() {
-        return email;
+        return String.valueOf(id);
     }
 
     @Override

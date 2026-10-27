@@ -11,8 +11,9 @@ import org.springframework.stereotype.Service;
 import java.util.Locale;
 
 /**
- * Lets people log in with their email address. The gateway sets sub to the principal name, which is the username
- * in AuthUserDetailsService. The controller then calls findByEmail(jwt.getSubject())
+ * Lets people log in with their email address. The "login" parameter is what the user typed (the email).
+ * The returned principal's name is the user ID (see AuthUserPrincipal.getUsername()), and that ID becomes
+ * the token subject, so controllers and services look users up by ID, not by email.
  */
 @Service
 public class AuthUserDetailsService implements UserDetailsService {

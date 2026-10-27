@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -66,7 +67,7 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public void changePassword(@RequestBody @Valid ChangePasswordDTO dto, @AuthenticationPrincipal Jwt jwt) {
-        authService.changePassword(dto.currentPassword(), dto.newPassword(), jwt.getSubject());
+        authService.changePassword(dto.currentPassword(), dto.newPassword(), userId(jwt));
     }
 
     /**
@@ -79,7 +80,7 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public void changeEmail(@RequestBody @Valid ChangeEmailDTO dto, @AuthenticationPrincipal Jwt jwt) {
-        authService.changeEmail(dto.email(), dto.currentPassword(), jwt.getSubject());
+        authService.changeEmail(dto.email(), dto.currentPassword(), userId(jwt));
 
         // TODO: Publish a EMAIL_UPDATED_EVENT so that the user service updates the email for the user
     }
@@ -88,7 +89,19 @@ public class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public void changeUsername(@RequestBody @Valid ChangeUsernameDTO dto, @AuthenticationPrincipal Jwt jwt) {
-        authService.changeUsername(dto.username(), jwt.getSubject());
+        authService.changeUsername(dto.username(), userId(jwt));
         // TODO: Publish a USERNAME_UPDATED_EVENT so that the user service updates the username for the user
+    }
+
+    /**
+     * The "sub" claim of the internal JWT is the user ID. A token without a numeric subject (for example a
+     * client-credentials token, whose subject is a client id) does not belong to a user and is refused.
+     */
+    private static long userId(Jwt jwt) {
+        try {
+            return Long.parseLong(jwt.getSubject());
+        } catch (NumberFormatException e) {
+            throw new AccessDeniedException("Token does not belong to a user");
+        }
     }
 }

@@ -34,18 +34,17 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     @Transactional
-    public void changeEmail(String newEmail, String currentPassword, String oldEmail) {
+    public void changeEmail(String newEmail, String currentPassword, long userId) {
         String normalizedNew = newEmail.trim().toLowerCase(Locale.ROOT);
-        String normalizedOld = oldEmail.trim().toLowerCase(Locale.ROOT);
 
-        User user = authRepository.findByEmail(normalizedOld).orElseThrow(() -> new NotFoundException("User not found"));
+        User user = authRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
         // Check the password first, before anything that reveals information about other users.
         // Otherwise, an attacker could enumerate emails by trying to change the email of a user they don't know the password for.
         if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
             throw new BadCredentialsException("Invalid credentials");
         }
 
-        if (normalizedNew.equals(normalizedOld)) {
+        if (normalizedNew.equals(user.getEmail())) {
             return; // nothing to change, and no reason to log the user out
         }
 
@@ -56,18 +55,14 @@ public class AuthServiceImpl implements AuthService {
         user.setEmail(normalizedNew);
         authRepository.saveAndFlush(user); // flush now so a unique-constraint race fails here, inside the transaction
 
-        // Tokens are stored under the OLD email as principal_name, so revoke by that.
-        tokenRevoker.revokeAllFor(normalizedOld);
-
         logger.info("Changed email for user id {}", user.getId());
         // TODO: Publish an EMAIL_UPDATED_EVENT so that the user service updates the email for the user
     }
 
     @Override
     @Transactional
-    public void changePassword(String currentPassword, String newPassword, String email) {
-        User user = authRepository.findByEmail(email.toLowerCase(Locale.ROOT))
-                .orElseThrow(() -> new NotFoundException("User not found"));
+    public void changePassword(String currentPassword, String newPassword, long userId) {
+        User user = authRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
 
         if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
             throw new BadCredentialsException("Invalid credentials");
@@ -75,15 +70,15 @@ public class AuthServiceImpl implements AuthService {
 
         user.setPasswordHash(passwordEncoder.encode(newPassword));
         authRepository.save(user);
-        tokenRevoker.revokeAllFor(user.getEmail());
+        tokenRevoker.revokeAllFor(String.valueOf(user.getId()));
     }
 
     @Override
     @Transactional
-    public void changeUsername(String newUsername, String email) {
+    public void changeUsername(String newUsername, long userId) {
         String normalized = newUsername.trim().toLowerCase(Locale.ROOT);
 
-        User user = authRepository.findByEmail(email.trim().toLowerCase(Locale.ROOT)).orElseThrow(() -> new NotFoundException("User not found"));
+        User user = authRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
 
         if (normalized.equals(user.getUsername())) {
             return; // unchanged
