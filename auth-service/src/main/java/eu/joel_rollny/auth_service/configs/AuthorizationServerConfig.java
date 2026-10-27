@@ -63,6 +63,9 @@ public class AuthorizationServerConfig {
                 .redirectUri(webRedirectUri)
                 .scope(OidcScopes.OPENID)
                 .scope(OidcScopes.PROFILE)
+                // Lets this client request "email". /userinfo (UserInfoMapper) then returns the
+                // email and email_verified claims for tokens that were granted this scope.
+                .scope(OidcScopes.EMAIL)
                 .scope("api.read")
                 .scope("api.write")
                 .clientSettings(ClientSettings.builder()
