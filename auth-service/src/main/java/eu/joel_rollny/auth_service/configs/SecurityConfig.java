@@ -21,6 +21,8 @@ import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationProvider;
 import org.springframework.security.oauth2.server.authorization.authentication.OAuth2AuthorizationCodeRequestAuthenticationValidator;
+import org.springframework.security.oauth2.server.resource.authentication.OpaqueTokenAuthenticationProvider;
+import org.springframework.security.oauth2.server.resource.introspection.OpaqueTokenIntrospector;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
@@ -40,18 +42,15 @@ import static eu.joel_rollny.auth_service.utils.AuthUtils.AUTH_ENDPOINT;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    /**
-     * Chain 1: the OAuth2 / OIDC protocol endpoints.
-     * An unauthenticated /oauth2/authorize request now gets 401, which tells the API client
-     * to call POST /api/v1/auth/signin first and then repeat the authorize request.
-     */
     @Bean
     @Order(1)
-    SecurityFilterChain authorizationServerFilterChain(HttpSecurity http, UserInfoMapper userInfoMapper) {
+    SecurityFilterChain authorizationServerFilterChain(HttpSecurity http, UserInfoMapper userInfoMapper, OpaqueTokenIntrospector introspector) {
         // text/html (a browser) -> login page. The wildcard */* sent by API tools is ignored on purpose,
         // otherwise Bruno or curl would be redirected to an HTML page too.
         MediaTypeRequestMatcher browserRequests = new MediaTypeRequestMatcher(MediaType.TEXT_HTML);
         browserRequests.setIgnoredMediaTypes(Set.of(MediaType.ALL));
+        AuthenticationManager opaqueTokenAuthenticationManager =
+                new ProviderManager(new OpaqueTokenAuthenticationProvider(introspector));
 
         http.oauth2AuthorizationServer(authorizationServer -> {
                     http.securityMatcher(authorizationServer.getEndpointsMatcher());
@@ -76,16 +75,19 @@ public class SecurityConfig {
                 // /userinfo and dynamic client registration take bearer tokens. Access tokens are opaque, so they
                 // are checked by the AuthorizationServerOpaqueTokenIntrospector bean (a direct lookup in the
                 // OAuth2AuthorizationService), not as JWTs.
-                .oauth2ResourceServer(rs -> rs.opaqueToken(Customizer.withDefaults()));
+                .oauth2ResourceServer(rs -> rs
+                        .jwt(jwt -> jwt.authenticationManager(opaqueTokenAuthenticationManager)));
 
         return http.build();
     }
 
     @Bean
     @Order(2)
-    SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http, @Value("${gateway.internal-jwks-uri}") String jwksUri, @Value("${gateway.internal-issuer}") String issuer) {
+    SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http,
+                                                   @Value("${gateway.internal-jwks-uri}") String jwksUri,
+                                                   @Value("${gateway.internal-issuer}") String issuer) {
 
-        // Built here, not as a @Bean: a second JwtDecoder bean would clash with the one chain 1 use.
+        // Built here, not as a @Bean: a second JwtDecoder bean would clash with the one chain 1 uses.
         NimbusJwtDecoder internalDecoder = NimbusJwtDecoder.withJwkSetUri(jwksUri).build();
         internalDecoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(issuer));
 
@@ -94,12 +96,14 @@ public class SecurityConfig {
                         .requestMatchers(AUTH_ENDPOINT + "/signup", AUTH_ENDPOINT + "/signin").permitAll()
                         .requestMatchers("/login", "/default-ui.css", "/error", "/actuator/health").permitAll()
                         .anyRequest().authenticated())
+                .formLogin(Customizer.withDefaults())
                 .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.decoder(internalDecoder)));
         return http.build();
     }
 
     /**
      * Where the authenticated SecurityContext is stored between requests: the HTTP session.
+     * /signin and the login form save the context here, and /oauth2/authorize reads it.
      */
     @Bean
     SecurityContextRepository securityContextRepository() {

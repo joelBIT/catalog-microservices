@@ -70,18 +70,11 @@ public class AuthController {
         authService.changePassword(dto.currentPassword(), dto.newPassword(), userId(jwt));
     }
 
-    /**
-     * Change the email address of the currently authenticated user.
-     * This will also revoke all existing tokens for the user, so they will need to log in again with the new email.
-     * If switch the subject to the user id, an email change no longer invalidates anything,
-     * and the revoke can be skipped entirely.
-     */
     @PutMapping("/email")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public void changeEmail(@RequestBody @Valid ChangeEmailDTO dto, @AuthenticationPrincipal Jwt jwt) {
         authService.changeEmail(dto.email(), dto.currentPassword(), userId(jwt));
-
         // TODO: Publish a EMAIL_UPDATED_EVENT so that the user service updates the email for the user
     }
 
