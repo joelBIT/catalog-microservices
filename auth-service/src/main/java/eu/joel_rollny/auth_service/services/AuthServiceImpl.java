@@ -81,7 +81,7 @@ public class AuthServiceImpl implements AuthService {
         User user = authRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
 
         if (normalized.equals(user.getUsername())) {
-            return; // unchanged
+            return; // It is the same username, so no need to change it or log the user out.
         }
 
         if (authRepository.existsByUsername(normalized)) {
