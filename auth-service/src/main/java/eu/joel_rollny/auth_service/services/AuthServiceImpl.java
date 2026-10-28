@@ -98,8 +98,9 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public UserDTO signUp(CredentialsDTO credentials) {
         logger.info("Creating user with email: {}", credentials.email());
+        String normalizedEmail = credentials.email().trim().toLowerCase(Locale.ROOT);
 
-        if (authRepository.existsByEmail(credentials.email().toLowerCase(Locale.ROOT))) {
+        if (authRepository.existsByEmail(normalizedEmail)) {
             logger.info("Email {} already in use", credentials.email());
             throw new DuplicateException("Email " + credentials.email() + " already in use");
         }
@@ -113,8 +114,9 @@ public class AuthServiceImpl implements AuthService {
 
     private User createNewUser(CredentialsDTO credentials) {
         User user = new User();
-        user.setEmail(credentials.email().toLowerCase(Locale.ROOT));
-        user.setUsername(credentials.email()); // Set default username to be equal to the email address since it is unique and can be changed later
+        String normalizedEmail = credentials.email().trim().toLowerCase(Locale.ROOT);
+        user.setEmail(normalizedEmail);
+        user.setUsername(normalizedEmail); // Set default username to be equal to the email address since it is unique and can be changed later
         user.setPasswordHash(passwordEncoder.encode(credentials.password()));
         // TODO: Check if user should have admin role or regular role
         user.setRoles(UserRole.REGULAR.label);
