@@ -124,4 +124,9 @@ public class AuthServiceImpl implements AuthService {
 
         return user;
     }
+
+    @Override
+    public UserDTO getUser(long userId) {
+        return authMapper.map(authRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found")));
+    }
 }

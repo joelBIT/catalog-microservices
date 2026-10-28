@@ -8,4 +8,5 @@ public interface AuthService {
     void changePassword(String currentPassword, String newPassword, long userId);
     void changeUsername(String newUsername, long userId);
     UserDTO signUp(CredentialsDTO credentials);
+    UserDTO getUser(long userId);
 }

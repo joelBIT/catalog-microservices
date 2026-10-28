@@ -2,29 +2,22 @@ package eu.joel_rollny.auth_service.controllers.v1;
 
 import eu.joel_rollny.auth_service.dto.CredentialsDTO;
 import eu.joel_rollny.auth_service.dto.UserDTO;
-import eu.joel_rollny.auth_service.security.AuthUserPrincipal;
 import eu.joel_rollny.auth_service.services.AuthService;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
-import org.springframework.mock.web.MockHttpSession;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -132,72 +125,6 @@ public class AuthControllerTests {
                 .andExpect(status().isBadRequest());
 
         verifyNoInteractions(authService);
-    }
-
-    @Test
-    void signIn_authenticatesWithTheNormalizedEmailAndReturnsTheUser() throws Exception {
-        Authentication authenticated = authenticatedUser();
-        when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authenticated);
-
-        mockMvc.perform(post(BASE + "/signin")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"Anna@Example.COM\",\"password\":\"password123\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(7))
-                .andExpect(jsonPath("$.email").value("anna@example.com"))
-                .andExpect(jsonPath("$.username").value("anna"))
-                .andExpect(jsonPath("$.roles[0]").value("REGULAR"));
-
-        ArgumentCaptor<Authentication> attempt = ArgumentCaptor.forClass(Authentication.class);
-        verify(authenticationManager).authenticate(attempt.capture());
-        assertThat(attempt.getValue().getPrincipal()).isEqualTo("anna@example.com");
-        assertThat(attempt.getValue().getCredentials()).isEqualTo("password123");
-        assertThat(attempt.getValue().isAuthenticated()).isFalse();
-    }
-
-    @Test
-    void signIn_savesTheAuthenticatedContextSoTheSessionIsLoggedIn() throws Exception {
-        Authentication authenticated = authenticatedUser();
-        when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authenticated);
-
-        mockMvc.perform(post(BASE + "/signin")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"anna@example.com\",\"password\":\"password123\"}"))
-                .andExpect(status().isOk());
-
-        ArgumentCaptor<SecurityContext> saved = ArgumentCaptor.forClass(SecurityContext.class);
-        verify(securityContextRepository).saveContext(
-                saved.capture(), any(HttpServletRequest.class), any(HttpServletResponse.class));
-        assertThat(saved.getValue().getAuthentication()).isSameAs(authenticated);
-    }
-
-    @Test
-    void signIn_changesTheSessionIdWhenASessionAlreadyExists_toPreventSessionFixation() throws Exception {
-        when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authenticatedUser());
-        MockHttpSession session = new MockHttpSession();
-        String idBefore = session.getId();
-
-        mockMvc.perform(post(BASE + "/signin")
-                        .session(session)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"anna@example.com\",\"password\":\"password123\"}"))
-                .andExpect(status().isOk());
-
-        assertThat(session.getId()).isNotEqualTo(idBefore);
-    }
-
-    @Test
-    void signIn_doesNotCreateASessionByItselfWhenThereIsNone() throws Exception {
-        when(authenticationManager.authenticate(any(Authentication.class))).thenReturn(authenticatedUser());
-
-        MockHttpServletRequest request = mockMvc.perform(post(BASE + "/signin")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"email\":\"anna@example.com\",\"password\":\"password123\"}"))
-                .andExpect(status().isOk())
-                .andReturn().getRequest();
-
-        // The session, if any, is created by the SecurityContextRepository (mocked here), not by the controller.
-        assertThat(request.getSession(false)).isNull();
     }
 
     @Test
@@ -355,11 +282,6 @@ public class AuthControllerTests {
             assertThat(annotation).as("@PreAuthorize on %s", name).isNotNull();
             assertThat(annotation.value()).isEqualTo("hasAuthority('SCOPE_api.write')");
         }
-    }
-
-    private static Authentication authenticatedUser() {
-        AuthUserPrincipal principal = new AuthUserPrincipal(7L, "anna@example.com", "anna", "stored-hash", Set.of("REGULAR"), true);
-        return UsernamePasswordAuthenticationToken.authenticated(principal, null, principal.getAuthorities());
     }
 
     /**

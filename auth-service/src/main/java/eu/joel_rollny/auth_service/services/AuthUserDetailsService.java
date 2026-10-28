@@ -1,8 +1,6 @@
 package eu.joel_rollny.auth_service.services;
 
-import eu.joel_rollny.auth_service.domain.User;
 import eu.joel_rollny.auth_service.repositories.AuthRepository;
-import eu.joel_rollny.auth_service.security.AuthUserPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -26,11 +24,17 @@ public class AuthUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String login) throws UsernameNotFoundException {
         String key = login.trim().toLowerCase(Locale.ROOT);
-        User user = authRepository.findByEmail(key)
-                .orElseThrow(() -> new UsernameNotFoundException("Unknown user"));
+        eu.joel_rollny.auth_service.domain.User user = authRepository.findByEmail(key).orElseThrow(() -> new UsernameNotFoundException("Unknown user"));
 
-        return new AuthUserPrincipal(
-                user.getId(), user.getEmail(), user.getUsername(),
-                user.getPasswordHash(), user.getRoles(), user.isEnabled());
+        // A plain Spring User, so Spring Authorization Server can store and reload it as JSON.
+        // The name is the user id, which becomes "sub" in tokens.
+        return org.springframework.security.core.userdetails.User
+                .withUsername(String.valueOf(user.getId()))
+                .password(user.getPasswordHash())
+                .authorities(user.getRoles().stream()
+                        .map(role -> "ROLE_" + role.toUpperCase(Locale.ROOT))
+                        .toArray(String[]::new))
+                .disabled(!user.isEnabled())
+                .build();
     }
 }
