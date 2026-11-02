@@ -102,6 +102,12 @@ public class GlobalExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Request conflicts with existing data");
     }
 
+    @ExceptionHandler(InvalidPasswordException.class)
+    public ProblemDetail handleInvalidPasswordException(InvalidPasswordException exception) {
+        logger.warn("Rejected a password change or email change: wrong current password");
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
     /**
      * Catch-all for any unhandled exceptions. Logs the exception and returns a generic 500 error to the client.
      */

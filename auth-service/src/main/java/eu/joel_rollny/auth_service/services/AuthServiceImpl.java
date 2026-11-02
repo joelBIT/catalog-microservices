@@ -5,17 +5,18 @@ import eu.joel_rollny.auth_service.domain.UserRole;
 import eu.joel_rollny.auth_service.dto.CredentialsDTO;
 import eu.joel_rollny.auth_service.dto.UserDTO;
 import eu.joel_rollny.auth_service.exceptions.DuplicateException;
+import eu.joel_rollny.auth_service.exceptions.InvalidPasswordException;
 import eu.joel_rollny.auth_service.exceptions.NotFoundException;
 import eu.joel_rollny.auth_service.mappers.AuthMapper;
 import eu.joel_rollny.auth_service.repositories.AuthRepository;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Locale;
+import java.util.UUID;
 
 @Service
 public class AuthServiceImpl implements AuthService {
@@ -41,7 +42,7 @@ public class AuthServiceImpl implements AuthService {
         // Check the password first, before anything that reveals information about other users.
         // Otherwise, an attacker could enumerate emails by trying to change the email of a user they don't know the password for.
         if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
-            throw new BadCredentialsException("Invalid credentials");
+            throw new InvalidPasswordException("Current password is incorrect");
         }
 
         if (normalizedNew.equals(user.getEmail())) {
@@ -65,7 +66,7 @@ public class AuthServiceImpl implements AuthService {
         User user = authRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
 
         if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
-            throw new BadCredentialsException("Invalid credentials");
+            throw new InvalidPasswordException("Current password is incorrect");
         }
 
         user.setPasswordHash(passwordEncoder.encode(newPassword));
@@ -116,7 +117,9 @@ public class AuthServiceImpl implements AuthService {
         User user = new User();
         String normalizedEmail = credentials.email().trim().toLowerCase(Locale.ROOT);
         user.setEmail(normalizedEmail);
-        user.setUsername(normalizedEmail); // Set default username to be equal to the email address since it is unique and can be changed later
+        // Not derived from the email: an email address can be changed or re-registered by someone else,
+        // and the username column is unique too. The user can pick their own via PUT /username.
+        user.setUsername("user-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12));
         user.setPasswordHash(passwordEncoder.encode(credentials.password()));
         // TODO: Check if user should have admin role or regular role
         user.setRoles(UserRole.REGULAR.label);

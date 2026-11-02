@@ -4,6 +4,7 @@ import eu.joel_rollny.auth_service.domain.User;
 import eu.joel_rollny.auth_service.dto.CredentialsDTO;
 import eu.joel_rollny.auth_service.dto.UserDTO;
 import eu.joel_rollny.auth_service.exceptions.DuplicateException;
+import eu.joel_rollny.auth_service.exceptions.InvalidPasswordException;
 import eu.joel_rollny.auth_service.exceptions.NotFoundException;
 import eu.joel_rollny.auth_service.mappers.AuthMapper;
 import eu.joel_rollny.auth_service.repositories.AuthRepository;
@@ -14,7 +15,6 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.util.Optional;
@@ -71,7 +71,6 @@ public class AuthServiceTests {
         verify(authRepository).save(saved.capture());
         User user = saved.getValue();
         assertThat(user.getEmail()).isEqualTo("anna@example.com");
-        assertThat(user.getUsername()).isEqualTo("anna@example.com"); // default username is the email
         assertThat(user.getPasswordHash()).isEqualTo("encoded-password");
         assertThat(user.getRoles()).containsExactly("REGULAR");
         assertThat(user.isEnabled()).isTrue();
@@ -142,7 +141,7 @@ public class AuthServiceTests {
         when(passwordEncoder.matches("wrong-password", "stored-hash")).thenReturn(false);
 
         assertThatThrownBy(() -> authService.changeEmail("taken@example.com", "wrong-password", USER_ID))
-                .isInstanceOf(BadCredentialsException.class);
+                .isInstanceOf(InvalidPasswordException.class);
 
         // Otherwise an attacker could learn which emails exist by guessing.
         verify(authRepository, never()).existsByEmail(any(String.class));
@@ -204,7 +203,7 @@ public class AuthServiceTests {
         when(passwordEncoder.matches("wrong-password", "stored-hash")).thenReturn(false);
 
         assertThatThrownBy(() -> authService.changePassword("wrong-password", "new-password-1", USER_ID))
-                .isInstanceOf(BadCredentialsException.class);
+                .isInstanceOf(InvalidPasswordException.class);
 
         verify(passwordEncoder, never()).encode(any(CharSequence.class));
         verify(authRepository, never()).save(any(User.class));
