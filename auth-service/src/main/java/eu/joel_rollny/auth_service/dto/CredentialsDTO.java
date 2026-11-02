@@ -11,7 +11,7 @@ public record CredentialsDTO(
         String email,
 
         @NotBlank
-        @Size(min = 8, max = 72)
+        @Size(min = 8, max = 1024)
         String password
 ) {
 }

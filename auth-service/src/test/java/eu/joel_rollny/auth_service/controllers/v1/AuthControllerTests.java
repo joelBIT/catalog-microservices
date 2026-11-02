@@ -107,8 +107,8 @@ public class AuthControllerTests {
     }
 
     @Test
-    void signUp_rejectsAPasswordLongerThan72CharactersWith400() throws Exception {
-        String tooLong = "a".repeat(73); // BCrypt only looks at the first 72 bytes
+    void signUp_rejectsAPasswordLongerThan1024CharactersWith400() throws Exception {
+        String tooLong = "a".repeat(1048);
         mockMvc.perform(post(BASE + "/signup")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"email\":\"anna@example.com\",\"password\":\"" + tooLong + "\"}"))

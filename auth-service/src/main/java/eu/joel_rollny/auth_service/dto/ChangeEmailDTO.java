@@ -5,5 +5,5 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record ChangeEmailDTO(@NotBlank @Email @Size(min = 3, max = 254) String email,
-                             @NotBlank @Size(min = 8, max = 72) String currentPassword) {
+                             @NotBlank @Size(min = 8, max = 1024) String currentPassword) {
 }

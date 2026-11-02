@@ -47,8 +47,7 @@ public class AuthController {
     public UserDTO signIn(@RequestBody @Valid CredentialsDTO credentials, HttpServletRequest request, HttpServletResponse response) {
         String email = credentials.email().trim().toLowerCase(Locale.ROOT);
 
-        Authentication authentication = authenticationManager.authenticate(
-                UsernamePasswordAuthenticationToken.unauthenticated(email, credentials.password()));
+        Authentication authentication = authenticationManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(email, credentials.password()));
 
         if (request.getSession(false) != null) {
             request.changeSessionId();
