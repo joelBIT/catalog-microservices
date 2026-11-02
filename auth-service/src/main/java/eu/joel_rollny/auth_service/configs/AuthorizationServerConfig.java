@@ -29,6 +29,7 @@ import org.springframework.security.oauth2.server.authorization.settings.TokenSe
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenClaimsContext;
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
 
+import java.net.URI;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.interfaces.RSAPrivateKey;
@@ -53,6 +54,8 @@ public class AuthorizationServerConfig {
             @Value("${auth.clients.web-redirect-uri}") String webRedirectUri,
             @Value("${auth.clients.service-secret}") String serviceSecret,
             @Value("${auth.clients.gateway-secret}") String gatewaySecret) {
+
+        requireSafeRedirectUri(webRedirectUri);
 
         // 1) Public client for a browser SPA / mobile app: authorization code + PKCE, no secret.
         RegisteredClient webApp = RegisteredClient.withId("web-app-id")
@@ -173,6 +176,34 @@ public class AuthorizationServerConfig {
             return generator.generateKeyPair();
         } catch (Exception e) {
             throw new IllegalStateException("Could not generate RSA key", e);
+        }
+    }
+
+    /**
+     * Validates that the redirect URI is safe. It must be an exact URI (no wildcards), use https (except for loopback),
+     * and not contain a fragment.
+     */
+    private static void requireSafeRedirectUri(String value) {
+        URI uri;
+        try {
+            uri = URI.create(value);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalStateException("auth.clients.web-redirect-uri is not a valid URI", e);
+        }
+
+        String host = uri.getHost();
+        boolean loopback = "127.0.0.1".equals(host) || "[::1]".equals(host);
+        boolean httpsOk = "https".equals(uri.getScheme());
+
+        if (!httpsOk && !(loopback && "http".equals(uri.getScheme()))) {
+            throw new IllegalStateException(
+                    "auth.clients.web-redirect-uri must use https (http is only allowed for 127.0.0.1 / [::1])");
+        }
+        if (uri.getFragment() != null) {
+            throw new IllegalStateException("auth.clients.web-redirect-uri must not contain a fragment");
+        }
+        if (value.contains("*")) {
+            throw new IllegalStateException("auth.clients.web-redirect-uri must be an exact URI, no wildcards");
         }
     }
 }
