@@ -4,6 +4,7 @@ import eu.joel_rollny.auth_service.domain.User;
 import eu.joel_rollny.auth_service.domain.UserRole;
 import eu.joel_rollny.auth_service.dto.CredentialsDTO;
 import eu.joel_rollny.auth_service.dto.UserDTO;
+import eu.joel_rollny.auth_service.exceptions.BadRequestException;
 import eu.joel_rollny.auth_service.exceptions.DuplicateException;
 import eu.joel_rollny.auth_service.exceptions.InvalidPasswordException;
 import eu.joel_rollny.auth_service.exceptions.NotFoundException;
@@ -16,6 +17,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 @Service
@@ -98,7 +100,6 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public UserDTO signUp(CredentialsDTO credentials) {
-        logger.info("Creating user with email: {}", credentials.email());
         String normalizedEmail = credentials.email().trim().toLowerCase(Locale.ROOT);
 
         if (authRepository.existsByEmail(normalizedEmail)) {
@@ -106,11 +107,51 @@ public class AuthServiceImpl implements AuthService {
             throw new DuplicateException("Email " + credentials.email() + " already in use");
         }
 
-        User newUser = authRepository.save(createNewUser(credentials));
+        User newUser = authRepository.saveAndFlush(createNewUser(credentials));     // flush so a unique-constraint race fails here
 
         logger.info("Successfully created user with email: {}", newUser.getEmail());
         // TODO: Publish an USER_CREATED_EVENT so that the user service creates an empty profile and address for the user
         return authMapper.map(newUser);
+    }
+
+    @Override
+    @Transactional
+    public void setEnabled(long userId, boolean isEnabled) {
+        User user = authRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
+        if (user.isEnabled() == isEnabled) {
+            return;
+        }
+        user.setEnabled(isEnabled);
+        authRepository.save(user);
+        if (!isEnabled) {
+            // Refresh tokens would otherwise keep minting access tokens for up to 7 days.
+            tokenRevoker.revokeAllFor(String.valueOf(userId));
+        }
+        logger.info("User id {} enabled={}", userId, isEnabled);
+    }
+
+    @Override
+    @Transactional
+    public void changeRoles(long userId, Set<String> roles) {
+        String[] validated;
+        try {
+            validated = roles.stream()
+                    .map(r -> UserRole.valueOf(r.trim().toUpperCase(Locale.ROOT)).label)
+                    .distinct()
+                    .toArray(String[]::new);
+        } catch (IllegalArgumentException e) {
+            throw new BadRequestException("Unknown role");
+        }
+        if (validated.length == 0) {
+            throw new BadRequestException("At least one role is required");
+        }
+
+        User user = authRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
+        user.replaceRoles(validated);
+        authRepository.save(user);
+        // Roles are baked into the stored access token claims, so old tokens must die.
+        tokenRevoker.revokeAllFor(String.valueOf(userId));
+        logger.info("Changed roles for user id {}", userId);
     }
 
     private User createNewUser(CredentialsDTO credentials) {

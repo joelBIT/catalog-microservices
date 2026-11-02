@@ -75,7 +75,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({HttpMessageNotReadableException.class})
     public ProblemDetail handleHttpMessageNotReadableException(HttpMessageNotReadableException exception) {
         logger.warn("HttpMessageNotReadableException", exception);
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Malformed request body");
     }
 
     @ExceptionHandler({BadRequestException.class})

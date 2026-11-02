@@ -17,21 +17,21 @@ public class User {
 
     @Id
     @GeneratedValue
-    public Long id;
+    private Long id;
 
     /** Stored lower-case so the unique constraint is effectively case-insensitive. */
     @NotBlank
     @Column(nullable = false, unique = true, length = 254)
-    public String email;
+    private String email;
 
     @NotBlank
     @Column(nullable = false)
-    public String passwordHash;
+    private String passwordHash;
 
     /** Stored lower-case so the unique constraint is effectively case-insensitive. */
     @NotBlank
     @Column(nullable = false, unique = true, length = 50)
-    public String username;
+    private String username;
 
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
@@ -94,6 +94,11 @@ public class User {
 
     public void setEnabled(boolean enabled) {
         this.enabled = enabled;
+    }
+
+    public void replaceRoles(String... newRoles) {
+        this.roles.clear();
+        this.roles.addAll(Arrays.asList(newRoles));
     }
 
     @Override

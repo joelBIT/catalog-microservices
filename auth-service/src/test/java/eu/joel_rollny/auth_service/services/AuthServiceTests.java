@@ -62,13 +62,13 @@ public class AuthServiceTests {
 
         when(authRepository.existsByEmail("anna@example.com")).thenReturn(false);
         when(passwordEncoder.encode("password123")).thenReturn("encoded-password");
-        when(authRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(authRepository.saveAndFlush(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(authMapper.map(any(User.class))).thenReturn(expected);
 
         UserDTO result = authService.signUp(credentials);
 
         ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
-        verify(authRepository).save(saved.capture());
+        verify(authRepository).saveAndFlush(saved.capture());
         User user = saved.getValue();
         assertThat(user.getEmail()).isEqualTo("anna@example.com");
         assertThat(user.getPasswordHash()).isEqualTo("encoded-password");
@@ -81,12 +81,12 @@ public class AuthServiceTests {
     void signUp_neverStoresThePlainPassword() {
         CredentialsDTO credentials = new CredentialsDTO("anna@example.com", "password123");
         when(passwordEncoder.encode("password123")).thenReturn("encoded-password");
-        when(authRepository.save(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(authRepository.saveAndFlush(any(User.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         authService.signUp(credentials);
 
         ArgumentCaptor<User> saved = ArgumentCaptor.forClass(User.class);
-        verify(authRepository).save(saved.capture());
+        verify(authRepository).saveAndFlush(saved.capture());
         assertThat(saved.getValue().getPasswordHash()).isNotEqualTo("password123");
     }
 

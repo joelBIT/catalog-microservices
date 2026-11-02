@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 public record CredentialsDTO(
         @NotBlank
         @Email
-        @Size(min = 3, max = 50)
+        @Size(min = 3, max = 254)
         String email,
 
         @NotBlank
