@@ -1,5 +1,6 @@
 package eu.joel_rollny.gateway_server.configs;
 
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -33,16 +34,7 @@ public class CorsConfig {
 
         // Token, discovery, jwks, userinfo and the resource APIs: bearer token in the
         // Authorization header, so no cookies are needed.
-        CorsConfiguration bearerApi = new CorsConfiguration();
-        bearerApi.setAllowedOrigins(origins);
-        bearerApi.setAllowedMethods(List.of(
-                HttpMethod.GET.name(), HttpMethod.POST.name(), HttpMethod.PUT.name(),
-                HttpMethod.PATCH.name(), HttpMethod.DELETE.name(), HttpMethod.OPTIONS.name()));
-        bearerApi.setAllowedHeaders(List.of(
-                HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE, HttpHeaders.ACCEPT));
-        bearerApi.setExposedHeaders(List.of(HttpHeaders.RETRY_AFTER, HttpHeaders.WWW_AUTHENTICATE));
-        bearerApi.setAllowCredentials(false);
-        bearerApi.setMaxAge(Duration.ofHours(1));
+        CorsConfiguration bearerApi = createBearerApi(origins);
 
         source.registerCorsConfiguration("/api/**", bearerApi);
         source.registerCorsConfiguration("/oauth2/token", bearerApi);
@@ -60,5 +52,19 @@ public class CorsConfig {
 
         // Deliberately absent: /oauth2/authorize. The browser is redirected there, never fetch()es it.
         return source;
+    }
+
+    private static @NonNull CorsConfiguration createBearerApi(List<String> origins) {
+        CorsConfiguration bearerApi = new CorsConfiguration();
+        bearerApi.setAllowedOrigins(origins);
+        bearerApi.setAllowedMethods(List.of(
+                HttpMethod.GET.name(), HttpMethod.POST.name(), HttpMethod.PUT.name(),
+                HttpMethod.PATCH.name(), HttpMethod.DELETE.name(), HttpMethod.OPTIONS.name()));
+        bearerApi.setAllowedHeaders(List.of(
+                HttpHeaders.AUTHORIZATION, HttpHeaders.CONTENT_TYPE, HttpHeaders.ACCEPT));
+        bearerApi.setExposedHeaders(List.of(HttpHeaders.RETRY_AFTER, HttpHeaders.WWW_AUTHENTICATE));
+        bearerApi.setAllowCredentials(false);
+        bearerApi.setMaxAge(Duration.ofHours(1));
+        return bearerApi;
     }
 }
