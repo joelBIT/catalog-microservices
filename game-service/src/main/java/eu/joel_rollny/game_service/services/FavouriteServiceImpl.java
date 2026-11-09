@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.util.InputMismatchException;
 import java.util.List;
 
 @Service
@@ -27,8 +28,10 @@ public class FavouriteServiceImpl implements FavouriteService {
     }
 
     @Override
-    public FavouriteDTO addFavourite(long userId, long gameId) {
-        logger.info("Adding game with id: {} as favourite for user with id: {}", gameId, userId);
+    public FavouriteDTO addFavourite(long userId, long gameId, long senderId) {
+        if (userId != senderId) {
+            throw new InputMismatchException("A sender can only add a favourite to themselves");
+        }
 
         Favourite favourite = new Favourite();
         favourite.setUserId(userId);
@@ -41,16 +44,23 @@ public class FavouriteServiceImpl implements FavouriteService {
     }
 
     @Override
-    public void deleteFavourite(long favouriteId) {
-        logger.info("Deleting favourite with id: {}", favouriteId);
-        favouriteRepository.deleteById(favouriteId);
+    public void deleteFavourite(long favouriteId, long senderId) {
+        Favourite favourite = favouriteRepository.findById(favouriteId)
+                .orElseThrow(() -> {
+                    logger.error("Favourite with id {} not found", favouriteId);
+                    return new NotFoundException("No favourite found for favourite id " + favouriteId);
+                });
+
+        if (favourite.getUserId() != senderId) {
+            throw new InputMismatchException("A sender can only delete their own favourites");
+        }
+
+        favouriteRepository.delete(favourite);
         logger.info("Deleted favourite with id: {}", favouriteId);
     }
 
     @Override
     public FavouriteDTO getFavouriteById(long favouriteId) {
-        logger.info("Fetching favourite with id: {}", favouriteId);
-
         FavouriteDTO favourite = favouriteRepository.findById(favouriteId)
                 .map(this::map)
                 .orElseThrow(() -> {

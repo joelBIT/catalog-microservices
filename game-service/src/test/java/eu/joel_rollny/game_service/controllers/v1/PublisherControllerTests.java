@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 import java.time.LocalDate;
 import java.util.*;
 
+import static eu.joel_rollny.game_service.utils.GameUtils.PUBLISHERS_ENDPOINT;
 import static org.mockito.Mockito.when;
 
 @WebMvcTest(PublisherController.class)
@@ -30,7 +31,6 @@ public class PublisherControllerTests {
     @MockitoBean
     private PublisherService publisherService;
 
-    private final String PUBLISHERS_URL = "/api/v1/publishers";
     private final LocalDate releaseDate = LocalDate.now();
 
     @Test
@@ -40,7 +40,7 @@ public class PublisherControllerTests {
         publishers.add("Konami");
         when(publisherService.getPublishers()).thenReturn(publishers);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(PUBLISHERS_URL)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(PUBLISHERS_ENDPOINT)
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
@@ -55,7 +55,7 @@ public class PublisherControllerTests {
         games.add(game);
         when(publisherService.getGamesByPublisher(game.publisher())).thenReturn(games);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(PUBLISHERS_URL + "/{publisher}/games", game.publisher())
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(PUBLISHERS_ENDPOINT + "/{publisher}/games", game.publisher())
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())

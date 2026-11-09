@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import static eu.joel_rollny.game_service.utils.GameUtils.DEVELOPERS_ENDPOINT;
 import static org.mockito.Mockito.when;
 
 @WebMvcTest(DeveloperController.class)
@@ -31,7 +32,6 @@ public class DeveloperControllerTests {
     @MockitoBean
     private DeveloperService developerService;
 
-    private final String DEVELOPERS_URL = "/api/v1/developers";
     private final LocalDate releaseDate = LocalDate.now();
 
     @Test
@@ -41,7 +41,7 @@ public class DeveloperControllerTests {
         developers.add("Konami");
         when(developerService.getDevelopers()).thenReturn(developers);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(DEVELOPERS_URL)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(DEVELOPERS_ENDPOINT)
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
@@ -56,7 +56,7 @@ public class DeveloperControllerTests {
         games.add(game);
         when(developerService.getGamesByDeveloper(game.developer())).thenReturn(games);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(DEVELOPERS_URL + "/{developer}/games", game.developer())
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(DEVELOPERS_ENDPOINT + "/{developer}/games", game.developer())
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())

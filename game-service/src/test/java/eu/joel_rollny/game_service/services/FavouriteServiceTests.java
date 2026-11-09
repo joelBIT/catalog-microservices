@@ -35,6 +35,7 @@ public class FavouriteServiceTests {
 
     private final GameMapper gameMapper = new GameMapper("/covers/");
     private final Game game = new Game();
+    private Favourite favourite;
 
     @BeforeEach
     void setUp() {
@@ -48,14 +49,15 @@ public class FavouriteServiceTests {
         game.setPublisher("Capcom Co., Ltd.");
         game.setPlayers(1);
         game.setCover("turtles.jpg");
+
+        favourite = new Favourite();
+        favourite.setGame(game);
+        favourite.setUserId(4L);
+        favourite.setId(1L);
     }
 
     @Test
     public void shouldGetFavouriteDTOById() {
-        Favourite favourite = new Favourite();
-        favourite.setGame(game);
-        favourite.setUserId(4L);
-        favourite.setId(1L);
         when(favouriteRepository.findById(1L)).thenReturn(Optional.of(favourite));
 
         FavouriteDTO result = favouriteService.getFavouriteById(1L);
@@ -65,10 +67,6 @@ public class FavouriteServiceTests {
 
     @Test
     public void shouldReturnAllFavouritesForUser() {
-        Favourite favourite = new Favourite();
-        favourite.setGame(game);
-        favourite.setUserId(2L);
-        favourite.setId(1L);
         List<Favourite> favourites = new ArrayList<>();
         favourites.add(favourite);
         when(favouriteRepository.findByUserId(2L)).thenReturn(favourites);
@@ -82,13 +80,9 @@ public class FavouriteServiceTests {
 
     @Test
     public void shouldReturnCreatedFavourite() {
-        Favourite favourite = new Favourite();
-        favourite.setGame(game);
-        favourite.setUserId(2L);
-        favourite.setId(1L);
         when(favouriteRepository.save(any(Favourite.class))).thenReturn(favourite);
 
-        FavouriteDTO result = favouriteService.addFavourite(favourite.getUserId(), game.getId().intValue());
+        FavouriteDTO result = favouriteService.addFavourite(favourite.getUserId(), game.getId().intValue(), favourite.getUserId());
 
         assertNotNull(result);
         assertEquals(favourite.getGame().getId(), game.getId());
@@ -97,8 +91,10 @@ public class FavouriteServiceTests {
 
     @Test
     public void shouldDeleteFavourite() {
-        favouriteService.deleteFavourite(2L);
+        when(favouriteRepository.findById(favourite.getId())).thenReturn(Optional.of(favourite));
 
-        verify(favouriteRepository, times(1)).deleteById(2L);
+        favouriteService.deleteFavourite(favourite.getId(), favourite.getUserId());
+
+        verify(favouriteRepository, times(1)).delete(favourite);
     }
 }

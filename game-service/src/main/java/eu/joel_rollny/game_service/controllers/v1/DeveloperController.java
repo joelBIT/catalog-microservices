@@ -9,8 +9,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+import static eu.joel_rollny.game_service.utils.GameUtils.DEVELOPERS_ENDPOINT;
+
 @RestController
-@RequestMapping("/api/v1/developers")
+@RequestMapping(DEVELOPERS_ENDPOINT)
 public class DeveloperController {
     private final DeveloperService developerService;
 

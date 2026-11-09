@@ -23,6 +23,7 @@ import tools.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import java.util.Collections;
 
+import static eu.joel_rollny.game_service.utils.GameUtils.GAMES_ENDPOINT;
 import static org.mockito.Mockito.*;
 
 @WebMvcTest(GameController.class)
@@ -36,7 +37,6 @@ public class GameControllerTests {
     private GameService gameService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
-    private final String GAMES_URL = "/api/v1/games";
     private GameDTO gameDTO;
     private final LocalDate releaseDate = LocalDate.now();
 
@@ -50,7 +50,7 @@ public class GameControllerTests {
         GameListDTO gameListDTO = new GameListDTO(1, 10, Collections.singleton(gameDTO));
         when(gameService.getGames(1, 10)).thenReturn(gameListDTO);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(GAMES_URL)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(GAMES_ENDPOINT)
                 .contentType(MediaType.APPLICATION_JSON)
                 .param("pageNumber", "1")
                 .param("pageSize", "10"));
@@ -65,7 +65,7 @@ public class GameControllerTests {
     public void shouldReturnGameById() throws Exception {
         when(gameService.getGameById(2)).thenReturn(gameDTO);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(GAMES_URL + "/{id}", 2)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(GAMES_ENDPOINT + "/{id}", 2)
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
@@ -84,7 +84,7 @@ public class GameControllerTests {
         CreateGameDTO newGame = new CreateGameDTO( "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, GameCategory.ACTION, releaseDate);
         when(gameService.createGame(newGame)).thenReturn(gameDTO);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.post(GAMES_URL)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.post(GAMES_ENDPOINT)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(gameDTO)));
 
@@ -95,7 +95,7 @@ public class GameControllerTests {
 
     @Test
     public void shouldReturnUpdatedGame() throws Exception {
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.put(GAMES_URL)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.put(GAMES_ENDPOINT)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(gameDTO)));
 

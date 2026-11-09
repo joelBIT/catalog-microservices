@@ -10,9 +10,11 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import static eu.joel_rollny.game_service.utils.GameUtils.GAMES_ENDPOINT;
+
 @RestController
 @Validated
-@RequestMapping("/api/v1/games")
+@RequestMapping(GAMES_ENDPOINT)
 public class GameController {
     private final GameService gameService;
 

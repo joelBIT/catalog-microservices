@@ -9,8 +9,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+import static eu.joel_rollny.game_service.utils.GameUtils.PUBLISHERS_ENDPOINT;
+
 @RestController
-@RequestMapping("/api/v1/publishers")
+@RequestMapping(PUBLISHERS_ENDPOINT)
 public class PublisherController {
     private final PublisherService publisherService;
 

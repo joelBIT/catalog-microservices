@@ -19,6 +19,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import static eu.joel_rollny.game_service.utils.GameUtils.CATEGORIES_ENDPOINT;
 import static org.mockito.Mockito.when;
 
 @WebMvcTest(CategoryController.class)
@@ -31,7 +32,6 @@ public class CategoryControllerTests {
     @MockitoBean
     private CategoryService categoryService;
 
-    private final String CATEGORIES_URL = "/api/v1/categories";
     private final LocalDate releaseDate = LocalDate.now();
 
     @Test
@@ -41,7 +41,7 @@ public class CategoryControllerTests {
         categories.add("Adventure");
         when(categoryService.getCategories()).thenReturn(categories);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(CATEGORIES_URL)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(CATEGORIES_ENDPOINT)
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
@@ -56,7 +56,7 @@ public class CategoryControllerTests {
         games.add(game);
         when(categoryService.getGamesByCategory(game.category())).thenReturn(games);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(CATEGORIES_URL + "/{category}/games", game.category())
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(CATEGORIES_ENDPOINT + "/{category}/games", game.category())
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())

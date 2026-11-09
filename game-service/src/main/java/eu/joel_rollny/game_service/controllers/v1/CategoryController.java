@@ -6,8 +6,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+import static eu.joel_rollny.game_service.utils.GameUtils.CATEGORIES_ENDPOINT;
+
 @RestController
-@RequestMapping("/api/v1/categories")
+@RequestMapping(CATEGORIES_ENDPOINT)
 public class CategoryController {
     private final CategoryService categoryService;
 
