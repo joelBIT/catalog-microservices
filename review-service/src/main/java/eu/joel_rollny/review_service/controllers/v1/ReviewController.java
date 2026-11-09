@@ -6,6 +6,7 @@ import eu.joel_rollny.review_service.dto.ReviewListDTO;
 import eu.joel_rollny.review_service.services.ReviewService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -55,12 +56,14 @@ public class ReviewController {
     }
 
     @DeleteMapping("/{review_id}")
+    @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public void deleteReview(@PathVariable("review_id") long reviewId) {
         // TODO: Make a check if the user who performs the request has the reviewerId of this review (or is an admin)
         reviewService.deleteReview(reviewId);
     }
 
     @PutMapping
+    @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public ReviewDTO updateReview(@RequestBody @Valid ReviewDTO review) {
         // TODO: Make a check if the user who performs the request has the reviewerId of this review (or is an admin)
         return reviewService.updateReview(review);
