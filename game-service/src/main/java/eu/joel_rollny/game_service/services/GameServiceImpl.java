@@ -29,8 +29,6 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public GameDTO getGameById(long gameId) {
-        logger.info("Fetching game with id: {}", gameId);
-
         GameDTO game = gameRepository.findById(gameId)
                 .map(gameMapper::map)
                 .orElseThrow(() -> {
@@ -44,8 +42,6 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public GameListDTO getGames(int pageNumber, int pageSize) {
-        logger.info("Trying to fetch all games for page number {} and page size {}", pageNumber, pageSize);
-
         Pageable pageable = PageRequest.of(pageNumber, pageSize);
         Set<GameDTO> games = gameRepository.findAll(pageable)
                 .stream()
@@ -58,7 +54,6 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public GameDTO createGame(CreateGameDTO game) {
-        logger.info("Creating game with title: {}", game.title());
         Game createdGame = gameRepository.save(gameMapper.map(game));
         logger.info("Created game with title: {}", game.title());
         return gameMapper.map(createdGame);
@@ -66,8 +61,6 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public GameDTO updateGame(GameDTO game) {
-        logger.info("Updating game with id: {}", game.id());
-
         if (!gameRepository.existsById(game.id())) {
             logger.warn("Game with id {} not found when trying to update game", game.id());
             throw new NotFoundException("Game with id " + game.id() + " not found");

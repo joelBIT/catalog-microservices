@@ -49,8 +49,7 @@ public class SecurityConfig {
         // otherwise Bruno or curl would be redirected to an HTML page too.
         MediaTypeRequestMatcher browserRequests = new MediaTypeRequestMatcher(MediaType.TEXT_HTML);
         browserRequests.setIgnoredMediaTypes(Set.of(MediaType.ALL));
-        AuthenticationManager opaqueTokenAuthenticationManager =
-                new ProviderManager(new OpaqueTokenAuthenticationProvider(introspector));
+        AuthenticationManager opaqueTokenAuthenticationManager = new ProviderManager(new OpaqueTokenAuthenticationProvider(introspector));
 
         http.oauth2AuthorizationServer(authorizationServer -> {
                     http.securityMatcher(authorizationServer.getEndpointsMatcher());

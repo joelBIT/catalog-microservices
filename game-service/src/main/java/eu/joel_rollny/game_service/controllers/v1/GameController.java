@@ -6,6 +6,7 @@ import eu.joel_rollny.game_service.dto.GameListDTO;
 import eu.joel_rollny.game_service.services.GameService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,12 +28,14 @@ public class GameController {
     }
 
     @PutMapping
+    @PreAuthorize("hasRole('ADMIN') and hasAuthority('SCOPE_api.write')")
     public GameDTO updateGame(@RequestBody @Valid GameDTO game) {
         return gameService.updateGame(game);
     }
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public GameDTO createGame(@RequestBody @Valid CreateGameDTO game) {
         return gameService.createGame(game);
     }
