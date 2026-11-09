@@ -5,6 +5,7 @@ import eu.joel_rollny.game_service.dto.FavouriteDTO;
 import eu.joel_rollny.game_service.services.FavouriteService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,12 +38,14 @@ public class FavouriteController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public FavouriteDTO createFavourite(@RequestBody @Valid CreateFavouriteDTO favourite) {
         // TODO: Extract the userId from the request token instead of sending it in the DTO
         return favouriteService.addFavourite(favourite.userId(), favourite.gameId());
     }
 
     @DeleteMapping("/{favourite_id}")
+    @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public void deleteFavourite(@PathVariable("favourite_id") Long favouriteId) {
         // TODO: Make a check if the user who performs the request has the userId of this favourite
         favouriteService.deleteFavourite(favouriteId);

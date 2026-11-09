@@ -7,6 +7,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -35,23 +36,24 @@ public class SecurityConfig {
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .csrf(csrf -> csrf.disable()); // stateless, bearer tokens only
+                .csrf(AbstractHttpConfigurer::disable); // stateless, bearer tokens only
         return http.build();
     }
 
-    /** Verifies the short-lived JWTs signed by the gateway (not tokens from auth-service). */
+    /**
+     * Verifies the short-lived JWTs signed by the gateway (not tokens from auth-service).
+     */
     @Bean
     JwtDecoder jwtDecoder(@Value("${trusted.jwk-set-uri}") String jwkSetUri,
                           @Value("${trusted.issuer}") String issuer) {
-        System.out.println(jwkSetUri);
-        System.out.println(issuer);
-
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(jwkSetUri).build();
         decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(issuer)); // checks exp, nbf and iss
         return decoder;
     }
 
-    /** "scope" claim becomes SCOPE_x authorities and "roles" becomes ROLE_x authorities. */
+    /**
+     * "scope" claim becomes SCOPE_x authorities and "roles" becomes ROLE_x authorities.
+     */
     @Bean
     JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtGrantedAuthoritiesConverter scopes = new JwtGrantedAuthoritiesConverter();
@@ -60,7 +62,7 @@ public class SecurityConfig {
             List<GrantedAuthority> authorities = new ArrayList<>(scopes.convert(jwt));
             List<String> roles = jwt.getClaimAsStringList("roles");
             if (roles != null) {
-                roles.forEach(role -> authorities.add(new SimpleGrantedAuthority(role))); // already "ROLE_ADMIN"
+                roles.forEach(role -> authorities.add(new SimpleGrantedAuthority(role)));
             }
             return authorities;
         });

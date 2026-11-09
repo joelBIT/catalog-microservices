@@ -10,6 +10,7 @@ import org.springframework.security.config.annotation.web.configuration.EnableWe
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
@@ -19,9 +20,7 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.*;
 
 import static eu.joel_rollny.user_service.utils.ServiceUtils.*;
 
@@ -42,15 +41,14 @@ public class SecurityConfig {
      */
     @Bean
     SecurityFilterChain apiFilterChain(HttpSecurity http, JwtAuthenticationConverter converter) throws Exception {
-        http
-                .authorizeHttpRequests(auth -> auth
+        http.authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET,
                                 "/actuator/health", USERS_ENDPOINT + "/**", PROFILES_ENDPOINT + "/**", ADDRESSES_ENDPOINT + "/**").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
                 // Stateless bearer-token API: no sessions, and CSRF protects cookie sessions, not this.
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .csrf(AbstractHttpConfigurer::disable);
+                .csrf(AbstractHttpConfigurer::disable); // stateless, bearer tokens only
         return http.build();
     }
 
@@ -69,10 +67,7 @@ public class SecurityConfig {
     JwtDecoder jwtDecoder(@Value("${trusted.jwk-set-uri}") String jwkSetUri,
                           @Value("${trusted.issuer}") String issuer) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSetUri(jwkSetUri).build();
-
-        // Default validators: exp + nbf timestamps, plus the issuer check.
-        OAuth2TokenValidator<Jwt> validator = JwtValidators.createDefaultWithIssuer(issuer);
-        decoder.setJwtValidator(validator);
+        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(issuer));
         return decoder;
     }
 
@@ -84,25 +79,15 @@ public class SecurityConfig {
     @Bean
     JwtAuthenticationConverter jwtAuthenticationConverter() {
         JwtGrantedAuthoritiesConverter scopes = new JwtGrantedAuthoritiesConverter();
-
-        JwtGrantedAuthoritiesConverter roles = new JwtGrantedAuthoritiesConverter();
-        roles.setAuthoritiesClaimName("roles");
-        roles.setAuthorityPrefix(""); // values already look like ROLE_USER
-
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(jwt -> {
-            Set<GrantedAuthority> authorities = new HashSet<>();
-            addAll(authorities, scopes.convert(jwt));
-            addAll(authorities, roles.convert(jwt));
+            List<GrantedAuthority> authorities = new ArrayList<>(scopes.convert(jwt));
+            List<String> roles = jwt.getClaimAsStringList("roles");
+            if (roles != null) {
+                roles.forEach(role -> authorities.add(new SimpleGrantedAuthority(role)));
+            }
             return authorities;
         });
         return converter;
-    }
-
-    /** Converter#convert may return null (Spring Framework 7 and Security 7 are JSpecify-annotated). */
-    private static void addAll(Set<GrantedAuthority> target, Collection<GrantedAuthority> source) {
-        if (source != null) {
-            target.addAll(source);
-        }
     }
 }
