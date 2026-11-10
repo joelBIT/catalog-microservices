@@ -13,7 +13,6 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.util.HashMap;
@@ -29,7 +28,7 @@ public class GlobalExceptionHandler {
         Map<String, String> errors = new HashMap<>();
         exception.getBindingResult().getAllErrors().forEach(
                 error -> {
-                    String fieldName = ((FieldError) error).getField();
+                    String fieldName = error instanceof FieldError fe ? fe.getField() : error.getObjectName();
                     String errorMessage = error.getDefaultMessage();
                     errors.put(fieldName, errorMessage);
                 }
@@ -58,12 +57,6 @@ public class GlobalExceptionHandler {
     public ProblemDetail handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException exception) {
         logger.error("MethodArgumentTypeMismatchException", exception);
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
-    }
-
-    @ExceptionHandler({HttpServerErrorException.class})
-    public ProblemDetail handleHttpServerErrorException(HttpServerErrorException exception) {
-        logger.error("HttpServerErrorException", exception);
-        return ProblemDetail.forStatusAndDetail(HttpStatus.valueOf(exception.getStatusCode().value()), exception.getMessage());
     }
 
     @ExceptionHandler({NotFoundException.class})
