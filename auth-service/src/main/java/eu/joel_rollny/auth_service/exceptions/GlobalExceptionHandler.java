@@ -45,18 +45,11 @@ public class GlobalExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request body: " + errors);
     }
 
-    @ExceptionHandler({ConstraintViolationException.class})
+    @ExceptionHandler(ConstraintViolationException.class)
     public ProblemDetail handleConstraintViolationException(ConstraintViolationException exception) {
         Map<String, String> errors = new HashMap<>();
-        exception.getConstraintViolations().forEach(
-                error -> {
-                    String fieldName = error.getPropertyPath().toString();
-                    String errorMessage = error.getMessage();
-                    errors.put(fieldName, errorMessage);
-                }
-        );
-
-        logger.warn("ConstraintViolationException", exception);
+        exception.getConstraintViolations().forEach(v -> errors.put(v.getPropertyPath().toString(), v.getMessage()));
+        logger.warn("ConstraintViolationException {}", errors);
         return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request parameters: " + errors);
     }
 

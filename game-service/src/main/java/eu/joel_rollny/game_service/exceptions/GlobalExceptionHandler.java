@@ -39,19 +39,12 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
     }
 
-    @ExceptionHandler({ConstraintViolationException.class})
-    public ResponseEntity<?> handleConstraintViolationException(ConstraintViolationException exception) {
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ProblemDetail handleConstraintViolationException(ConstraintViolationException exception) {
         Map<String, String> errors = new HashMap<>();
-        exception.getConstraintViolations().forEach(
-                error -> {
-                    String fieldName = ((FieldError) error).getField();
-                    String errorMessage = error.getMessage();
-                    errors.put(fieldName, errorMessage);
-                }
-        );
-
-        logger.error("ConstraintViolationException", exception);
-        return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
+        exception.getConstraintViolations().forEach(v -> errors.put(v.getPropertyPath().toString(), v.getMessage()));
+        logger.warn("ConstraintViolationException {}", errors);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request parameters: " + errors);
     }
 
     @ExceptionHandler({MethodArgumentTypeMismatchException.class})
