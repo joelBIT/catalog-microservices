@@ -8,42 +8,46 @@ import org.hamcrest.CoreMatchers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import tools.jackson.databind.ObjectMapper;
 
 import java.time.LocalDate;
 import java.util.Collections;
 
+import static eu.joel_rollny.review_service.utils.ReviewUtils.REVIEWS_ENDPOINT;
 import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-@WebMvcTest(ReviewController.class)
 @ExtendWith(MockitoExtension.class)
 public class ReviewControllerTests {
 
-    @Autowired
-    private MockMvc mockMvc;
-
-    @MockitoBean
+    @Mock
     private ReviewService reviewService;
 
     private final ObjectMapper objectMapper = new ObjectMapper();
-    private final String REVIEWS_URL = "/api/v1/reviews";
     private ReviewDTO reviewDTO;
     private final LocalDate reviewDate = LocalDate.now();
+    private MockMvc mockMvc;
 
     @BeforeEach
     void createGame() {
         reviewDTO = new ReviewDTO(3L, "Mega Man rules x5", "Mega Man", 5, 67L, "Karl Kurtz", 5, reviewDate);
+        mockMvc = MockMvcBuilders.standaloneSetup(new ReviewController(reviewService))
+                // resolves @AuthenticationPrincipal Jwt from the SecurityContextHolder
+                .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
+                .build();
     }
 
     @Test
@@ -51,7 +55,7 @@ public class ReviewControllerTests {
         ReviewListDTO reviewListDTO = new ReviewListDTO(1, 10, Collections.singleton(reviewDTO));
         when(reviewService.getReviewsForGame(5, 1, 10)).thenReturn(reviewListDTO);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(REVIEWS_URL + "/game/{game_id}", 5)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(REVIEWS_ENDPOINT + "/game/{game_id}", 5)
                 .contentType(MediaType.APPLICATION_JSON)
                 .param("pageNumber", "1")
                 .param("pageSize", "10"));
@@ -68,7 +72,7 @@ public class ReviewControllerTests {
         ReviewListDTO reviewListDTO = new ReviewListDTO(1, 10, Collections.singleton(reviewDTO));
         when(reviewService.getReviewsForUser(5, 1, 10)).thenReturn(reviewListDTO);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(REVIEWS_URL + "/user/{user_id}", 5)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(REVIEWS_ENDPOINT + "/user/{user_id}", 5)
                 .contentType(MediaType.APPLICATION_JSON)
                 .param("pageNumber", "1")
                 .param("pageSize", "10"));
@@ -85,7 +89,7 @@ public class ReviewControllerTests {
         ReviewListDTO reviewListDTO = new ReviewListDTO(1, 10, Collections.singleton(reviewDTO));
         when(reviewService.getAllReviews(1, 10)).thenReturn(reviewListDTO);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(REVIEWS_URL)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(REVIEWS_ENDPOINT)
                 .contentType(MediaType.APPLICATION_JSON)
                 .param("pageNumber", "1")
                 .param("pageSize", "10"));
@@ -101,7 +105,7 @@ public class ReviewControllerTests {
     public void shouldReturnReviewById() throws Exception {
         when(reviewService.getReviewById(2)).thenReturn(reviewDTO);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(REVIEWS_URL + "/{id}", 2)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(REVIEWS_ENDPOINT + "/{id}", 2)
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
@@ -119,7 +123,7 @@ public class ReviewControllerTests {
         CreateReviewDTO newReview = new CreateReviewDTO( "Mega Man rules x5", "Mega Man", 5, 67L, "Karl Kurtz", 5, reviewDate);
         when(reviewService.addReview(newReview)).thenReturn(reviewDTO);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.post(REVIEWS_URL)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.post(REVIEWS_ENDPOINT)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(reviewDTO)));
 
@@ -130,20 +134,34 @@ public class ReviewControllerTests {
 
     @Test
     public void shouldReturnUpdatedReview() throws Exception {
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.put(REVIEWS_URL)
+        authenticateWithSubject(reviewDTO.reviewerId() + "");
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.put(REVIEWS_ENDPOINT)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(reviewDTO)));
 
         response.andExpect(MockMvcResultMatchers.status().isOk());
-        verify(reviewService, times(1)).updateReview(reviewDTO);
+        verify(reviewService, times(1)).updateReview(reviewDTO, reviewDTO.reviewerId());
     }
 
     @Test
     public void shouldDeleteReview() throws Exception {
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.delete(REVIEWS_URL + "/{review_id}", reviewDTO.id())
+        authenticateWithSubject(reviewDTO.reviewerId() + "");
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.delete(REVIEWS_ENDPOINT + "/{review_id}", reviewDTO.id())
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk());
-        verify(reviewService, times(1)).deleteReview(reviewDTO.id());
+        verify(reviewService, times(1)).deleteReview(reviewDTO.id(), reviewDTO.reviewerId());
+    }
+
+    /**
+     * Puts a JWT with the given subject into the security context, like the resource server filter would.
+     */
+    private static void authenticateWithSubject(String subject) {
+        Jwt jwt = Jwt.withTokenValue("test-token")
+                .header("alg", "none")
+                .subject(subject)
+                .claim("scope", "api.write")
+                .build();
+        SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt));
     }
 }

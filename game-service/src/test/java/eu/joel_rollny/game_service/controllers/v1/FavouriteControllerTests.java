@@ -35,7 +35,6 @@ public class FavouriteControllerTests {
     @Mock
     private FavouriteService favouriteService;
 
-    private FavouriteController controller;
     private MockMvc mockMvc;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final long USER_ID = 55L;
@@ -44,9 +43,8 @@ public class FavouriteControllerTests {
 
     @BeforeEach
     void createGame() {
-        controller = new FavouriteController(favouriteService);
         gameDTO = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, "Action", releaseDate);
-        mockMvc = MockMvcBuilders.standaloneSetup(controller)
+        mockMvc = MockMvcBuilders.standaloneSetup(new FavouriteController(favouriteService))
                 // resolves @AuthenticationPrincipal Jwt from the SecurityContextHolder
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
                 .build();

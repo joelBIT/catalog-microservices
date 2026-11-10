@@ -6,8 +6,8 @@ import eu.joel_rollny.review_service.dto.ReviewListDTO;
 
 public interface ReviewService {
     ReviewDTO addReview(CreateReviewDTO review);
-    ReviewDTO updateReview(ReviewDTO review);
-    void deleteReview(long reviewId);
+    ReviewDTO updateReview(ReviewDTO review, long userId);
+    void deleteReview(long reviewId, long userId);
     ReviewDTO getReviewById(long reviewId);
     ReviewListDTO getAllReviews(int pageNumber, int pageSize);
     ReviewListDTO getReviewsForUser(long userId, int pageNumber, int pageSize);

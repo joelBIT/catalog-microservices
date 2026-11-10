@@ -110,10 +110,10 @@ public class ReviewServiceTests {
     @Test
     public void shouldReturnUpdatedReview() {
         when(reviewRepository.save(any(Review.class))).thenReturn(review);
-        when(reviewRepository.existsById(eq(review.getId()))).thenReturn(true);
+        when(reviewRepository.findById(eq(review.getId()))).thenReturn(Optional.of(review));
 
         ReviewDTO reviewDTO = new ReviewDTO(3L, "Mega Man rules x5", "Mega Man", 5, 67L, "Karl Kurtz", 5, reviewDate);
-        ReviewDTO result = reviewService.updateReview(reviewDTO);
+        ReviewDTO result = reviewService.updateReview(reviewDTO, reviewDTO.reviewerId());
 
         assertNotNull(result);
         verify(reviewRepository, times(1)).save(any(Review.class));
@@ -121,8 +121,9 @@ public class ReviewServiceTests {
 
     @Test
     public void shouldDeleteReview() {
-        reviewService.deleteReview(review.getId());
+        when(reviewRepository.findById(eq(review.getId()))).thenReturn(Optional.of(review));
+        reviewService.deleteReview(review.getId(), review.getReviewerId());
 
-        verify(reviewRepository, times(1)).deleteById(eq(review.getId()));
+        verify(reviewRepository, times(1)).delete(eq(review));
     }
 }
