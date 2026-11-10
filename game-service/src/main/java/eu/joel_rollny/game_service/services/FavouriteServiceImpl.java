@@ -1,6 +1,7 @@
 package eu.joel_rollny.game_service.services;
 
 import eu.joel_rollny.game_service.domain.Favourite;
+import eu.joel_rollny.game_service.domain.Game;
 import eu.joel_rollny.game_service.dto.FavouriteDTO;
 import eu.joel_rollny.game_service.dto.GameDTO;
 import eu.joel_rollny.game_service.exceptions.NotFoundException;
@@ -10,6 +11,7 @@ import eu.joel_rollny.game_service.repositories.GameRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.InputMismatchException;
 import java.util.List;
@@ -28,14 +30,21 @@ public class FavouriteServiceImpl implements FavouriteService {
     }
 
     @Override
+    @Transactional
     public FavouriteDTO addFavourite(long userId, long gameId, long senderId) {
         if (userId != senderId) {
             throw new InputMismatchException("A sender can only add a favourite to themselves");
         }
 
+        Game game = gameRepository.findById(gameId)
+                .orElseThrow(() -> {
+                    logger.error("Game with id {} not found", gameId);
+                    return new NotFoundException("No game found for game id " + gameId);
+                });
+
         Favourite favourite = new Favourite();
         favourite.setUserId(userId);
-        favourite.setGame(gameRepository.getReferenceById(gameId));
+        favourite.setGame(game);
         Favourite createdFavourite = favouriteRepository.save(favourite);
         logger.info("Added game with id: {} as favourite for user with id: {}", gameId, userId);
 
@@ -60,6 +69,7 @@ public class FavouriteServiceImpl implements FavouriteService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public FavouriteDTO getFavouriteById(long favouriteId) {
         FavouriteDTO favourite = favouriteRepository.findById(favouriteId)
                 .map(this::map)
@@ -73,6 +83,7 @@ public class FavouriteServiceImpl implements FavouriteService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<FavouriteDTO> getFavourites(long userId) {
         logger.info("Retrieving favourites for user with id: {}", userId);
         return favouriteRepository.findByUserId(userId)

@@ -5,24 +5,24 @@ import jakarta.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "FAVOURITES")
+@Table(name = "FAVOURITES",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "game_id"}))
 public class Favourite {
 
     public Favourite() {}
 
     @Id
     @GeneratedValue
-    public Long id;
+    private Long id;
 
-    public Long userId;
+    @Column(name = "user_id", nullable = false)
+    private long userId;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "game_id", nullable = false)
     public Game game;
 
-    @Column(
-        updatable = false,
-        nullable = false
-    )
+    @Column(updatable = false, nullable = false)
     private LocalDateTime created;
 
     public Long getId() {
@@ -51,7 +51,7 @@ public class Favourite {
 
     @Override
     public String toString() {
-        return String.format("Favourite[User with ID %S has favourite %S]", userId, game.getTitle());
+        return String.format("Favourite[%s: user %s]", id, userId);
     }
 
     @PrePersist

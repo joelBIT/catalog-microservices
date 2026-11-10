@@ -80,6 +80,7 @@ public class FavouriteServiceTests {
 
     @Test
     public void shouldReturnCreatedFavourite() {
+        when(gameRepository.findById(game.getId())).thenReturn(Optional.of(game));
         when(favouriteRepository.save(any(Favourite.class))).thenReturn(favourite);
 
         FavouriteDTO result = favouriteService.addFavourite(favourite.getUserId(), game.getId().intValue(), favourite.getUserId());
