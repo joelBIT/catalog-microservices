@@ -43,7 +43,7 @@ public class SecurityConfig {
     SecurityFilterChain apiFilterChain(HttpSecurity http, JwtAuthenticationConverter converter) throws Exception {
         http.authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET,
-                                "/actuator/health", USERS_ENDPOINT + "/**", PROFILES_ENDPOINT + "/**", ADDRESSES_ENDPOINT + "/**").permitAll()
+                                "/actuator/health").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
                 // Stateless bearer-token API: no sessions, and CSRF protects cookie sessions, not this.

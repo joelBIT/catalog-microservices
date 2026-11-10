@@ -29,13 +29,13 @@ public class ProfileController {
     }
 
     @GetMapping("/{profile_id}")
-    @PreAuthorize("hasAuthority('SCOPE_api.read')")
+    @PreAuthorize("hasRole('ADMIN') and hasAuthority('SCOPE_api.read')")
     public ProfileDTO getProfile(@PathVariable("profile_id") Long id) {
         return profileService.getProfileById(id);
     }
 
     @GetMapping
-    @PreAuthorize("hasAuthority('SCOPE_api.read')")
+    @PreAuthorize("hasRole('ADMIN') and hasAuthority('SCOPE_api.read')")
     public ProfileListDTO getProfiles(
             @RequestParam(value = "pageNumber", defaultValue = "0", required = false) int pageNumber,
             @RequestParam(value = "pageSize", defaultValue = "15", required = false) int pageSize) {
