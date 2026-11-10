@@ -28,6 +28,7 @@ public class AddressController {
     }
 
     @GetMapping("/{address_id}")
+    @PreAuthorize("hasAuthority('SCOPE_api.read')")
     public AddressDTO getAddress(@PathVariable("address_id") Long id) {
         return addressService.getAddressById(id);
     }

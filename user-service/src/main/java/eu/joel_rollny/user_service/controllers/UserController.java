@@ -5,6 +5,7 @@ import eu.joel_rollny.user_service.dto.ProfileDTO;
 import eu.joel_rollny.user_service.dto.UserDTO;
 import eu.joel_rollny.user_service.dto.UserListDTO;
 import eu.joel_rollny.user_service.services.UserService;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,11 +28,13 @@ public class UserController {
     }
 
     @GetMapping("/{user_id}")
+    @PreAuthorize("hasAuthority('SCOPE_api.read')")
     public UserDTO getUser(@PathVariable("user_id") Long id) {
         return userService.getUserById(id);
     }
 
     @GetMapping
+    @PreAuthorize("hasAuthority('SCOPE_api.read')")
     public UserListDTO getUsers(
             @RequestParam(value = "pageNumber", defaultValue = "0", required = false) int pageNumber,
             @RequestParam(value = "pageSize", defaultValue = "15", required = false) int pageSize) {
@@ -39,11 +42,13 @@ public class UserController {
     }
 
     @GetMapping("/{user_id}/address")
+    @PreAuthorize("hasAuthority('SCOPE_api.read')")
     public AddressDTO getAddress(@PathVariable("user_id") Long id) {
         return userService.getAddressByUserId(id);
     }
 
     @GetMapping("/{user_id}/profile")
+    @PreAuthorize("hasAuthority('SCOPE_api.read')")
     public ProfileDTO getProfile(@PathVariable("user_id") Long id) {
         return userService.getProfileByUserId(id);
     }

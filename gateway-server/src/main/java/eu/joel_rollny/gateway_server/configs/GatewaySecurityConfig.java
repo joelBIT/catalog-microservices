@@ -55,7 +55,7 @@ public class GatewaySecurityConfig {
                         // Public read-only catalogue data.
                         // TODO: decide whether /api/v1/users/** should really be public; it exposes user records.
                         .pathMatchers(HttpMethod.GET,
-                                "/api/v1/games/**", "/api/v1/reviews/**", "/api/v1/profiles/**", "/api/v1/users/**").permitAll()
+                                "/api/v1/games/**", "/api/v1/reviews/**").permitAll()
                         // Everything else under /api needs a valid opaque token AND the right scope.
                         .pathMatchers(HttpMethod.GET, "/api/**").hasAuthority(READ)
                         .pathMatchers(HttpMethod.POST, "/api/**").hasAuthority(WRITE)
