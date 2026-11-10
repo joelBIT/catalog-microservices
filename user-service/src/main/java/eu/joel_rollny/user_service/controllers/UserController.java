@@ -6,10 +6,13 @@ import eu.joel_rollny.user_service.dto.UserDTO;
 import eu.joel_rollny.user_service.dto.UserListDTO;
 import eu.joel_rollny.user_service.services.UserService;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import static eu.joel_rollny.user_service.utils.ServiceUtils.USERS_ENDPOINT;
+import static eu.joel_rollny.user_service.utils.ServiceUtils.userId;
 
 /**
  * There is no POST mapping for creating a user since a user is created automatically by listening
@@ -24,6 +27,14 @@ public class UserController {
 
     public UserController(UserService userService) {
         this.userService = userService;
+    }
+
+    /**
+     * Used when a user wants to retrieve information about themselves.
+     */
+    @GetMapping("/me")
+    public UserDTO getMe(@AuthenticationPrincipal Jwt jwt) {
+        return userService.getUserById(userId(jwt));
     }
 
     @GetMapping("/{user_id}")
