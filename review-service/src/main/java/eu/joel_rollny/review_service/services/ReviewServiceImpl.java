@@ -6,6 +6,7 @@ import eu.joel_rollny.review_service.dto.ReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewListDTO;
 import eu.joel_rollny.review_service.dto.UpdateReviewDTO;
 import eu.joel_rollny.review_service.exceptions.NotFoundException;
+import eu.joel_rollny.review_service.exceptions.UserMismatchException;
 import eu.joel_rollny.review_service.mappers.ReviewMapper;
 import eu.joel_rollny.review_service.repositories.ReviewRepository;
 import org.slf4j.Logger;
@@ -14,7 +15,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.InputMismatchException;
 import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -50,7 +50,7 @@ public class ReviewServiceImpl implements ReviewService {
                 });
 
         if (foundReview.getReviewerId() != userId) {
-            throw new InputMismatchException("A user can only update their own reviews");
+            throw new UserMismatchException("A user can only update their own reviews");
         }
 
         foundReview.setReview(review.review());
@@ -72,7 +72,7 @@ public class ReviewServiceImpl implements ReviewService {
                 });
 
         if (review.getReviewerId() != userId) {
-            throw new InputMismatchException("A user can only delete their own reviews");
+            throw new UserMismatchException("A user can only delete their own reviews");
         }
 
         reviewRepository.delete(review);

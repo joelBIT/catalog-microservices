@@ -4,7 +4,7 @@ import eu.joel_rollny.user_service.domain.Profile;
 import eu.joel_rollny.user_service.dto.ProfileDTO;
 import eu.joel_rollny.user_service.dto.ProfileListDTO;
 import eu.joel_rollny.user_service.dto.UpdateProfileDTO;
-import eu.joel_rollny.user_service.exceptions.InvalidUserException;
+import eu.joel_rollny.user_service.exceptions.UserMismatchException;
 import eu.joel_rollny.user_service.exceptions.NotFoundException;
 import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.ProfileRepository;
@@ -66,7 +66,7 @@ public class ProfileServiceImpl implements ProfileService {
                 });
 
         if (foundProfile.getUserId() != Long.parseLong(userId)) {
-            throw new InvalidUserException("The profile owner does not match the request user");
+            throw new UserMismatchException("The profile owner does not match the request user");
         }
 
         Profile updatedProfile = profileRepository.save(updateProfile(foundProfile, profile));

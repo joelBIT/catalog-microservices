@@ -2,7 +2,7 @@ package eu.joel_rollny.user_service.services;
 
 import eu.joel_rollny.user_service.domain.Address;
 import eu.joel_rollny.user_service.dto.AddressDTO;
-import eu.joel_rollny.user_service.exceptions.InvalidUserException;
+import eu.joel_rollny.user_service.exceptions.UserMismatchException;
 import eu.joel_rollny.user_service.exceptions.NotFoundException;
 import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.AddressRepository;
@@ -47,7 +47,7 @@ public class AddressServiceImpl implements AddressService {
                 });
 
         if (foundAddress.getUserId() != Long.parseLong(userId)) {
-            throw new InvalidUserException("The Address owner does not match the request user");
+            throw new UserMismatchException("The Address owner does not match the request user");
         }
 
         Address updatedAddress = addressRepository.save(updateAddress(foundAddress, address));
