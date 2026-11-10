@@ -24,8 +24,6 @@ public class ReviewMapper {
     public Review map(CreateReviewDTO review) {
         Review newReview = new Review();
         newReview.setReviewerName(review.reviewerName());
-        newReview.setReviewerId(review.reviewerId());
-        newReview.setDate(review.date());
         newReview.setReview(review.review());
         newReview.setHeading(review.heading());
         newReview.setGameId(review.gameId());

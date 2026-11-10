@@ -3,10 +3,11 @@ package eu.joel_rollny.review_service.services;
 import eu.joel_rollny.review_service.dto.CreateReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewListDTO;
+import eu.joel_rollny.review_service.dto.UpdateReviewDTO;
 
 public interface ReviewService {
-    ReviewDTO addReview(CreateReviewDTO review);
-    ReviewDTO updateReview(ReviewDTO review, long userId);
+    ReviewDTO addReview(CreateReviewDTO review, Long userId);
+    ReviewDTO updateReview(UpdateReviewDTO review, long userId);
     void deleteReview(long reviewId, long userId);
     ReviewDTO getReviewById(long reviewId);
     ReviewListDTO getAllReviews(int pageNumber, int pageSize);

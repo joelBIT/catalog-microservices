@@ -3,6 +3,7 @@ package eu.joel_rollny.review_service.controllers.v1;
 import eu.joel_rollny.review_service.dto.CreateReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewListDTO;
+import eu.joel_rollny.review_service.dto.UpdateReviewDTO;
 import eu.joel_rollny.review_service.services.ReviewService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -56,8 +57,11 @@ public class ReviewController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public ReviewDTO createReview(@RequestBody @Valid CreateReviewDTO review) {
-        return reviewService.addReview(review);
+    public ReviewDTO createReview(@RequestBody @Valid CreateReviewDTO review, @AuthenticationPrincipal Jwt jwt) {
+        if (jwt.getSubject() == null) {
+            return reviewService.addReview(review, null);   // Anyone is allowed to create reviews, even unauthenticated requests
+        }
+        return reviewService.addReview(review, userId(jwt));
     }
 
     @DeleteMapping("/{review_id}")
@@ -68,7 +72,7 @@ public class ReviewController {
 
     @PutMapping
     @PreAuthorize("hasAuthority('SCOPE_api.write')")
-    public ReviewDTO updateReview(@RequestBody @Valid ReviewDTO review, @AuthenticationPrincipal Jwt jwt) {
+    public ReviewDTO updateReview(@RequestBody @Valid UpdateReviewDTO review, @AuthenticationPrincipal Jwt jwt) {
         return reviewService.updateReview(review, userId(jwt));
     }
 
@@ -76,7 +80,7 @@ public class ReviewController {
      * The "sub" claim of the internal JWT is the user ID. A token without a numeric subject (for example a
      * client-credentials token, whose subject is a client id) does not belong to a user and is refused.
      */
-    private static long userId(Jwt jwt) {
+    private static Long userId(Jwt jwt) {
         try {
             return Long.parseLong(jwt.getSubject());
         } catch (NumberFormatException e) {

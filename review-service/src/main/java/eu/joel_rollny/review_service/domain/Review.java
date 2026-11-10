@@ -93,6 +93,7 @@ public class Review {
 
     @PrePersist
     public void onSave() {
+        this.date = LocalDate.now();        // Review date is set on creation date so that a request cannot set any date it wants
         this.created = LocalDateTime.now();
     }
 

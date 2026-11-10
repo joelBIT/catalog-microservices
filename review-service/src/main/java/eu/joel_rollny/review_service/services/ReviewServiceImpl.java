@@ -4,6 +4,7 @@ import eu.joel_rollny.review_service.domain.Review;
 import eu.joel_rollny.review_service.dto.CreateReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewListDTO;
+import eu.joel_rollny.review_service.dto.UpdateReviewDTO;
 import eu.joel_rollny.review_service.exceptions.NotFoundException;
 import eu.joel_rollny.review_service.mappers.ReviewMapper;
 import eu.joel_rollny.review_service.repositories.ReviewRepository;
@@ -14,12 +15,12 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.InputMismatchException;
+import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
 public class ReviewServiceImpl implements ReviewService {
-
     private final ReviewRepository reviewRepository;
     private final ReviewMapper reviewMapper;
     private static final Logger logger = LoggerFactory.getLogger(ReviewServiceImpl.class);
@@ -30,14 +31,18 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public ReviewDTO addReview(CreateReviewDTO review) {
-        Review createdReview = reviewRepository.save(reviewMapper.map(review));
-        logger.info("Created review for game with id: {} by user with id: {}", review.gameId(), review.reviewerId());
+    public ReviewDTO addReview(CreateReviewDTO review, Long userId) {
+        Review mappedReview = reviewMapper.map(review);
+        if (Objects.nonNull(userId)) {      // Anyone is allowed to create reviews, not only authenticated users
+            mappedReview.setReviewerId(userId);
+        }
+        Review createdReview = reviewRepository.save(mappedReview);
+        logger.info("Created review for game with id: {} by user with id: {}", review.gameId(), userId);
         return reviewMapper.map(createdReview);
     }
 
     @Override
-    public ReviewDTO updateReview(ReviewDTO review, long userId) {
+    public ReviewDTO updateReview(UpdateReviewDTO review, long userId) {
         Review foundReview = reviewRepository.findById(review.id())
                 .orElseThrow(() -> {
                     logger.error("Review with id {} not found", review.id());
@@ -48,9 +53,13 @@ public class ReviewServiceImpl implements ReviewService {
             throw new InputMismatchException("A user can only update their own reviews");
         }
 
-        Review updatedReview = reviewRepository.save(reviewMapper.map(review));
+        foundReview.setReview(review.review());
+        foundReview.setHeading(review.heading());
+        foundReview.setRating(review.rating());
+        foundReview.setReviewerName(review.reviewerName());
+        Review updatedReview = reviewRepository.save(foundReview);
 
-        logger.info("Updated review for game with id: {} by user with id: {}", review.gameId(), review.reviewerId());
+        logger.info("Updated review for game with id: {} by user with id: {}", foundReview.getGameId(), foundReview.getReviewerId());
         return reviewMapper.map(updatedReview);
     }
 

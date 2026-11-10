@@ -4,6 +4,7 @@ import eu.joel_rollny.review_service.domain.Review;
 import eu.joel_rollny.review_service.dto.CreateReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewListDTO;
+import eu.joel_rollny.review_service.dto.UpdateReviewDTO;
 import eu.joel_rollny.review_service.mappers.ReviewMapper;
 import eu.joel_rollny.review_service.repositories.ReviewRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,6 +36,7 @@ public class ReviewServiceTests {
     private final ReviewMapper reviewMapper = new ReviewMapper();
     private final LocalDate reviewDate = LocalDate.now();
     private final Review review = new Review();
+    private UpdateReviewDTO updateReviewDTO;
 
     @BeforeEach
     void setUp() {
@@ -48,6 +50,8 @@ public class ReviewServiceTests {
         review.setReviewerId(67L);
         review.setRating(5);
         review.setDate(reviewDate);
+
+        updateReviewDTO = new UpdateReviewDTO(3L, "Mega Man rules x5", "Mega Man", "Karl Kurtz", 5);
     }
 
     @Test
@@ -100,8 +104,8 @@ public class ReviewServiceTests {
     public void shouldReturnCreatedReview() {
         when(reviewRepository.save(any(Review.class))).thenReturn(review);
 
-        CreateReviewDTO reviewDTO = new CreateReviewDTO( "Mega Man rules x5", "Mega Man", 5, 67L, "Karl Kurtz", 5, reviewDate);
-        ReviewDTO result = reviewService.addReview(reviewDTO);
+        CreateReviewDTO reviewDTO = new CreateReviewDTO( "Mega Man rules x5", "Mega Man", 5,  "Karl Kurtz", 5);
+        ReviewDTO result = reviewService.addReview(reviewDTO, 3L);
 
         assertNotNull(result);
         verify(reviewRepository, times(1)).save(any(Review.class));
@@ -113,7 +117,7 @@ public class ReviewServiceTests {
         when(reviewRepository.findById(eq(review.getId()))).thenReturn(Optional.of(review));
 
         ReviewDTO reviewDTO = new ReviewDTO(3L, "Mega Man rules x5", "Mega Man", 5, 67L, "Karl Kurtz", 5, reviewDate);
-        ReviewDTO result = reviewService.updateReview(reviewDTO, reviewDTO.reviewerId());
+        ReviewDTO result = reviewService.updateReview(updateReviewDTO, reviewDTO.reviewerId());
 
         assertNotNull(result);
         verify(reviewRepository, times(1)).save(any(Review.class));

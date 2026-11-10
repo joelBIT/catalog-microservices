@@ -3,6 +3,7 @@ package eu.joel_rollny.review_service.controllers.v1;
 import eu.joel_rollny.review_service.dto.CreateReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewListDTO;
+import eu.joel_rollny.review_service.dto.UpdateReviewDTO;
 import eu.joel_rollny.review_service.services.ReviewService;
 import org.hamcrest.CoreMatchers;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,12 +39,14 @@ public class ReviewControllerTests {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private ReviewDTO reviewDTO;
+    private UpdateReviewDTO updateReviewDTO;
     private final LocalDate reviewDate = LocalDate.now();
     private MockMvc mockMvc;
 
     @BeforeEach
     void createGame() {
         reviewDTO = new ReviewDTO(3L, "Mega Man rules x5", "Mega Man", 5, 67L, "Karl Kurtz", 5, reviewDate);
+        updateReviewDTO = new UpdateReviewDTO(3L, "Mega Man rules x5", "Mega Man", "Karl Kurtz", 5);
         mockMvc = MockMvcBuilders.standaloneSetup(new ReviewController(reviewService))
                 // resolves @AuthenticationPrincipal Jwt from the SecurityContextHolder
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
@@ -120,8 +123,9 @@ public class ReviewControllerTests {
 
     @Test
     public void shouldReturnCreatedReview() throws Exception {
-        CreateReviewDTO newReview = new CreateReviewDTO( "Mega Man rules x5", "Mega Man", 5, 67L, "Karl Kurtz", 5, reviewDate);
-        when(reviewService.addReview(newReview)).thenReturn(reviewDTO);
+        authenticateWithSubject(reviewDTO.reviewerId() + "");
+        CreateReviewDTO newReview = new CreateReviewDTO( "Mega Man rules x5", "Mega Man", 5,  "Karl Kurtz", 5);
+        when(reviewService.addReview(newReview, reviewDTO.reviewerId())).thenReturn(reviewDTO);
 
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.post(REVIEWS_ENDPOINT)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -129,7 +133,7 @@ public class ReviewControllerTests {
 
         response.andExpect(MockMvcResultMatchers.status().isCreated())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.id", CoreMatchers.is((int) reviewDTO.id())));
-        verify(reviewService, times(1)).addReview(newReview);
+        verify(reviewService, times(1)).addReview(newReview, reviewDTO.reviewerId());
     }
 
     @Test
@@ -140,7 +144,7 @@ public class ReviewControllerTests {
                 .content(objectMapper.writeValueAsString(reviewDTO)));
 
         response.andExpect(MockMvcResultMatchers.status().isOk());
-        verify(reviewService, times(1)).updateReview(reviewDTO, reviewDTO.reviewerId());
+        verify(reviewService, times(1)).updateReview(updateReviewDTO, reviewDTO.reviewerId());
     }
 
     @Test
