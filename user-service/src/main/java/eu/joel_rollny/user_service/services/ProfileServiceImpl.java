@@ -3,6 +3,7 @@ package eu.joel_rollny.user_service.services;
 import eu.joel_rollny.user_service.domain.Profile;
 import eu.joel_rollny.user_service.dto.ProfileDTO;
 import eu.joel_rollny.user_service.dto.ProfileListDTO;
+import eu.joel_rollny.user_service.dto.UpdateProfileDTO;
 import eu.joel_rollny.user_service.exceptions.NotFoundException;
 import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.ProfileRepository;
@@ -13,7 +14,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.Set;
+import java.util.List;
 import java.util.stream.Collectors;
 
 /**
@@ -22,7 +23,6 @@ import java.util.stream.Collectors;
  */
 @Service
 public class ProfileServiceImpl implements ProfileService {
-
     private final ProfileRepository profileRepository;
     private final UserMapper userMapper;
     private static final Logger logger = LoggerFactory.getLogger(ProfileServiceImpl.class);
@@ -34,8 +34,6 @@ public class ProfileServiceImpl implements ProfileService {
 
     @Override
     public ProfileDTO getProfileById(long profileId) {
-        logger.info("Fetching profile with id: {}", profileId);
-
         ProfileDTO profileDTO = profileRepository.findById(profileId)
                 .map(userMapper::map)
                 .orElseThrow(() -> {
@@ -49,22 +47,18 @@ public class ProfileServiceImpl implements ProfileService {
 
     @Override
     public ProfileListDTO getProfiles(int pageNumber, int pageSize) {
-        logger.info("Trying to fetch all profiles for page number {} and page size {}", pageNumber, pageSize);
-
         Pageable pageable = PageRequest.of(pageNumber, pageSize);
-        Set<ProfileDTO> profiles = profileRepository.findAll(pageable)
+        List<ProfileDTO> profiles = profileRepository.findAll(pageable)
                 .stream()
                 .map(userMapper::map)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toList());
 
         logger.info("Successfully fetched all profiles for page number {} and page size {}", pageNumber, pageSize);
         return new ProfileListDTO(pageNumber, pageSize, profiles);
     }
 
     @Override
-    public ProfileDTO updateProfile(ProfileDTO profile, String userId) throws BadRequestException {
-        logger.info("Updating profile with id: {}", profile.id());
-
+    public ProfileDTO updateProfile(UpdateProfileDTO profile, String userId) throws BadRequestException {
         Profile foundProfile = profileRepository.findById(profile.id())
                 .orElseThrow(() -> {
                     logger.warn("Profile with id {} not found when trying to update profile", profile.id());
@@ -76,8 +70,22 @@ public class ProfileServiceImpl implements ProfileService {
             throw new BadRequestException("The profile is not yours");
         }
 
-        Profile updatedProfile = profileRepository.save(userMapper.map(profile));
+        Profile updatedProfile = profileRepository.save(updateProfile(foundProfile, profile));
         logger.info("Updated profile with id: {}", profile.id());
         return userMapper.map(updatedProfile);
+    }
+
+    /**
+     * Add the fields that a user is allowed to update in their profile.
+     */
+    private Profile updateProfile(Profile foundProfile, UpdateProfileDTO profile) {
+        foundProfile.setBio(profile.bio());
+        foundProfile.setBirthDate(profile.birthDate());
+        foundProfile.setFirstName(profile.firstName());
+        foundProfile.setImageUri(profile.imageUri());
+        foundProfile.setLastName(profile.lastName());
+        foundProfile.setPhone(profile.phone());
+
+        return foundProfile;
     }
 }

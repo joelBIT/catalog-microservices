@@ -3,6 +3,7 @@ package eu.joel_rollny.user_service.services;
 import eu.joel_rollny.user_service.domain.Profile;
 import eu.joel_rollny.user_service.dto.ProfileDTO;
 import eu.joel_rollny.user_service.dto.ProfileListDTO;
+import eu.joel_rollny.user_service.dto.UpdateProfileDTO;
 import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.ProfileRepository;
 import org.apache.coyote.BadRequestException;
@@ -33,6 +34,7 @@ public class ProfileServiceTests {
 
     private final UserMapper userMapper = new UserMapper();
     private final Profile profile = new Profile();
+    private UpdateProfileDTO updateProfileDTO;
 
     @BeforeEach
     public void setup() {
@@ -46,6 +48,9 @@ public class ProfileServiceTests {
         profile.setLastName("Kurtz");
         profile.setPhone("+08429384");
         profile.setImageUri("http://nodomain/Profileimage.jpg");
+
+        updateProfileDTO = new UpdateProfileDTO(3L, "Kurt", "Smith", "someImageUri", "+2834782364", "updated bio", LocalDate.now());
+
     }
 
     @Test
@@ -74,7 +79,7 @@ public class ProfileServiceTests {
         when(profileRepository.save(any(Profile.class))).thenReturn(profile);
         when(profileRepository.findById(eq(profile.getId()))).thenReturn(Optional.of(profile));
 
-        ProfileDTO result = profileService.updateProfile(userMapper.map(profile), String.valueOf(profile.getUserId()));
+        ProfileDTO result = profileService.updateProfile(updateProfileDTO, String.valueOf(profile.getUserId()));
 
         assertNotNull(result);
         verify(profileRepository, times(1)).save(any(Profile.class));

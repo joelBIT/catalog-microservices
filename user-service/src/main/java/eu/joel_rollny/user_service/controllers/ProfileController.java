@@ -2,6 +2,7 @@ package eu.joel_rollny.user_service.controllers;
 
 import eu.joel_rollny.user_service.dto.ProfileDTO;
 import eu.joel_rollny.user_service.dto.ProfileListDTO;
+import eu.joel_rollny.user_service.dto.UpdateProfileDTO;
 import eu.joel_rollny.user_service.services.ProfileService;
 import jakarta.validation.Valid;
 import org.apache.coyote.BadRequestException;
@@ -41,7 +42,7 @@ public class ProfileController {
 
     @PutMapping
     @PreAuthorize("hasAuthority('SCOPE_api.write')")
-    public ProfileDTO updateProfile(@RequestBody @Valid ProfileDTO profile, @AuthenticationPrincipal Jwt jwt) throws BadRequestException {
+    public ProfileDTO updateProfile(@RequestBody @Valid UpdateProfileDTO profile, @AuthenticationPrincipal Jwt jwt) throws BadRequestException {
         return profileService.updateProfile(profile, jwt.getSubject());
     }
 }

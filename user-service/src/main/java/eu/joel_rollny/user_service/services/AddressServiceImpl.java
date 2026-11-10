@@ -27,8 +27,6 @@ public class AddressServiceImpl implements AddressService {
 
     @Override
     public AddressDTO getAddressById(long addressId) {
-        logger.info("Fetching address with id: {}", addressId);
-
         AddressDTO addressDTO = addressRepository.findById(addressId)
                 .map(userMapper::map)
                 .orElseThrow(() -> {
@@ -42,8 +40,6 @@ public class AddressServiceImpl implements AddressService {
 
     @Override
     public AddressDTO updateAddress(AddressDTO address, String userId) throws BadRequestException {
-        logger.info("Updating address with id: {}", address.id());
-
         Address foundAddress = addressRepository.findById(address.id())
                 .orElseThrow(() -> {
                     logger.warn("Address with id {} not found when trying to update address", address.id());
@@ -55,9 +51,20 @@ public class AddressServiceImpl implements AddressService {
             throw new BadRequestException("The address is not yours");
         }
 
-        Address updatedAddress = addressRepository.save(userMapper.map(address));
-
+        Address updatedAddress = addressRepository.save(updateAddress(foundAddress, address));
         logger.info("Updated address with id: {}", address.id());
         return userMapper.map(updatedAddress);
+    }
+
+    /**
+     * Add the fields that a user is allowed to update in their address.
+     */
+    private Address updateAddress(Address foundAddress, AddressDTO address) {
+        foundAddress.setCity(address.city());
+        foundAddress.setCountry(address.country());
+        foundAddress.setStreet(address.street());
+        foundAddress.setZipCode(address.zipCode());
+
+        return foundAddress;
     }
 }

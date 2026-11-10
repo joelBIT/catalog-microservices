@@ -13,12 +13,11 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.Set;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 public class UserServiceImpl implements UserService {
-
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private static final Logger logger = LoggerFactory.getLogger(UserServiceImpl.class);
@@ -30,8 +29,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDTO getUserById(long userId) {
-        logger.info("Fetching user with id: {}", userId);
-
         UserDTO userDTO = userRepository.findById(userId)
                 .map(userMapper::map)
                 .orElseThrow(() -> {
@@ -45,13 +42,11 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserListDTO getUsers(int pageNumber, int pageSize) {
-        logger.info("Trying to fetch all users for page number {} and page size {}", pageNumber, pageSize);
-
         Pageable pageable = PageRequest.of(pageNumber, pageSize);
-        Set<UserDTO> users = userRepository.findAll(pageable)
+        List<UserDTO> users = userRepository.findAll(pageable)
                 .stream()
                 .map(userMapper::map)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toList());
 
         logger.info("Successfully fetched all user for page number {} and page size {}", pageNumber, pageSize);
         return new UserListDTO(pageNumber, pageSize, users);
@@ -59,8 +54,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public AddressDTO getAddressByUserId(long userId) {
-        logger.info("Fetching address for user with id: {}", userId);
-
         AddressDTO addressDTO = userRepository.findById(userId)
                 .map(user -> userMapper.map(user.getAddress()))
                 .orElseThrow(() -> {
@@ -74,8 +67,6 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ProfileDTO getProfileByUserId(long userId) {
-        logger.info("Fetching profile for user with id: {}", userId);
-
         ProfileDTO profileDTO = userRepository.findById(userId)
                 .map(user -> userMapper.map(user.getProfile()))
                 .orElseThrow(() -> {

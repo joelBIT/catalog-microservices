@@ -24,7 +24,7 @@ public class Profile {
     private String imageUri;
     private String phone;
 
-    @Lob
+    @Column(length = 2000)
     private String bio;
 
     private LocalDate birthDate;
@@ -93,15 +93,10 @@ public class Profile {
         this.birthDate = birthDate;
     }
 
-    @Column(
-        updatable = false,
-        nullable = false
-    )
+    @Column(updatable = false, nullable = false)
     private LocalDateTime created;
 
-    @Column(
-        insertable = false
-    )
+    @Column(insertable = false)
     private LocalDateTime lastModified;
 
     @Override

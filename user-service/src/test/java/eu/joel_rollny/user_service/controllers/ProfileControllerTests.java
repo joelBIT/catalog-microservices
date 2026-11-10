@@ -43,10 +43,12 @@ public class ProfileControllerTests {
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final String PROFILES_URL = "/api/v1/profiles";
     private ProfileDTO profileDTO;
+    private UpdateProfileDTO updateProfileDTO;
 
     @BeforeEach
     void createProfile() {
-        profileDTO = new ProfileDTO(1L, 3L, "Kurt", "Smith", "someImageUri", "+2834782364", "long bio", LocalDate.now());
+        profileDTO = new ProfileDTO(1L, 3L, "Kurt", "Smith", "someImageUri", "+2834782364", "long bio", LocalDate.ofYearDay(2015, 1));
+        updateProfileDTO = new UpdateProfileDTO(1L, "Kurt", "Smith", "someImageUri", "+2834782364", "updated bio", LocalDate.ofYearDay(2015, 1));
     }
 
     @Test
@@ -64,7 +66,7 @@ public class ProfileControllerTests {
 
     @Test
     public void shouldReturnAllProfilesForPageAndSize() throws Exception {
-        ProfileListDTO profileListDTO = new ProfileListDTO(1, 5, Collections.singleton(profileDTO));
+        ProfileListDTO profileListDTO = new ProfileListDTO(1, 5, Collections.singletonList(profileDTO));
         when(profileService.getProfiles(1, 5)).thenReturn(profileListDTO);
 
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(PROFILES_URL)
@@ -84,9 +86,9 @@ public class ProfileControllerTests {
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.put(PROFILES_URL)
                 .with(jwt().jwt(j -> j.subject(String.valueOf(profileDTO.userId())).claim("scope", "api.write")))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(profileDTO)));
+                .content(objectMapper.writeValueAsString(updateProfileDTO)));
 
         response.andExpect(MockMvcResultMatchers.status().isOk());
-        verify(profileService, times(1)).updateProfile(eq(profileDTO), any());
+        verify(profileService, times(1)).updateProfile(eq(updateProfileDTO), any());
     }
 }
