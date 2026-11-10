@@ -14,20 +14,20 @@ public class Profile {
 
     @Id
     @GeneratedValue
-    public Long id;
+    private Long id;
 
     @Positive
-    public long userId;
+    private long userId;
 
-    public String firstName;
-    public String lastName;
-    public String imageUri;
-    public String phone;
+    private String firstName;
+    private String lastName;
+    private String imageUri;
+    private String phone;
 
     @Lob
-    public String bio;
+    private String bio;
 
-    public LocalDate birthDate;
+    private LocalDate birthDate;
 
     public Long getId() {
         return id;

@@ -18,35 +18,30 @@ public class User {
 
     @Id
     @GeneratedValue
-    public Long id;         // Is not used as the ID between microservices (use userId instead). The client uses this as ID for the user.
+    private Long id;         // Is not used as the ID between microservices (use userId instead). The client uses this as ID for the user.
 
     @Positive
-    public Long userId;     // the ID the user has in the AuthService
+    private long userId;     // the ID the user has in the AuthService
 
     @NotBlank
-    public String email;
+    private String email;
 
     @NotBlank
-    public String username;
+    private String username;
 
     @NotBlank
-    public String role;
+    private String role;
 
     @ManyToOne
-    public Address address;
+    private Address address;
 
     @OneToOne
-    public Profile profile;
+    private Profile profile;
 
-    @Column(
-        updatable = false,
-        nullable = false
-    )
+    @Column(updatable = false, nullable = false)
     private LocalDateTime created;
 
-    @Column(
-        insertable = false
-    )
+    @Column(insertable = false)
     private LocalDateTime lastModified;
 
     public Long getId() {

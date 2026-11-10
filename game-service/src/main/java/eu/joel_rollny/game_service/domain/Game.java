@@ -40,15 +40,10 @@ public class Game {
 
     private LocalDate releaseDate;
 
-    @Column(
-        updatable = false,
-        nullable = false
-    )
+    @Column(updatable = false, nullable = false)
     private LocalDateTime created;
 
-    @Column(
-        insertable = false
-    )
+    @Column(insertable = false)
     private LocalDateTime lastModified;
 
     public Long getId() {

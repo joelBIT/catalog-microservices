@@ -20,7 +20,7 @@ public class Favourite {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "game_id", nullable = false)
-    public Game game;
+    private Game game;
 
     @Column(updatable = false, nullable = false)
     private LocalDateTime created;

@@ -16,39 +16,34 @@ public class Review {
 
     @Id
     @GeneratedValue
-    public Long id;
+    private Long id;
 
     @Lob
-    public String review;
+    private String review;
 
-    public String heading;
+    private String heading;
 
     @Positive
     @Column(nullable = false)
-    public int gameId;
+    private int gameId;
 
     @Positive
-    public long reviewerId;         // Is the same as the userId in the user service
+    private long reviewerId;         // Is the same as the userId in the user service
 
     @NotBlank
-    public String reviewerName;
+    private String reviewerName;
 
     @Positive
     @Column(nullable = false)
-    public int rating;
+    private int rating;
 
     @NotNull
     private LocalDate date;     // Date when the review was made
 
-    @Column(
-        updatable = false,
-        nullable = false
-    )
+    @Column(updatable = false, nullable = false)
     private LocalDateTime created;
 
-    @Column(
-        insertable = false
-    )
+    @Column(insertable = false)
     private LocalDateTime lastModified;
 
     public Long getId() {

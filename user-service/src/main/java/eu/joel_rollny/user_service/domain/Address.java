@@ -13,25 +13,20 @@ public class Address {
 
     @Id
     @GeneratedValue
-    public Long id;
+    private Long id;
 
     @Positive
-    public long userId;
+    private long userId;
 
-    public String street;
-    public String zipCode;
-    public String city;
-    public String country;
+    private String street;
+    private String zipCode;
+    private String city;
+    private String country;
 
-    @Column(
-        updatable = false,
-        nullable = false
-    )
+    @Column(updatable = false, nullable = false)
     private LocalDateTime created;
 
-    @Column(
-        insertable = false
-    )
+    @Column(insertable = false)
     private LocalDateTime lastModified;
 
     public Long getId() {

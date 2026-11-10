@@ -57,7 +57,7 @@ public class AddressServiceTests {
         when(addressRepository.save(any(Address.class))).thenReturn(address);
         when(addressRepository.findById(eq(address.getId()))).thenReturn(Optional.of(address));
 
-        AddressDTO result = addressService.updateAddress(userMapper.map(address), String.valueOf(address.userId));
+        AddressDTO result = addressService.updateAddress(userMapper.map(address), String.valueOf(address.getUserId()));
 
         assertNotNull(result);
         verify(addressRepository, times(1)).save(any(Address.class));

@@ -50,7 +50,7 @@ public class AddressServiceImpl implements AddressService {
                     return new NotFoundException("Address with id " + address.id() + " not found");
                 });
 
-        if (!userId.equalsIgnoreCase(String.valueOf(foundAddress.userId))) {
+        if (!userId.equalsIgnoreCase(String.valueOf(foundAddress.getUserId()))) {
             logger.warn("Address with id {} have userId {} when trying to update address for user with id {}", address.id(), foundAddress.getUserId(), userId);
             throw new BadRequestException("The address is not yours");
         }

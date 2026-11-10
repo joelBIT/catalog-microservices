@@ -71,7 +71,7 @@ public class ProfileServiceImpl implements ProfileService {
                     return new NotFoundException("Profile with id " + profile.id() + " not found");
                 });
 
-        if (!userId.equalsIgnoreCase(String.valueOf(foundProfile.userId))) {
+        if (!userId.equalsIgnoreCase(String.valueOf(foundProfile.getUserId()))) {
             logger.warn("Profile with id {} have userId {} when trying to update profile for user with id {}", profile.id(), foundProfile.getUserId(), userId);
             throw new BadRequestException("The profile is not yours");
         }
