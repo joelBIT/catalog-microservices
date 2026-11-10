@@ -2,10 +2,10 @@ package eu.joel_rollny.user_service.services;
 
 import eu.joel_rollny.user_service.domain.Address;
 import eu.joel_rollny.user_service.dto.AddressDTO;
+import eu.joel_rollny.user_service.exceptions.InvalidUserException;
 import eu.joel_rollny.user_service.exceptions.NotFoundException;
 import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.AddressRepository;
-import org.apache.coyote.BadRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -39,16 +39,15 @@ public class AddressServiceImpl implements AddressService {
     }
 
     @Override
-    public AddressDTO updateAddress(AddressDTO address, String userId) throws BadRequestException {
+    public AddressDTO updateAddress(AddressDTO address, String userId) {
         Address foundAddress = addressRepository.findById(address.id())
                 .orElseThrow(() -> {
                     logger.warn("Address with id {} not found when trying to update address", address.id());
                     return new NotFoundException("Address with id " + address.id() + " not found");
                 });
 
-        if (!userId.equalsIgnoreCase(String.valueOf(foundAddress.getUserId()))) {
-            logger.warn("Address with id {} have userId {} when trying to update address for user with id {}", address.id(), foundAddress.getUserId(), userId);
-            throw new BadRequestException("The address is not yours");
+        if (foundAddress.getUserId() != Long.parseLong(userId)) {
+            throw new InvalidUserException("The Address owner does not match the request user");
         }
 
         Address updatedAddress = addressRepository.save(updateAddress(foundAddress, address));

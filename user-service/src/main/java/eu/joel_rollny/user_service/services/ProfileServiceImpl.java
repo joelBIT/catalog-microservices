@@ -4,10 +4,10 @@ import eu.joel_rollny.user_service.domain.Profile;
 import eu.joel_rollny.user_service.dto.ProfileDTO;
 import eu.joel_rollny.user_service.dto.ProfileListDTO;
 import eu.joel_rollny.user_service.dto.UpdateProfileDTO;
+import eu.joel_rollny.user_service.exceptions.InvalidUserException;
 import eu.joel_rollny.user_service.exceptions.NotFoundException;
 import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.ProfileRepository;
-import org.apache.coyote.BadRequestException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.PageRequest;
@@ -58,16 +58,15 @@ public class ProfileServiceImpl implements ProfileService {
     }
 
     @Override
-    public ProfileDTO updateProfile(UpdateProfileDTO profile, String userId) throws BadRequestException {
+    public ProfileDTO updateProfile(UpdateProfileDTO profile, String userId) {
         Profile foundProfile = profileRepository.findById(profile.id())
                 .orElseThrow(() -> {
                     logger.warn("Profile with id {} not found when trying to update profile", profile.id());
                     return new NotFoundException("Profile with id " + profile.id() + " not found");
                 });
 
-        if (!userId.equalsIgnoreCase(String.valueOf(foundProfile.getUserId()))) {
-            logger.warn("Profile with id {} have userId {} when trying to update profile for user with id {}", profile.id(), foundProfile.getUserId(), userId);
-            throw new BadRequestException("The profile is not yours");
+        if (foundProfile.getUserId() != Long.parseLong(userId)) {
+            throw new InvalidUserException("The profile owner does not match the request user");
         }
 
         Profile updatedProfile = profileRepository.save(updateProfile(foundProfile, profile));

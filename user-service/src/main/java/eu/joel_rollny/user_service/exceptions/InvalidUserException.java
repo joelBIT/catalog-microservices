@@ -1,0 +1,7 @@
+package eu.joel_rollny.user_service.exceptions;
+
+public class InvalidUserException extends RuntimeException {
+    public InvalidUserException(String message) {
+        super(message);
+    }
+}
