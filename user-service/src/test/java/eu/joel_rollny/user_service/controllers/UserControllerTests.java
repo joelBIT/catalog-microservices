@@ -14,10 +14,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -29,6 +26,8 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import java.time.LocalDate;
 import java.util.Collections;
 
+import static eu.joel_rollny.user_service.utils.ServiceUtils.USERS_ENDPOINT;
+import static eu.joel_rollny.user_service.utils.ServiceUtils.authenticateWithSubject;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -41,7 +40,6 @@ public class UserControllerTests {
     @MockitoBean
     private JwtDecoder jwtDecoder;
 
-    private final String USERS_URL = "/api/v1/users";
     private UserDTO userDTO;
     private AddressDTO addressDTO;
     private ProfileDTO profileDTO;
@@ -63,7 +61,7 @@ public class UserControllerTests {
         authenticateWithSubject(userDTO.userId() + "");
         when(userService.getUserById(userDTO.id())).thenReturn(userDTO);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(USERS_URL + "/{id}", userDTO.id())
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(USERS_ENDPOINT + "/{id}", userDTO.id())
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
@@ -77,7 +75,7 @@ public class UserControllerTests {
         authenticateWithSubject(userDTO.userId() + "");
         when(userService.getAddressByUserId(userDTO.id())).thenReturn(addressDTO);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(USERS_URL + "/{id}/address", userDTO.id())
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(USERS_ENDPOINT + "/{id}/address", userDTO.id())
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
@@ -91,7 +89,7 @@ public class UserControllerTests {
         authenticateWithSubject(userDTO.userId() + "");
         when(userService.getProfileByUserId(userDTO.id())).thenReturn(profileDTO);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(USERS_URL + "/{id}/profile", userDTO.id())
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(USERS_ENDPOINT + "/{id}/profile", userDTO.id())
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
@@ -106,7 +104,7 @@ public class UserControllerTests {
         UserListDTO userListDTO = new UserListDTO(1, 5, Collections.singletonList(userDTO));
         when(userService.getUsers(1, 5)).thenReturn(userListDTO);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(USERS_URL)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(USERS_ENDPOINT)
                 .contentType(MediaType.APPLICATION_JSON)
                 .param("pageNumber", "1")
                 .param("pageSize", "5"));
@@ -116,17 +114,5 @@ public class UserControllerTests {
                 .andExpect(MockMvcResultMatchers.jsonPath("$.pageSize", CoreMatchers.is(5)))
                 .andExpect(MockMvcResultMatchers.jsonPath("$.users.size()", CoreMatchers.is(userListDTO.users().size())));
         verify(userService, times(1)).getUsers(1, 5);
-    }
-
-    /**
-     * Puts a JWT with the given subject into the security context, like the resource server filter would.
-     */
-    private static void authenticateWithSubject(String subject) {
-        Jwt jwt = Jwt.withTokenValue("test-token")
-                .header("alg", "none")
-                .subject(subject)
-                .claim("scope", "api.read")
-                .build();
-        SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt));
     }
 }

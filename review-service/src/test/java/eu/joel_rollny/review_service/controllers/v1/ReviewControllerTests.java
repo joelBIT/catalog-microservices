@@ -12,9 +12,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -27,6 +24,7 @@ import java.time.LocalDate;
 import java.util.Collections;
 
 import static eu.joel_rollny.review_service.utils.ReviewUtils.REVIEWS_ENDPOINT;
+import static eu.joel_rollny.review_service.utils.ReviewUtils.authenticateWithSubject;
 import static org.mockito.Mockito.*;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -155,17 +153,5 @@ public class ReviewControllerTests {
 
         response.andExpect(MockMvcResultMatchers.status().isOk());
         verify(reviewService, times(1)).deleteReview(reviewDTO.id(), reviewDTO.reviewerId());
-    }
-
-    /**
-     * Puts a JWT with the given subject into the security context, like the resource server filter would.
-     */
-    private static void authenticateWithSubject(String subject) {
-        Jwt jwt = Jwt.withTokenValue("test-token")
-                .header("alg", "none")
-                .subject(subject)
-                .claim("scope", "api.write")
-                .build();
-        SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt));
     }
 }

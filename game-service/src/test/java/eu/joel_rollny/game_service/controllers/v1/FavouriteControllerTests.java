@@ -11,9 +11,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
@@ -27,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static eu.joel_rollny.game_service.utils.GameUtils.FAVOURITES_ENDPOINT;
+import static eu.joel_rollny.game_service.utils.GameUtils.authenticateWithSubject;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -101,17 +99,5 @@ public class FavouriteControllerTests {
 
         response.andExpect(MockMvcResultMatchers.status().isOk());
         verify(favouriteService, times(1)).deleteFavourite(1, 2L);
-    }
-
-    /**
-     * Puts a JWT with the given subject into the security context, like the resource server filter would.
-     */
-    private static void authenticateWithSubject(String subject) {
-        Jwt jwt = Jwt.withTokenValue("test-token")
-                .header("alg", "none")
-                .subject(subject)
-                .claim("scope", "api.write")
-                .build();
-        SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt));
     }
 }

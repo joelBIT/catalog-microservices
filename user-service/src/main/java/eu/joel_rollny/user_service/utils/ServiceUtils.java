@@ -1,5 +1,9 @@
 package eu.joel_rollny.user_service.utils;
 
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+
 public final class ServiceUtils {
 
     private ServiceUtils() {}
@@ -7,4 +11,17 @@ public final class ServiceUtils {
     public static final String PROFILES_ENDPOINT = "/api/v1/profiles";
     public static final String USERS_ENDPOINT = "/api/v1/users";
     public static final String ADDRESSES_ENDPOINT = "/api/v1/addresses";
+
+    /**
+     * Puts a JWT with the given subject into the security context, like the resource server filter would.
+     * Used in tests.
+     */
+    public static void authenticateWithSubject(String subject) {
+        Jwt jwt = Jwt.withTokenValue("test-token")
+                .header("alg", "none")
+                .subject(subject)
+                .claim("scope", "api.read")
+                .build();
+        SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt));
+    }
 }

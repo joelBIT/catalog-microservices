@@ -19,8 +19,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.security.web.context.SecurityContextRepository;
 import org.springframework.security.web.method.annotation.AuthenticationPrincipalArgumentResolver;
 import org.springframework.test.web.servlet.MockMvc;
@@ -31,6 +29,7 @@ import java.util.Arrays;
 import java.util.Set;
 
 import static eu.joel_rollny.auth_service.utils.AuthUtils.AUTH_ENDPOINT;
+import static eu.joel_rollny.auth_service.utils.AuthUtils.authenticateWithSubject;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
@@ -282,17 +281,5 @@ public class AuthControllerTests {
             assertThat(annotation).as("@PreAuthorize on %s", name).isNotNull();
             assertThat(annotation.value()).isEqualTo("hasAuthority('SCOPE_api.write')");
         }
-    }
-
-    /**
-     * Puts a JWT with the given subject into the security context, like the resource server filter would.
-     */
-    private static void authenticateWithSubject(String subject) {
-        Jwt jwt = Jwt.withTokenValue("test-token")
-                .header("alg", "none")
-                .subject(subject)
-                .claim("scope", "api.write")
-                .build();
-        SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt));
     }
 }
