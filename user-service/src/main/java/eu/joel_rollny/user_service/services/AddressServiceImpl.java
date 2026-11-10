@@ -39,14 +39,14 @@ public class AddressServiceImpl implements AddressService {
     }
 
     @Override
-    public AddressDTO updateAddress(AddressDTO address, String userId) {
+    public AddressDTO updateAddress(AddressDTO address, long userId) {
         Address foundAddress = addressRepository.findById(address.id())
                 .orElseThrow(() -> {
                     logger.warn("Address with id {} not found when trying to update address", address.id());
                     return new NotFoundException("Address with id " + address.id() + " not found");
                 });
 
-        if (foundAddress.getUserId() != Long.parseLong(userId)) {
+        if (foundAddress.getUserId() != userId) {
             throw new UserMismatchException("The Address owner does not match the request user");
         }
 

@@ -7,7 +7,6 @@ import eu.joel_rollny.review_service.dto.UpdateReviewDTO;
 import eu.joel_rollny.review_service.services.ReviewService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -15,6 +14,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import static eu.joel_rollny.review_service.utils.ReviewUtils.REVIEWS_ENDPOINT;
+import static eu.joel_rollny.review_service.utils.ReviewUtils.userId;
 
 @RestController
 @Validated
@@ -74,17 +74,5 @@ public class ReviewController {
     @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public ReviewDTO updateReview(@RequestBody @Valid UpdateReviewDTO review, @AuthenticationPrincipal Jwt jwt) {
         return reviewService.updateReview(review, userId(jwt));
-    }
-
-    /**
-     * The "sub" claim of the internal JWT is the user ID. A token without a numeric subject (for example a
-     * client-credentials token, whose subject is a client id) does not belong to a user and is refused.
-     */
-    private static Long userId(Jwt jwt) {
-        try {
-            return Long.parseLong(jwt.getSubject());
-        } catch (NumberFormatException e) {
-            throw new AccessDeniedException("Token does not belong to a user");
-        }
     }
 }

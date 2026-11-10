@@ -95,6 +95,6 @@ public class ProfileControllerTests {
                 .content(objectMapper.writeValueAsString(updateProfileDTO)));
 
         response.andExpect(MockMvcResultMatchers.status().isOk());
-        verify(profileService, times(1)).updateProfile(eq(updateProfileDTO), any());
+        verify(profileService, times(1)).updateProfile(eq(updateProfileDTO), eq(profileDTO.userId()));
     }
 }

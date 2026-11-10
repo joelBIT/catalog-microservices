@@ -6,7 +6,6 @@ import eu.joel_rollny.user_service.dto.ProfileListDTO;
 import eu.joel_rollny.user_service.dto.UpdateProfileDTO;
 import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.ProfileRepository;
-import org.apache.coyote.BadRequestException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -50,7 +49,6 @@ public class ProfileServiceTests {
         profile.setImageUri("http://nodomain/Profileimage.jpg");
 
         updateProfileDTO = new UpdateProfileDTO(3L, "Kurt", "Smith", "someImageUri", "+2834782364", "updated bio", LocalDate.now());
-
     }
 
     @Test
@@ -75,11 +73,11 @@ public class ProfileServiceTests {
     }
 
     @Test
-    public void shouldReturnUpdatedProfile() throws BadRequestException {
+    public void shouldReturnUpdatedProfile() {
         when(profileRepository.save(any(Profile.class))).thenReturn(profile);
         when(profileRepository.findById(eq(profile.getId()))).thenReturn(Optional.of(profile));
 
-        ProfileDTO result = profileService.updateProfile(updateProfileDTO, String.valueOf(profile.getUserId()));
+        ProfileDTO result = profileService.updateProfile(updateProfileDTO, profile.getUserId());
 
         assertNotNull(result);
         verify(profileRepository, times(1)).save(any(Profile.class));

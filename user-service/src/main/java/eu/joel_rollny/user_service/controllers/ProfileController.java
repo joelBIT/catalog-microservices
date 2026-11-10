@@ -13,6 +13,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import static eu.joel_rollny.user_service.utils.ServiceUtils.PROFILES_ENDPOINT;
+import static eu.joel_rollny.user_service.utils.ServiceUtils.userId;
 
 /**
  * There is no POST mapping for creating a profile since a profile is created automatically by listening
@@ -45,6 +46,6 @@ public class ProfileController {
     @PutMapping
     @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public ProfileDTO updateProfile(@RequestBody @Valid UpdateProfileDTO profile, @AuthenticationPrincipal Jwt jwt) throws BadRequestException {
-        return profileService.updateProfile(profile, jwt.getSubject());
+        return profileService.updateProfile(profile, userId(jwt));
     }
 }

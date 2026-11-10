@@ -6,7 +6,6 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -22,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Locale;
 
 import static eu.joel_rollny.auth_service.utils.AuthUtils.AUTH_ENDPOINT;
+import static eu.joel_rollny.auth_service.utils.AuthUtils.userId;
 
 @RestController
 @RequestMapping(AUTH_ENDPOINT)
@@ -82,17 +82,5 @@ public class AuthController {
     public void changeUsername(@RequestBody @Valid ChangeUsernameDTO dto, @AuthenticationPrincipal Jwt jwt) {
         authService.changeUsername(dto.username(), userId(jwt));
         // TODO: Publish a USERNAME_UPDATED_EVENT so that the user service updates the username for the user
-    }
-
-    /**
-     * The "sub" claim of the internal JWT is the user ID. A token without a numeric subject (for example a
-     * client-credentials token, whose subject is a client id) does not belong to a user and is refused.
-     */
-    private static long userId(Jwt jwt) {
-        try {
-            return Long.parseLong(jwt.getSubject());
-        } catch (NumberFormatException e) {
-            throw new AccessDeniedException("Token does not belong to a user");
-        }
     }
 }

@@ -20,7 +20,6 @@ import static eu.joel_rollny.user_service.utils.ServiceUtils.USERS_ENDPOINT;
 @Validated
 @RequestMapping(USERS_ENDPOINT)
 public class UserController {
-
     private final UserService userService;
 
     public UserController(UserService userService) {

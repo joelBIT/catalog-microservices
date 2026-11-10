@@ -4,7 +4,6 @@ import eu.joel_rollny.user_service.domain.Address;
 import eu.joel_rollny.user_service.dto.AddressDTO;
 import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.AddressRepository;
-import org.apache.coyote.BadRequestException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -53,11 +52,11 @@ public class AddressServiceTests {
     }
 
     @Test
-    public void shouldReturnUpdatedAddress() throws BadRequestException {
+    public void shouldReturnUpdatedAddress() {
         when(addressRepository.save(any(Address.class))).thenReturn(address);
         when(addressRepository.findById(eq(address.getId()))).thenReturn(Optional.of(address));
 
-        AddressDTO result = addressService.updateAddress(userMapper.map(address), String.valueOf(address.getUserId()));
+        AddressDTO result = addressService.updateAddress(userMapper.map(address), address.getUserId());
 
         assertNotNull(result);
         verify(addressRepository, times(1)).save(any(Address.class));

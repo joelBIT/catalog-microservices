@@ -71,6 +71,6 @@ public class AddressControllerTests {
                 .content(objectMapper.writeValueAsString(addressDTO)));
 
         response.andExpect(MockMvcResultMatchers.status().isOk());
-        verify(addressService, times(1)).updateAddress(eq(addressDTO), any());
+        verify(addressService, times(1)).updateAddress(eq(addressDTO), eq(addressDTO.userId()));
     }
 }

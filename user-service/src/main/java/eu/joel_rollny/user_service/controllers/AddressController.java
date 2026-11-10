@@ -11,6 +11,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import static eu.joel_rollny.user_service.utils.ServiceUtils.ADDRESSES_ENDPOINT;
+import static eu.joel_rollny.user_service.utils.ServiceUtils.userId;
 
 /**
  * There is no POST mapping for creating an address since an address is created automatically by listening
@@ -20,7 +21,6 @@ import static eu.joel_rollny.user_service.utils.ServiceUtils.ADDRESSES_ENDPOINT;
 @Validated
 @RequestMapping(ADDRESSES_ENDPOINT)
 public class AddressController {
-
     private final AddressService addressService;
 
     public AddressController(AddressService addressService) {
@@ -36,6 +36,6 @@ public class AddressController {
     @PutMapping
     @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public AddressDTO updateAddress(@RequestBody @Valid AddressDTO address, @AuthenticationPrincipal Jwt jwt) throws BadRequestException {
-        return addressService.updateAddress(address, jwt.getSubject());
+        return addressService.updateAddress(address, userId(jwt));
     }
 }

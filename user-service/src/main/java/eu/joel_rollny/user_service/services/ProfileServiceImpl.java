@@ -58,14 +58,14 @@ public class ProfileServiceImpl implements ProfileService {
     }
 
     @Override
-    public ProfileDTO updateProfile(UpdateProfileDTO profile, String userId) {
+    public ProfileDTO updateProfile(UpdateProfileDTO profile, long userId) {
         Profile foundProfile = profileRepository.findById(profile.id())
                 .orElseThrow(() -> {
                     logger.warn("Profile with id {} not found when trying to update profile", profile.id());
                     return new NotFoundException("Profile with id " + profile.id() + " not found");
                 });
 
-        if (foundProfile.getUserId() != Long.parseLong(userId)) {
+        if (foundProfile.getUserId() != userId) {
             throw new UserMismatchException("The profile owner does not match the request user");
         }
 
