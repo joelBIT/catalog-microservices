@@ -18,6 +18,13 @@ public class UserEventsListener {
         this.provisioningService = provisioningService;
     }
 
+    /**
+     * Spring Kafka calls this for every message on the topic.
+     * By default, Spring Kafka commits the offset after the listener method returns without an exception.
+     * If an exception is thrown (for example the database is briefly down), the error handler retries 3 times,
+     * one second apart, and then sends the message to the dead-letter topic and moves on,
+     * so one bad message never blocks the partition.
+     */
     @KafkaListener(topics = "${events.user-topic}")
     public void onMessage(String payload) {
         EventHeader header = parse(payload, EventHeader.class);
