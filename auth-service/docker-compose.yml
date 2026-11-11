@@ -1,0 +1,10 @@
+services:
+  auth-service:
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+    networks:
+      - platform
+
+networks:
+  platform:
+    external: true     # created by the infrastructure repo's compose file, so start that one first
