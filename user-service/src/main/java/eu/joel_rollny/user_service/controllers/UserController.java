@@ -5,6 +5,8 @@ import eu.joel_rollny.user_service.dto.ProfileDTO;
 import eu.joel_rollny.user_service.dto.UserDTO;
 import eu.joel_rollny.user_service.dto.UserListDTO;
 import eu.joel_rollny.user_service.services.UserService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -46,8 +48,8 @@ public class UserController {
     @GetMapping
     @PreAuthorize("hasRole('ADMIN') and hasAuthority('SCOPE_api.read')")
     public UserListDTO getUsers(
-            @RequestParam(value = "pageNumber", defaultValue = "0", required = false) int pageNumber,
-            @RequestParam(value = "pageSize", defaultValue = "15", required = false) int pageSize) {
+            @RequestParam(value = "pageNumber", defaultValue = "0") @Min(0) int pageNumber,
+            @RequestParam(value = "pageSize", defaultValue = "15") @Min(1) @Max(100) int pageSize) {
         return userService.getUsers(pageNumber, pageSize);
     }
 

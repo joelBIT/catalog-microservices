@@ -6,6 +6,8 @@ import eu.joel_rollny.review_service.dto.ReviewListDTO;
 import eu.joel_rollny.review_service.dto.UpdateReviewDTO;
 import eu.joel_rollny.review_service.services.ReviewService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -34,24 +36,24 @@ public class ReviewController {
 
     @GetMapping
     public ReviewListDTO getReviews(
-            @RequestParam(value = "pageNumber", defaultValue = "0", required = false) int pageNumber,
-            @RequestParam(value = "pageSize", defaultValue = "15", required = false) int pageSize) {
+            @RequestParam(value = "pageNumber", defaultValue = "0") @Min(0) int pageNumber,
+            @RequestParam(value = "pageSize", defaultValue = "15") @Min(1) @Max(100) int pageSize) {
         return reviewService.getAllReviews(pageNumber, pageSize);
     }
 
     @GetMapping("/user/{user_id}")
     public ReviewListDTO getReviews(
             @PathVariable("user_id") Long id,
-            @RequestParam(value = "pageNumber", defaultValue = "0", required = false) int pageNumber,
-            @RequestParam(value = "pageSize", defaultValue = "15", required = false) int pageSize) {
+            @RequestParam(value = "pageNumber", defaultValue = "0") @Min(0) int pageNumber,
+            @RequestParam(value = "pageSize", defaultValue = "15") @Min(1) @Max(100) int pageSize) {
         return reviewService.getReviewsForUser(id, pageNumber, pageSize);
     }
 
     @GetMapping("/game/{game_id}")
     public ReviewListDTO getReviews(
             @PathVariable("game_id") int gameId,
-            @RequestParam(value = "pageNumber", defaultValue = "0", required = false) int pageNumber,
-            @RequestParam(value = "pageSize", defaultValue = "15", required = false) int pageSize) {
+            @RequestParam(value = "pageNumber", defaultValue = "0") @Min(0) int pageNumber,
+            @RequestParam(value = "pageSize", defaultValue = "15") @Min(1) @Max(100) int pageSize) {
         return reviewService.getReviewsForGame(gameId, pageNumber, pageSize);
     }
 

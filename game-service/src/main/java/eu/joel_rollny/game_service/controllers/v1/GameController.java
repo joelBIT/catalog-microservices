@@ -5,6 +5,8 @@ import eu.joel_rollny.game_service.dto.GameDTO;
 import eu.joel_rollny.game_service.dto.GameListDTO;
 import eu.joel_rollny.game_service.services.GameService;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
@@ -24,8 +26,8 @@ public class GameController {
 
     @GetMapping
     public GameListDTO getGames(
-            @RequestParam(value = "pageNumber", defaultValue = "0", required = false) int pageNumber,
-            @RequestParam(value = "pageSize", defaultValue = "15", required = false) int pageSize) {
+            @RequestParam(value = "pageNumber", defaultValue = "0") @Min(0) int pageNumber,
+            @RequestParam(value = "pageSize", defaultValue = "15") @Min(1) @Max(100) int pageSize) {
         return gameService.getGames(pageNumber, pageSize);
     }
 
