@@ -14,6 +14,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDate;
@@ -70,7 +71,7 @@ public class ReviewServiceTests {
     @Test
     public void shouldReturnAllReviewsByGameForPageAndSize() {
         Page<Review> page = mock(Page.class);
-        when(reviewRepository.findAllByGameId(eq(review.getGameId()), any(Pageable.class))).thenReturn(page);
+        when(reviewRepository.findAllByGameId(eq(review.getGameId()), any(PageRequest.class))).thenReturn(page);
 
         ReviewListDTO result = reviewService.getReviewsForGame(review.getGameId(), 1, 5);
 
@@ -81,7 +82,7 @@ public class ReviewServiceTests {
     @Test
     public void shouldReturnAllReviewsByUserForPageAndSize() {
         Page<Review> page = mock(Page.class);
-        when(reviewRepository.findAllByReviewerId(eq(review.getReviewerId()), any(Pageable.class))).thenReturn(page);
+        when(reviewRepository.findAllByReviewerId(eq(review.getReviewerId()), any(PageRequest.class))).thenReturn(page);
 
         ReviewListDTO result = reviewService.getReviewsForUser(review.getReviewerId(), 1, 5);
 
@@ -92,7 +93,7 @@ public class ReviewServiceTests {
     @Test
     public void shouldReturnAllReviewsForPageAndSize() {
         Page<Review> page = mock(Page.class);
-        when(reviewRepository.findAll(any(Pageable.class))).thenReturn(page);
+        when(reviewRepository.findAll(any(PageRequest.class))).thenReturn(page);
 
         ReviewListDTO result = reviewService.getAllReviews( 1, 5);
 

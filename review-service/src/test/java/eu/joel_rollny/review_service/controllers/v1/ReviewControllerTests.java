@@ -53,7 +53,7 @@ public class ReviewControllerTests {
 
     @Test
     public void shouldRetrieveReviewsForGameByPageNumberAndPageSize() throws Exception {
-        ReviewListDTO reviewListDTO = new ReviewListDTO(1, 10, Collections.singleton(reviewDTO));
+        ReviewListDTO reviewListDTO = new ReviewListDTO(1, 10, 1, 1, Collections.singletonList(reviewDTO));
         when(reviewService.getReviewsForGame(5, 1, 10)).thenReturn(reviewListDTO);
 
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(REVIEWS_ENDPOINT + "/game/{game_id}", 5)
@@ -70,7 +70,7 @@ public class ReviewControllerTests {
 
     @Test
     public void shouldRetrieveReviewsForReviewerByPageNumberAndPageSize() throws Exception {
-        ReviewListDTO reviewListDTO = new ReviewListDTO(1, 10, Collections.singleton(reviewDTO));
+        ReviewListDTO reviewListDTO = new ReviewListDTO(1, 10, 1, 1, Collections.singletonList(reviewDTO));
         when(reviewService.getReviewsForUser(5, 1, 10)).thenReturn(reviewListDTO);
 
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(REVIEWS_ENDPOINT + "/user/{user_id}", 5)
@@ -87,7 +87,7 @@ public class ReviewControllerTests {
 
     @Test
     public void shouldRetrieveReviewsByPageNumberAndPageSize() throws Exception {
-        ReviewListDTO reviewListDTO = new ReviewListDTO(1, 10, Collections.singleton(reviewDTO));
+        ReviewListDTO reviewListDTO = new ReviewListDTO(1, 10, 1, 1, Collections.singletonList(reviewDTO));
         when(reviewService.getAllReviews(1, 10)).thenReturn(reviewListDTO);
 
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(REVIEWS_ENDPOINT)

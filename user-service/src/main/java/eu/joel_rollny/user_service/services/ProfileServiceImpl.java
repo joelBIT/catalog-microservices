@@ -10,12 +10,10 @@ import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.ProfileRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Profiles cannot be deleted by themselves due to being tied to a user. A user always has an address and a profile,
@@ -47,14 +45,15 @@ public class ProfileServiceImpl implements ProfileService {
 
     @Override
     public ProfileListDTO getProfiles(int pageNumber, int pageSize) {
-        Pageable pageable = PageRequest.of(pageNumber, pageSize);
-        List<ProfileDTO> profiles = profileRepository.findAll(pageable)
-                .stream()
-                .map(userMapper::map)
-                .collect(Collectors.toList());
+        Page<Profile> page = profileRepository.findAll(PageRequest.of(pageNumber, pageSize, Sort.by("id")));
 
         logger.info("Successfully fetched all profiles for page number {} and page size {}", pageNumber, pageSize);
-        return new ProfileListDTO(pageNumber, pageSize, profiles);
+        return new ProfileListDTO(
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.getContent().stream().map(userMapper::map).toList());
     }
 
     @Override

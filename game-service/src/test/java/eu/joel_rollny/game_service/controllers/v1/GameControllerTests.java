@@ -47,7 +47,7 @@ public class GameControllerTests {
 
     @Test
     public void shouldRetrieveGamesForPageNumberAndPageSize() throws Exception {
-        GameListDTO gameListDTO = new GameListDTO(1, 10, Collections.singleton(gameDTO));
+        GameListDTO gameListDTO = new GameListDTO(1, 10, 1, 10, Collections.singletonList(gameDTO));
         when(gameService.getGames(1, 10)).thenReturn(gameListDTO);
 
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(GAMES_ENDPOINT)

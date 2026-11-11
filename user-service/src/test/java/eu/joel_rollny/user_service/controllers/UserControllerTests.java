@@ -101,7 +101,7 @@ public class UserControllerTests {
     @Test
     public void shouldReturnAllUsersForPageAndSize() throws Exception {
         authenticateWithSubject(userDTO.userId() + "");
-        UserListDTO userListDTO = new UserListDTO(1, 5, Collections.singletonList(userDTO));
+        UserListDTO userListDTO = new UserListDTO(1, 5, 1, 1, Collections.singletonList(userDTO));
         when(userService.getUsers(1, 5)).thenReturn(userListDTO);
 
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(USERS_ENDPOINT)

@@ -11,13 +11,12 @@ import eu.joel_rollny.review_service.mappers.ReviewMapper;
 import eu.joel_rollny.review_service.repositories.ReviewRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.Objects;
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 public class ReviewServiceImpl implements ReviewService {
@@ -94,37 +93,40 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     public ReviewListDTO getAllReviews(int pageNumber, int pageSize) {
-        Pageable pageable = PageRequest.of(pageNumber, pageSize);
-        Set<ReviewDTO> reviews = reviewRepository.findAll(pageable)
-                .stream()
-                .map(reviewMapper::map)
-                .collect(Collectors.toSet());
+        Page<Review> page = reviewRepository.findAll(PageRequest.of(pageNumber, pageSize, Sort.by("id")));
 
         logger.info("Successfully fetched all reviews for pageNumber: {} and pageSize: {}", pageNumber, pageSize);
-        return new ReviewListDTO(pageNumber, pageSize, reviews);
+        return new ReviewListDTO(
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.getContent().stream().map(reviewMapper::map).toList());
     }
 
     @Override
     public ReviewListDTO getReviewsForUser(long userId, int pageNumber, int pageSize) {
-        Pageable pageable = PageRequest.of(pageNumber, pageSize);
-        Set<ReviewDTO> reviews = reviewRepository.findAllByReviewerId(userId, pageable)
-                .stream()
-                .map(reviewMapper::map)
-                .collect(Collectors.toSet());
+        Page<Review> page = reviewRepository.findAllByReviewerId(userId, PageRequest.of(pageNumber, pageSize, Sort.by("id")));
 
         logger.info("Successfully fetched all reviews for user with id: {}", userId);
-        return new ReviewListDTO(pageNumber, pageSize, reviews);
+        return new ReviewListDTO(
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.getContent().stream().map(reviewMapper::map).toList());
     }
 
     @Override
     public ReviewListDTO getReviewsForGame(int gameId, int pageNumber, int pageSize) {
-        Pageable pageable = PageRequest.of(pageNumber, pageSize);
-        Set<ReviewDTO> reviews = reviewRepository.findAllByGameId(gameId, pageable)
-                .stream()
-                .map(reviewMapper::map)
-                .collect(Collectors.toSet());
+        Page<Review> page = reviewRepository.findAllByGameId(gameId, PageRequest.of(pageNumber, pageSize, Sort.by("id")));
 
         logger.info("Successfully fetched all reviews for game with id {} and page number {} and page size {}", gameId, pageNumber, pageSize);
-        return new ReviewListDTO(pageNumber, pageSize, reviews);
+        return new ReviewListDTO(
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.getContent().stream().map(reviewMapper::map).toList());
     }
 }

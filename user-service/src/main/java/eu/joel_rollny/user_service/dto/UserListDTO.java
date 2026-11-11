@@ -9,6 +9,8 @@ import java.util.List;
 public record UserListDTO(
         @PositiveOrZero int pageNumber,
         @Positive int pageSize,
+        @PositiveOrZero long totalElements,
+        @PositiveOrZero int totalPages,
         @NotNull List<UserDTO> users
 ) {
 }

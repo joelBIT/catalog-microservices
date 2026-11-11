@@ -4,9 +4,11 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
 
-import java.util.Set;
+import java.util.List;
 
 public record GameListDTO(
         @PositiveOrZero int pageNumber,
         @Positive int pageSize,
-        @NotNull Set<GameDTO> games) { }
+        @PositiveOrZero long totalElements,
+        @PositiveOrZero int totalPages,
+        @NotNull List<GameDTO> games) { }

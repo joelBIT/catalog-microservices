@@ -71,7 +71,7 @@ public class ProfileControllerTests {
     @Test
     public void shouldReturnAllProfilesForPageAndSize() throws Exception {
         authenticateWithSubject(profileDTO.userId() + "");
-        ProfileListDTO profileListDTO = new ProfileListDTO(1, 5, Collections.singletonList(profileDTO));
+        ProfileListDTO profileListDTO = new ProfileListDTO(1, 5, 1, 1, Collections.singletonList(profileDTO));
         when(profileService.getProfiles(1, 5)).thenReturn(profileListDTO);
 
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(PROFILES_ENDPOINT)

@@ -9,12 +9,10 @@ import eu.joel_rollny.game_service.mappers.GameMapper;
 import eu.joel_rollny.game_service.repositories.GameRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-
-import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 public class GameServiceImpl implements GameService {
@@ -42,14 +40,15 @@ public class GameServiceImpl implements GameService {
 
     @Override
     public GameListDTO getGames(int pageNumber, int pageSize) {
-        Pageable pageable = PageRequest.of(pageNumber, pageSize);
-        Set<GameDTO> games = gameRepository.findAll(pageable)
-                .stream()
-                .map(gameMapper::map)
-                .collect(Collectors.toSet());
+        Page<Game> page = gameRepository.findAll(PageRequest.of(pageNumber, pageSize, Sort.by("id")));
 
         logger.info("Successfully fetched all games for page number {} and page size {}", pageNumber, pageSize);
-        return new GameListDTO(pageNumber, pageSize, games);
+        return new GameListDTO(
+                page.getNumber(),
+                page.getSize(),
+                page.getTotalElements(),
+                page.getTotalPages(),
+                page.getContent().stream().map(gameMapper::map).toList());
     }
 
     @Override
