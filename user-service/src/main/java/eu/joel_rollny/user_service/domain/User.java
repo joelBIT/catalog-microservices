@@ -21,6 +21,7 @@ public class User {
     private Long id;         // Is not used as the ID between microservices (use userId instead). The client uses this as ID for the user.
 
     @Positive
+    @Column(nullable = false, unique = true)
     private long userId;     // the ID the user has in the AuthService
 
     @NotBlank
@@ -32,10 +33,12 @@ public class User {
     @NotBlank
     private String role;
 
-    @ManyToOne
+    @OneToOne(fetch = FetchType.LAZY, optional = false, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "address_id", nullable = false, unique = true)
     private Address address;
 
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY, optional = false, cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "profile_id", nullable = false, unique = true)
     private Profile profile;
 
     @Column(updatable = false, nullable = false)
@@ -52,11 +55,11 @@ public class User {
         this.id = id;
     }
 
-    public Long getUserId() {
+    public long getUserId() {
         return userId;
     }
 
-    public void setUserId(Long userId) {
+    public void setUserId(long userId) {
         this.userId = userId;
     }
 

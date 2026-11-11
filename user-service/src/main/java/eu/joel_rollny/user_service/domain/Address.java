@@ -16,7 +16,8 @@ public class Address {
     private Long id;
 
     @Positive
-    private long userId;
+    @Column(nullable = false, unique = true)
+    private long userId;            // the ID the user has in the AuthService
 
     private String street;
     private String zipCode;
