@@ -3,6 +3,7 @@ package eu.joel_rollny.auth_service.services;
 import eu.joel_rollny.auth_service.domain.User;
 import eu.joel_rollny.auth_service.dto.CredentialsDTO;
 import eu.joel_rollny.auth_service.dto.UserDTO;
+import eu.joel_rollny.auth_service.events.OutboxWriter;
 import eu.joel_rollny.auth_service.exceptions.DuplicateException;
 import eu.joel_rollny.auth_service.exceptions.InvalidPasswordException;
 import eu.joel_rollny.auth_service.exceptions.NotFoundException;
@@ -40,6 +41,8 @@ public class AuthServiceTests {
     private PasswordEncoder passwordEncoder;
     @Mock
     private UserTokenRevoker tokenRevoker;
+    @Mock
+    private OutboxWriter outboxWriter;
 
     @InjectMocks
     private AuthServiceImpl authService;

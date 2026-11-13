@@ -4,6 +4,7 @@ import eu.joel_rollny.auth_service.domain.User;
 import eu.joel_rollny.auth_service.domain.UserRole;
 import eu.joel_rollny.auth_service.dto.CredentialsDTO;
 import eu.joel_rollny.auth_service.dto.UserDTO;
+import eu.joel_rollny.auth_service.events.OutboxWriter;
 import eu.joel_rollny.auth_service.exceptions.BadRequestException;
 import eu.joel_rollny.auth_service.exceptions.DuplicateException;
 import eu.joel_rollny.auth_service.exceptions.InvalidPasswordException;
@@ -26,13 +27,15 @@ public class AuthServiceImpl implements AuthService {
     private final AuthMapper authMapper;
     private final PasswordEncoder passwordEncoder;
     private final UserTokenRevoker tokenRevoker;
+    private final OutboxWriter outboxWriter;
     private static final Logger logger = LoggerFactory.getLogger(AuthServiceImpl.class);
 
-    public AuthServiceImpl(AuthRepository authRepository, AuthMapper authMapper, PasswordEncoder passwordEncoder, UserTokenRevoker tokenRevoker) {
+    public AuthServiceImpl(AuthRepository authRepository, AuthMapper authMapper, PasswordEncoder passwordEncoder, UserTokenRevoker tokenRevoker, OutboxWriter outboxWriter) {
         this.authRepository = authRepository;
         this.authMapper = authMapper;
         this.passwordEncoder = passwordEncoder;
         this.tokenRevoker = tokenRevoker;
+        this.outboxWriter = outboxWriter;
     }
 
     @Override
@@ -98,6 +101,13 @@ public class AuthServiceImpl implements AuthService {
         // TODO: Publish a USERNAME_UPDATED_EVENT so that the user service updates the username for the user
     }
 
+    /**
+     * The flow:
+     * 1. signUp saves the user and, in the same transaction, OutboxWriter saves an OutboxEvent row holding the JSON message.
+     * 2. The transaction commits, so either both rows exist or neither does.
+     * 3. OutboxRelay wakes up every second, finds unsent rows, sends them to Kafka and marks them sent.
+     * 4. In user-service, UserEventsListener receives the message and creates the user, address and profile.
+     */
     @Override
     public UserDTO signUp(CredentialsDTO credentials) {
         String normalizedEmail = credentials.email().trim().toLowerCase(Locale.ROOT);
@@ -108,9 +118,9 @@ public class AuthServiceImpl implements AuthService {
         }
 
         User newUser = authRepository.saveAndFlush(createNewUser(credentials));     // flush so a unique-constraint race fails here
+        outboxWriter.userCreated(newUser);
 
-        logger.info("Successfully created user with email: {}", newUser.getEmail());
-        // TODO: Publish an USER_CREATED_EVENT so that the user service creates an empty profile and address for the user
+        logger.info("Created user with id: {}", newUser.getId());
         return authMapper.map(newUser);
     }
 

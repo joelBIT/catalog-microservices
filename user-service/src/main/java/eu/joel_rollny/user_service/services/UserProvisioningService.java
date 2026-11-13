@@ -19,8 +19,7 @@ public class UserProvisioningService {
     private final AddressRepository addressRepository;
     private final ProfileRepository profileRepository;
 
-    public UserProvisioningService(UserRepository userRepository, AddressRepository addressRepository,
-                                   ProfileRepository profileRepository) {
+    public UserProvisioningService(UserRepository userRepository, AddressRepository addressRepository, ProfileRepository profileRepository) {
         this.userRepository = userRepository;
         this.addressRepository = addressRepository;
         this.profileRepository = profileRepository;
