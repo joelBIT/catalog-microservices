@@ -8,8 +8,7 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
-import static eu.joel_rollny.user_service.utils.ServiceUtils.EMAIL_UPDATED_EVENT;
-import static eu.joel_rollny.user_service.utils.ServiceUtils.USER_CREATED_EVENT;
+import static eu.joel_rollny.user_service.utils.ServiceUtils.*;
 
 @Component
 public class UserEventsListener {
@@ -38,6 +37,7 @@ public class UserEventsListener {
         switch (header.type()) {
             case USER_CREATED_EVENT -> provisioningService.createUser(parse(payload, UserCreatedEvent.class).data());
             case EMAIL_UPDATED_EVENT -> syncService.updateEmail(parse(payload, EmailUpdatedEvent.class).data());
+            case USERNAME_UPDATED_EVENT -> syncService.updateUsername(parse(payload, UsernameUpdatedEvent.class).data());
             default -> logger.debug("Ignoring event type {}", header.type()); // newer producers may add types
         }
     }

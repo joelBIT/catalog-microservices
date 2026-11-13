@@ -95,9 +95,8 @@ public class AuthServiceImpl implements AuthService {
 
         user.setUsername(normalized);
         authRepository.saveAndFlush(user); // a unique-constraint race fails here, inside the transaction
-
+        outboxWriter.usernameUpdated(user);
         logger.info("Changed username for user id {}", user.getId());
-        // TODO: Publish a USERNAME_UPDATED_EVENT so that the user service updates the username for the user
     }
 
     /**
@@ -171,8 +170,7 @@ public class AuthServiceImpl implements AuthService {
         // and the username column is unique too. The user can pick their own via PUT /username.
         user.setUsername("user-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12));
         user.setPasswordHash(passwordEncoder.encode(credentials.password()));
-        // TODO: Check if user should have admin role or regular role
-        user.setRoles(UserRole.REGULAR.label);
+        user.setRoles(UserRole.REGULAR.label);      // A user always gets REGULAR as default role. Admin can change later.
         user.setEnabled(true);
 
         return user;
