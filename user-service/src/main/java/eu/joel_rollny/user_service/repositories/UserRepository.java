@@ -15,6 +15,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
     @EntityGraph(attributePaths = {"address", "profile"})
     Optional<User> findById(@NonNull Long id);
 
+    Optional<User> findByUserId(long userId);
+
     @Override
     @EntityGraph(attributePaths = {"address", "profile"})
     Page<User> findAll(@NonNull Pageable pageable);

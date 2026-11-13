@@ -10,6 +10,8 @@ public final class AuthUtils {
     private AuthUtils() {}
 
     public static final String AUTH_ENDPOINT = "/api/v1/auth";
+    public static final String EMAIL_UPDATED_EVENT = "EMAIL_UPDATED";
+    public static final String USER_CREATED_EVENT = "USER_CREATED";
 
     /**
      * Puts a JWT with the given subject into the security context, like the resource server filter would.

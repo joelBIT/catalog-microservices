@@ -60,9 +60,8 @@ public class AuthServiceImpl implements AuthService {
 
         user.setEmail(normalizedNew);
         authRepository.saveAndFlush(user); // flush now so a unique-constraint race fails here, inside the transaction
-
+        outboxWriter.emailUpdated(user);
         logger.info("Changed email for user id {}", user.getId());
-        // TODO: Publish an EMAIL_UPDATED_EVENT so that the user service updates the email for the user
     }
 
     @Override

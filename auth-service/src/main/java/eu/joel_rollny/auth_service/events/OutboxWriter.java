@@ -11,6 +11,12 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
+import static eu.joel_rollny.auth_service.utils.AuthUtils.EMAIL_UPDATED_EVENT;
+import static eu.joel_rollny.auth_service.utils.AuthUtils.USER_CREATED_EVENT;
+
+/**
+ * Propagation.MANDATORY: refuses to run outside a transaction, which would silently reintroduce the lost-event problem.
+ */
 @Component
 public class OutboxWriter {
     private final OutboxEventRepository repository;
@@ -23,13 +29,15 @@ public class OutboxWriter {
         this.userTopic = userTopic;
     }
 
-    /**
-     * MANDATORY: refuses to run outside a transaction, which would silently reintroduce the lost-event problem.
-     */
     @Transactional(propagation = Propagation.MANDATORY)
     public void userCreated(User user) {
         UserCreatedData data = new UserCreatedData(user.getId(), user.getEmail(), user.getUsername(), List.copyOf(user.getRoles()));
-        write("USER_CREATED", String.valueOf(user.getId()), data);
+        write(USER_CREATED_EVENT, String.valueOf(user.getId()), data);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void emailUpdated(User user) {
+        write(EMAIL_UPDATED_EVENT, String.valueOf(user.getId()), new EmailUpdatedData(user.getId(), user.getEmail()));
     }
 
     private void write(String type, String key, Object data) {

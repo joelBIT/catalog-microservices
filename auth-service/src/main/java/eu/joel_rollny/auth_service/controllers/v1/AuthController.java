@@ -73,7 +73,6 @@ public class AuthController {
     @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public void changeEmail(@RequestBody @Valid ChangeEmailDTO dto, @AuthenticationPrincipal Jwt jwt) {
         authService.changeEmail(dto.email(), dto.currentPassword(), userId(jwt));
-        // TODO: Publish a EMAIL_UPDATED_EVENT so that the user service updates the email for the user
     }
 
     @PutMapping("/username")
@@ -82,5 +81,25 @@ public class AuthController {
     public void changeUsername(@RequestBody @Valid ChangeUsernameDTO dto, @AuthenticationPrincipal Jwt jwt) {
         authService.changeUsername(dto.username(), userId(jwt));
         // TODO: Publish a USERNAME_UPDATED_EVENT so that the user service updates the username for the user
+    }
+
+    /**
+     * An admin can enable/disable any user account.
+     */
+    @PutMapping("/enabled")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('ADMIN') and hasAuthority('SCOPE_api.write')")
+    public void setEnabled(@RequestBody @Valid ChangeStatusDTO dto) {
+        authService.setEnabled(dto.userId(), dto.isEnabled());
+    }
+
+    /**
+     * An admin can change roles for any user.
+     */
+    @PutMapping("/roles")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasRole('ADMIN') and hasAuthority('SCOPE_api.write')")
+    public void changeRoles(@RequestBody @Valid ChangeRolesDTO dto) {
+        authService.changeRoles(dto.userId(), dto.roles());
     }
 }
