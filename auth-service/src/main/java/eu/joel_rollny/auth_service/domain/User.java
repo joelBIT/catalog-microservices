@@ -36,7 +36,7 @@ public class User {
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "user_roles", joinColumns = @JoinColumn(name = "user_id"))
     @Column(name = "role", nullable = false)
-    private Set<String> roles = new HashSet<>();
+    private final Set<String> roles = new HashSet<>();
 
     /** Whether the user is enabled or disabled. Disabled users cannot log in. */
     @Column(nullable = false)

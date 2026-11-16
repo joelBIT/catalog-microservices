@@ -96,10 +96,10 @@ public class AuthController {
     /**
      * An admin can change roles for any user.
      */
-    @PutMapping("/roles")
+    @PutMapping("/users/{user_id}/roles")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasRole('ADMIN') and hasAuthority('SCOPE_api.write')")
-    public void changeRoles(@RequestBody @Valid ChangeRolesDTO dto) {
-        authService.changeRoles(dto.userId(), dto.roles());
+    public void changeRoles(@PathVariable("user_id") long userId, @RequestBody @Valid ChangeRolesDTO dto) {
+        authService.changeRoles(userId, dto.roles());
     }
 }

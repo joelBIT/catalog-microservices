@@ -38,6 +38,7 @@ public class UserEventsListener {
             case USER_CREATED_EVENT -> provisioningService.createUser(parse(payload, UserCreatedEvent.class).data());
             case EMAIL_UPDATED_EVENT -> syncService.updateEmail(parse(payload, EmailUpdatedEvent.class).data());
             case USERNAME_UPDATED_EVENT -> syncService.updateUsername(parse(payload, UsernameUpdatedEvent.class).data());
+            case ROLES_CHANGED_EVENT -> syncService.updateRoles(parse(payload, RolesChangedEvent.class).data());
             default -> logger.debug("Ignoring event type {}", header.type()); // newer producers may add types
         }
     }

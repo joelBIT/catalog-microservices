@@ -15,6 +15,7 @@ public final class ServiceUtils {
     public static final String EMAIL_UPDATED_EVENT = "EMAIL_UPDATED";
     public static final String USER_CREATED_EVENT = "USER_CREATED";
     public static final String USERNAME_UPDATED_EVENT = "USERNAME_UPDATED";
+    public static final String ROLES_CHANGED_EVENT = "ROLES_CHANGED";
 
     /**
      * Puts a JWT with the given subject into the security context, like the resource server filter would.

@@ -17,6 +17,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
@@ -155,10 +156,14 @@ public class AuthServiceImpl implements AuthService {
         }
 
         User user = authRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
+        if (user.getRoles().equals(Set.copyOf(Arrays.asList(validated)))) {
+            return; // nothing changed
+        }
+
         user.replaceRoles(validated);
-        authRepository.save(user);
-        // Roles are baked into the stored access token claims, so old tokens must die.
-        tokenRevoker.revokeAllFor(String.valueOf(userId));
+        authRepository.saveAndFlush(user);
+        outboxWriter.rolesChanged(user);                     // event and role change commit together
+        tokenRevoker.revokeAllFor(String.valueOf(userId));   // old tokens still carry the old roles, so they must die
         logger.info("Changed roles for user id {}", userId);
     }
 

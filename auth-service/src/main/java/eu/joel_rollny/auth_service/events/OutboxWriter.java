@@ -44,6 +44,12 @@ public class OutboxWriter {
         write(USERNAME_UPDATED_EVENT, String.valueOf(user.getId()), new UsernameUpdatedData(user.getId(), user.getUsername()));
     }
 
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void rolesChanged(User user) {
+        List<String> roles = user.getRoles().stream().sorted().toList(); // stable order, easy to compare
+        write(ROLES_CHANGED_EVENT, String.valueOf(user.getId()), new RolesChangedData(user.getId(), roles));
+    }
+
     private void write(String type, String key, Object data) {
         String eventId = UUID.randomUUID().toString();
         EventEnvelope<Object> envelope = new EventEnvelope<>(eventId, type, 1, Instant.now().toString(), data);
