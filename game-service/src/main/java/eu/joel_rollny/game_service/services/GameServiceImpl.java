@@ -13,8 +13,10 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@Transactional(readOnly = true)
 public class GameServiceImpl implements GameService {
     private final GameRepository gameRepository;
     private final GameMapper gameMapper;
@@ -52,6 +54,7 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    @Transactional   // overrides the class-level readOnly = true
     public GameDTO createGame(CreateGameDTO game) {
         Game createdGame = gameRepository.save(gameMapper.map(game));
         logger.info("Created game with title: {}", game.title());
@@ -59,12 +62,16 @@ public class GameServiceImpl implements GameService {
     }
 
     @Override
+    @Transactional
     public GameDTO updateGame(GameDTO game) {
-        if (!gameRepository.existsById(game.id())) {
-            logger.warn("Game with id {} not found when trying to update game", game.id());
-            throw new NotFoundException("Game with id " + game.id() + " not found");
-        }
-        Game updatedGame = gameRepository.save(gameMapper.map(game));
+        Game existing = gameRepository.findById(game.id())
+                .orElseThrow(() -> {
+                    logger.warn("Game with id {} not found when trying to update game", game.id());
+                    return new NotFoundException("Game with id " + game.id() + " not found");
+                });
+
+        gameMapper.update(existing, game);
+        Game updatedGame = gameRepository.saveAndFlush(existing); // flush now so a unique-title violation fails inside this method
 
         logger.info("Updated game with id: {}", game.id());
         return gameMapper.map(updatedGame);

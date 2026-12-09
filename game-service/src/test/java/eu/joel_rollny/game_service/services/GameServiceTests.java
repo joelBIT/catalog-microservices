@@ -87,13 +87,13 @@ public class GameServiceTests {
 
     @Test
     public void shouldReturnUpdatedGame() {
-        when(gameRepository.save(any(Game.class))).thenReturn(game);
-        when(gameRepository.existsById(eq(game.getId()))).thenReturn(true);
+        when(gameRepository.saveAndFlush(any(Game.class))).thenReturn(game);
+        when(gameRepository.findById(game.getId())).thenReturn(Optional.of(game));
 
         GameDTO gameDTO = new GameDTO(3L, "Mega Man", 1, "Capcom Co., Ltd.", "Another", "mega_man.jpg", "Some old game", false, "Action", releaseDate);
         GameDTO result = gameService.updateGame(gameDTO);
 
         assertNotNull(result);
-        verify(gameRepository, times(1)).save(any(Game.class));
+        verify(gameRepository, times(1)).saveAndFlush(any(Game.class));
     }
 }

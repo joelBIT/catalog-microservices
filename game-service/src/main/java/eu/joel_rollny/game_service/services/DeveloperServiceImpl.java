@@ -6,10 +6,12 @@ import eu.joel_rollny.game_service.repositories.GameRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class DeveloperServiceImpl implements DeveloperService {
     private final GameRepository gameRepository;
     private final GameMapper gameMapper;

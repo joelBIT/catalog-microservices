@@ -40,7 +40,7 @@ public class GameMapper {
         mappedGame.setPlayers(game.players());
         mappedGame.setTitle(game.title());
         mappedGame.setCategory(game.category());
-        mappedGame.setCover(game.cover());
+        mappedGame.setCover(toStoredCover(game.cover()));
         mappedGame.setRom(game.rom());
         mappedGame.setReleaseDate(game.releaseDate());
 
@@ -55,10 +55,35 @@ public class GameMapper {
         mappedGame.setPlayers(game.players());
         mappedGame.setTitle(game.title());
         mappedGame.setCategory(game.category().name());
-        mappedGame.setCover(game.cover());
+        mappedGame.setCover(toStoredCover(game.cover()));
         mappedGame.setRom(game.rom());
         mappedGame.setReleaseDate(game.releaseDate());
 
         return mappedGame;
+    }
+
+    /** Copies the editable fields of the DTO onto an existing (managed) game. The id and created timestamp are untouched. */
+    public void update(Game target, GameDTO source) {
+        target.setDescription(source.description());
+        target.setPublisher(source.publisher());
+        target.setDeveloper(source.developer());
+        target.setPlayers(source.players());
+        target.setTitle(source.title());
+        target.setCategory(source.category());
+        target.setCover(toStoredCover(source.cover()));
+        target.setRom(source.rom());
+        target.setReleaseDate(source.releaseDate());
+    }
+
+    /**
+     * Responses carry the full cover URL (coversUrl + stored value). A client that sends a game back, for
+     * example a GET followed by a PUT, sends that full URL, so strip the prefix before storing. Otherwise the
+     * next read would prepend it a second time. A value without the prefix is stored as it is.
+     */
+    private String toStoredCover(String cover) {
+        if (cover != null && !coversUrl.isEmpty() && cover.startsWith(coversUrl) && cover.length() > coversUrl.length()) {
+            return cover.substring(coversUrl.length());
+        }
+        return cover;
     }
 }
