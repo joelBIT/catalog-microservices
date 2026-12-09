@@ -5,6 +5,7 @@ import eu.joel_rollny.game_service.domain.Game;
 import eu.joel_rollny.game_service.dto.FavouriteDTO;
 import eu.joel_rollny.game_service.dto.GameDTO;
 import eu.joel_rollny.game_service.exceptions.NotFoundException;
+import eu.joel_rollny.game_service.exceptions.UserMismatchException;
 import eu.joel_rollny.game_service.mappers.GameMapper;
 import eu.joel_rollny.game_service.repositories.FavouriteRepository;
 import eu.joel_rollny.game_service.repositories.GameRepository;
@@ -13,7 +14,6 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.InputMismatchException;
 import java.util.List;
 
 @Service
@@ -33,7 +33,7 @@ public class FavouriteServiceImpl implements FavouriteService {
     @Transactional
     public FavouriteDTO addFavourite(long userId, long gameId, long senderId) {
         if (userId != senderId) {
-            throw new InputMismatchException("A sender can only add a favourite to themselves");
+            throw new UserMismatchException("A sender can only add a favourite to themselves");
         }
 
         Game game = gameRepository.findById(gameId)
@@ -53,6 +53,7 @@ public class FavouriteServiceImpl implements FavouriteService {
     }
 
     @Override
+    @Transactional
     public void deleteFavourite(long favouriteId, long senderId) {
         Favourite favourite = favouriteRepository.findById(favouriteId)
                 .orElseThrow(() -> {
@@ -61,7 +62,7 @@ public class FavouriteServiceImpl implements FavouriteService {
                 });
 
         if (favourite.getUserId() != senderId) {
-            throw new InputMismatchException("A sender can only delete their own favourites");
+            throw new UserMismatchException("A sender can only delete their own favourites");
         }
 
         favouriteRepository.delete(favourite);

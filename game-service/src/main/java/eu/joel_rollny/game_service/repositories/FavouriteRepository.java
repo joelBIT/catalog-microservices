@@ -14,6 +14,4 @@ public interface FavouriteRepository extends JpaRepository<Favourite, Long> {
     @Override
     @EntityGraph(attributePaths = "game")
     Optional<Favourite> findById(Long id);
-
-    void deleteById(long favouriteId);
 }

@@ -48,6 +48,7 @@ public class FavouriteController {
 
     @DeleteMapping("/{favourite_id}")
     @PreAuthorize("hasAuthority('SCOPE_api.write')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void deleteFavourite(@PathVariable("favourite_id") Long favouriteId, @AuthenticationPrincipal Jwt jwt) {
         favouriteService.deleteFavourite(favouriteId, userId(jwt));
     }

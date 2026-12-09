@@ -97,7 +97,7 @@ public class FavouriteControllerTests {
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.delete(FAVOURITES_ENDPOINT + "/{favourite_id}", 1)
                 .contentType(MediaType.APPLICATION_JSON));
 
-        response.andExpect(MockMvcResultMatchers.status().isOk());
+        response.andExpect(MockMvcResultMatchers.status().isNoContent());
         verify(favouriteService, times(1)).deleteFavourite(1, 2L);
     }
 }

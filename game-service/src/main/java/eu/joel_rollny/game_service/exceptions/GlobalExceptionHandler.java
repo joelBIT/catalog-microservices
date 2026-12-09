@@ -59,6 +59,12 @@ public class GlobalExceptionHandler {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
     }
 
+    @ExceptionHandler(UserMismatchException.class)
+    public ProblemDetail handleUserMismatchException(UserMismatchException exception) {
+        logger.warn("UserMismatchException: {}", exception.getMessage());
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, exception.getMessage());
+    }
+
     @ExceptionHandler({HttpMessageNotReadableException.class})
     public ProblemDetail handleHttpMessageNotReadableException(HttpMessageNotReadableException exception) {
         logger.error("HttpMessageNotReadableException", exception);
