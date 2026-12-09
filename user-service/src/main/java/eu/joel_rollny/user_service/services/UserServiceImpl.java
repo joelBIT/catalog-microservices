@@ -30,7 +30,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserDTO getUserById(long userId) {
-        UserDTO userDTO = userRepository.findById(userId)
+        UserDTO userDTO = userRepository.findDetailedByUserId(userId)
                 .map(userMapper::map)
                 .orElseThrow(() -> {
                     logger.error("User with id: {} not found", userId);
@@ -56,7 +56,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public AddressDTO getAddressByUserId(long userId) {
-        AddressDTO addressDTO = userRepository.findById(userId)
+        AddressDTO addressDTO = userRepository.findDetailedByUserId(userId)
                 .map(user -> userMapper.map(user.getAddress()))
                 .orElseThrow(() -> {
                     logger.error("Address for user with id: {} not found", userId);
@@ -69,7 +69,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public ProfileDTO getProfileByUserId(long userId) {
-        ProfileDTO profileDTO = userRepository.findById(userId)
+        ProfileDTO profileDTO = userRepository.findDetailedByUserId(userId)
                 .map(user -> userMapper.map(user.getProfile()))
                 .orElseThrow(() -> {
                     logger.error("Profile for user with id: {} not found", userId);

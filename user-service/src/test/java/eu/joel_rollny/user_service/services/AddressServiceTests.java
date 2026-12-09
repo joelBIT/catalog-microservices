@@ -2,6 +2,7 @@ package eu.joel_rollny.user_service.services;
 
 import eu.joel_rollny.user_service.domain.Address;
 import eu.joel_rollny.user_service.dto.AddressDTO;
+import eu.joel_rollny.user_service.dto.UpdateAddressDTO;
 import eu.joel_rollny.user_service.mappers.UserMapper;
 import eu.joel_rollny.user_service.repositories.AddressRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +29,7 @@ public class AddressServiceTests {
 
     private final UserMapper userMapper = new UserMapper();
     private final Address address = new Address();
+    private final UpdateAddressDTO updateAddressDTO = new UpdateAddressDTO(4L, "Mean streets", "123 45", "Cologne", "Germany");
 
     @BeforeEach
     public void setup() {
@@ -56,7 +58,7 @@ public class AddressServiceTests {
         when(addressRepository.save(any(Address.class))).thenReturn(address);
         when(addressRepository.findById(eq(address.getId()))).thenReturn(Optional.of(address));
 
-        AddressDTO result = addressService.updateAddress(userMapper.map(address), address.getUserId());
+        AddressDTO result = addressService.updateAddress(updateAddressDTO, address.getUserId());
 
         assertNotNull(result);
         verify(addressRepository, times(1)).save(any(Address.class));

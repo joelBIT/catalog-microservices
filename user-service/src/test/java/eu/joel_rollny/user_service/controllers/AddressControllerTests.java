@@ -2,6 +2,7 @@ package eu.joel_rollny.user_service.controllers;
 
 import eu.joel_rollny.user_service.configs.SecurityConfig;
 import eu.joel_rollny.user_service.dto.AddressDTO;
+import eu.joel_rollny.user_service.dto.UpdateAddressDTO;
 import eu.joel_rollny.user_service.services.AddressService;
 import org.hamcrest.CoreMatchers;
 import org.junit.jupiter.api.BeforeEach;
@@ -38,11 +39,13 @@ public class AddressControllerTests {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
     private AddressDTO addressDTO;
+    private UpdateAddressDTO updateAddressDTO;
     private MockMvc mockMvc;
 
     @BeforeEach
     void createAddress() {
         addressDTO = new AddressDTO(1L, 3L, "Mean streets", "123 45", "Cologne", "Germany");
+        updateAddressDTO = new UpdateAddressDTO(1L, "Mean streets", "123 45", "Cologne", "Germany");
         mockMvc = MockMvcBuilders.standaloneSetup(new AddressController(addressService))
                 // resolves @AuthenticationPrincipal Jwt from the SecurityContextHolder
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
@@ -68,9 +71,9 @@ public class AddressControllerTests {
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.put(ADDRESSES_ENDPOINT)
                 .with(jwt().jwt(j -> j.subject(String.valueOf(addressDTO.userId())).claim("scope", "api.write")))
                 .contentType(MediaType.APPLICATION_JSON)
-                .content(objectMapper.writeValueAsString(addressDTO)));
+                .content(objectMapper.writeValueAsString(updateAddressDTO)));
 
         response.andExpect(MockMvcResultMatchers.status().isOk());
-        verify(addressService, times(1)).updateAddress(eq(addressDTO), eq(addressDTO.userId()));
+        verify(addressService, times(1)).updateAddress(eq(updateAddressDTO), eq(addressDTO.userId()));
     }
 }

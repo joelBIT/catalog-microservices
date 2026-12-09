@@ -70,12 +70,12 @@ public class UserServiceTests {
 
     @Test
     public void shouldGetUserDTOById() {
-        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+        when(userRepository.findDetailedByUserId(user.getId())).thenReturn(Optional.of(user));
 
         UserDTO result = userService.getUserById(user.getId());
 
         assertEquals(user.getId(), result.id());
-        verify(userRepository, times(1)).findById(user.getId());
+        verify(userRepository, times(1)).findDetailedByUserId(user.getId());
     }
 
     @Test
@@ -91,21 +91,21 @@ public class UserServiceTests {
 
     @Test
     public void shouldGetAddressDTOByUserId() {
-        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+        when(userRepository.findDetailedByUserId(user.getUserId())).thenReturn(Optional.of(user));
 
-        AddressDTO result = userService.getAddressByUserId(user.getId());
+        AddressDTO result = userService.getAddressByUserId(user.getUserId());
 
         assertEquals(user.getAddress().getId(), result.id());
-        verify(userRepository, times(1)).findById(user.getId());
+        verify(userRepository, times(1)).findDetailedByUserId(user.getUserId());
     }
 
     @Test
     public void shouldGetProfileDTOByUserId() {
-        when(userRepository.findById(user.getId())).thenReturn(Optional.of(user));
+        when(userRepository.findDetailedByUserId(user.getUserId())).thenReturn(Optional.of(user));
 
-        ProfileDTO result = userService.getProfileByUserId(user.getId());
+        ProfileDTO result = userService.getProfileByUserId(user.getUserId());
 
         assertEquals(user.getProfile().getId(), result.id());
-        verify(userRepository, times(1)).findById(user.getId());
+        verify(userRepository, times(1)).findDetailedByUserId(user.getUserId());
     }
 }

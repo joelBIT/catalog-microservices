@@ -1,6 +1,7 @@
 package eu.joel_rollny.user_service.controllers;
 
 import eu.joel_rollny.user_service.dto.AddressDTO;
+import eu.joel_rollny.user_service.dto.UpdateAddressDTO;
 import eu.joel_rollny.user_service.services.AddressService;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,7 +35,7 @@ public class AddressController {
 
     @PutMapping
     @PreAuthorize("hasAuthority('SCOPE_api.write')")
-    public AddressDTO updateAddress(@RequestBody @Valid AddressDTO address, @AuthenticationPrincipal Jwt jwt) {
+    public AddressDTO updateAddress(@RequestBody @Valid UpdateAddressDTO address, @AuthenticationPrincipal Jwt jwt) {
         return addressService.updateAddress(address, userId(jwt));
     }
 }

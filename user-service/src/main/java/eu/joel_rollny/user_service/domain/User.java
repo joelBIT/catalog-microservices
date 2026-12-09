@@ -18,7 +18,7 @@ public class User {
 
     @Id
     @GeneratedValue
-    private Long id;         // Is not used as the ID between microservices (use userId instead). The client uses this as ID for the user.
+    private Long id;         // Internal primary key of this table. Not used as the ID between microservices or in lookups; use userId instead.
 
     @Positive
     @Column(nullable = false, unique = true)

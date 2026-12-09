@@ -41,8 +41,8 @@ public class UserController {
 
     @GetMapping("/{user_id}")
     @PreAuthorize("hasRole('ADMIN') and hasAuthority('SCOPE_api.read')")
-    public UserDTO getUser(@PathVariable("user_id") Long id) {
-        return userService.getUserById(id);
+    public UserDTO getUser(@PathVariable("user_id") Long userId) {
+        return userService.getUserById(userId);
     }
 
     @GetMapping
@@ -55,13 +55,13 @@ public class UserController {
 
     @GetMapping("/{user_id}/address")
     @PreAuthorize("hasRole('ADMIN') and hasAuthority('SCOPE_api.read')")
-    public AddressDTO getAddress(@PathVariable("user_id") Long id) {
-        return userService.getAddressByUserId(id);
+    public AddressDTO getAddress(@PathVariable("user_id") Long userId) {
+        return userService.getAddressByUserId(userId);
     }
 
     @GetMapping("/{user_id}/profile")
     @PreAuthorize("hasRole('ADMIN') and hasAuthority('SCOPE_api.read')")
-    public ProfileDTO getProfile(@PathVariable("user_id") Long id) {
-        return userService.getProfileByUserId(id);
+    public ProfileDTO getProfile(@PathVariable("user_id") Long userId) {
+        return userService.getProfileByUserId(userId);
     }
 }

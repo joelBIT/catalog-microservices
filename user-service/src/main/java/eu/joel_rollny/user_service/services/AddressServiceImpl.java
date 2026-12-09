@@ -2,6 +2,7 @@ package eu.joel_rollny.user_service.services;
 
 import eu.joel_rollny.user_service.domain.Address;
 import eu.joel_rollny.user_service.dto.AddressDTO;
+import eu.joel_rollny.user_service.dto.UpdateAddressDTO;
 import eu.joel_rollny.user_service.exceptions.UserMismatchException;
 import eu.joel_rollny.user_service.exceptions.NotFoundException;
 import eu.joel_rollny.user_service.mappers.UserMapper;
@@ -39,7 +40,7 @@ public class AddressServiceImpl implements AddressService {
     }
 
     @Override
-    public AddressDTO updateAddress(AddressDTO address, long userId) {
+    public AddressDTO updateAddress(UpdateAddressDTO address, long userId) {
         Address foundAddress = addressRepository.findById(address.id())
                 .orElseThrow(() -> {
                     logger.warn("Address with id {} not found when trying to update address", address.id());
@@ -58,7 +59,7 @@ public class AddressServiceImpl implements AddressService {
     /**
      * Add the fields that a user is allowed to update in their address.
      */
-    private Address updateAddress(Address foundAddress, AddressDTO address) {
+    private Address updateAddress(Address foundAddress, UpdateAddressDTO address) {
         foundAddress.setCity(address.city());
         foundAddress.setCountry(address.country());
         foundAddress.setStreet(address.street());
