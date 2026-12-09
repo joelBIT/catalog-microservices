@@ -1,0 +1,10 @@
+services:
+  review-service:
+    environment:
+      KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+    networks:
+      - platform
+
+networks:
+  platform:
+    external: true

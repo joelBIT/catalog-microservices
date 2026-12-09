@@ -10,6 +10,7 @@ public final class ReviewUtils {
     private ReviewUtils() {}
 
     public static final String REVIEWS_ENDPOINT = "/api/v1/reviews";
+    public static final String USERNAME_UPDATED_EVENT = "USERNAME_UPDATED";
 
     /**
      * Puts a JWT with the given subject into the security context, like the resource server filter would.
