@@ -15,5 +15,5 @@ public record GameDTO(
         @NotBlank String cover,
         @NotBlank String description,
         boolean rom,
-        String category,
+        @NotBlank String category,
         @NotNull LocalDate releaseDate) { }

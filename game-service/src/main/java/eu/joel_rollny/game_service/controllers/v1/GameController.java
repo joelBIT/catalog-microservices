@@ -39,7 +39,7 @@ public class GameController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @PreAuthorize("hasAuthority('SCOPE_api.write')")
+    @PreAuthorize("hasRole('ADMIN') and hasAuthority('SCOPE_api.write')")
     public GameDTO createGame(@RequestBody @Valid CreateGameDTO game) {
         return gameService.createGame(game);
     }

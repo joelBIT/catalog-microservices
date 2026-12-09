@@ -1,6 +1,7 @@
 package eu.joel_rollny.game_service.mappers;
 
 import eu.joel_rollny.game_service.domain.Game;
+import eu.joel_rollny.game_service.domain.GameCategory;
 import eu.joel_rollny.game_service.dto.CreateGameDTO;
 import eu.joel_rollny.game_service.dto.GameDTO;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +40,7 @@ public class GameMapper {
         mappedGame.setDeveloper(game.developer());
         mappedGame.setPlayers(game.players());
         mappedGame.setTitle(game.title());
-        mappedGame.setCategory(game.category());
+        mappedGame.setCategory(toStoredCategory(game.category()));
         mappedGame.setCover(toStoredCover(game.cover()));
         mappedGame.setRom(game.rom());
         mappedGame.setReleaseDate(game.releaseDate());
@@ -54,7 +55,7 @@ public class GameMapper {
         mappedGame.setDeveloper(game.developer());
         mappedGame.setPlayers(game.players());
         mappedGame.setTitle(game.title());
-        mappedGame.setCategory(game.category().name());
+        mappedGame.setCategory(game.category().label);
         mappedGame.setCover(toStoredCover(game.cover()));
         mappedGame.setRom(game.rom());
         mappedGame.setReleaseDate(game.releaseDate());
@@ -69,7 +70,7 @@ public class GameMapper {
         target.setDeveloper(source.developer());
         target.setPlayers(source.players());
         target.setTitle(source.title());
-        target.setCategory(source.category());
+        target.setCategory(toStoredCategory(source.category()));
         target.setCover(toStoredCover(source.cover()));
         target.setRom(source.rom());
         target.setReleaseDate(source.releaseDate());
@@ -85,5 +86,11 @@ public class GameMapper {
             return cover.substring(coversUrl.length());
         }
         return cover;
+    }
+
+    private String toStoredCategory(String category) {
+        return GameCategory.fromStored(category)
+                .map(c -> c.label)
+                .orElse(category); // unknown values are stored as sent
     }
 }
