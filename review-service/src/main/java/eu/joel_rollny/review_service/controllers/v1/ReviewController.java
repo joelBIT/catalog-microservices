@@ -15,8 +15,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import static eu.joel_rollny.review_service.utils.ReviewUtils.REVIEWS_ENDPOINT;
-import static eu.joel_rollny.review_service.utils.ReviewUtils.userId;
+import static eu.joel_rollny.review_service.utils.ReviewUtils.*;
 
 @RestController
 @Validated
@@ -59,11 +58,9 @@ public class ReviewController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public ReviewDTO createReview(@RequestBody @Valid CreateReviewDTO review, @AuthenticationPrincipal Jwt jwt) {
-        if (jwt.getSubject() == null) {
-            return reviewService.addReview(review, null);   // Anyone is allowed to create reviews, even unauthenticated requests
-        }
-        return reviewService.addReview(review, userId(jwt));
+        return reviewService.addReview(review, userId(jwt), username(jwt));
     }
 
     @DeleteMapping("/{review_id}")

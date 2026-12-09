@@ -32,7 +32,7 @@ public class SecurityConfig {
                         .requestMatchers("/actuator/health").permitAll()
                         // Keep in sync with the public GET list in the gateway's GatewaySecurityConfig.
                         // Anonymous requests arrive here with no Authorization header at all.
-                        .requestMatchers(HttpMethod.GET, "/api/v1/games/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/reviews/**").permitAll()
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

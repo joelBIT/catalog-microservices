@@ -68,6 +68,11 @@ public class InternalTokenIssuer {
             claims.claim("client_id", clientId);
         }
 
+        String username = principal.getAttribute("preferred_username");
+        if (username != null) {
+            claims.claim("preferred_username", username);
+        }
+
         JwsHeader header = JwsHeader.with(SignatureAlgorithm.RS256).build();
         return encoder.encode(JwtEncoderParameters.from(header, claims.build())).getTokenValue();
     }

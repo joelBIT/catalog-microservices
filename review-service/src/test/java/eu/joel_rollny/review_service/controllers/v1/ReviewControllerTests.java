@@ -44,7 +44,7 @@ public class ReviewControllerTests {
     @BeforeEach
     void createGame() {
         reviewDTO = new ReviewDTO(3L, "Mega Man rules x5", "Mega Man", 5, 67L, "Karl Kurtz", 5, reviewDate);
-        updateReviewDTO = new UpdateReviewDTO(3L, "Mega Man rules x5", "Mega Man", "Karl Kurtz", 5);
+        updateReviewDTO = new UpdateReviewDTO(3L, "Mega Man rules x5", "Mega Man", 5);
         mockMvc = MockMvcBuilders.standaloneSetup(new ReviewController(reviewService))
                 // resolves @AuthenticationPrincipal Jwt from the SecurityContextHolder
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
@@ -121,9 +121,9 @@ public class ReviewControllerTests {
 
     @Test
     public void shouldReturnCreatedReview() throws Exception {
-        authenticateWithSubject(reviewDTO.reviewerId() + "");
-        CreateReviewDTO newReview = new CreateReviewDTO( "Mega Man rules x5", "Mega Man", 5,  "Karl Kurtz", 5);
-        when(reviewService.addReview(newReview, reviewDTO.reviewerId())).thenReturn(reviewDTO);
+        authenticateWithSubject(reviewDTO.reviewerId() + "", "Karl Kurtz");
+        CreateReviewDTO newReview = new CreateReviewDTO( "Mega Man rules x5", "Mega Man", 5, 5);
+        when(reviewService.addReview(newReview, reviewDTO.reviewerId(),  "Karl Kurtz")).thenReturn(reviewDTO);
 
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.post(REVIEWS_ENDPOINT)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -131,12 +131,12 @@ public class ReviewControllerTests {
 
         response.andExpect(MockMvcResultMatchers.status().isCreated())
                 .andExpect(MockMvcResultMatchers.jsonPath("$.id", CoreMatchers.is((int) reviewDTO.id())));
-        verify(reviewService, times(1)).addReview(newReview, reviewDTO.reviewerId());
+        verify(reviewService, times(1)).addReview(newReview, reviewDTO.reviewerId(), "Karl Kurtz");
     }
 
     @Test
     public void shouldReturnUpdatedReview() throws Exception {
-        authenticateWithSubject(reviewDTO.reviewerId() + "");
+        authenticateWithSubject(reviewDTO.reviewerId() + "", "Karl Kurtz");
         ResultActions response = mockMvc.perform(MockMvcRequestBuilders.put(REVIEWS_ENDPOINT)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(reviewDTO)));

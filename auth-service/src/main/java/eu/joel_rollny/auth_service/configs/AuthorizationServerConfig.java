@@ -5,6 +5,7 @@ import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
 import com.nimbusds.jose.jwk.source.JWKSource;
 import com.nimbusds.jose.proc.SecurityContext;
+import eu.joel_rollny.auth_service.repositories.AuthRepository;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -154,7 +155,7 @@ public class AuthorizationServerConfig {
      * by the introspection endpoint, which is where the gateway reads them.
      */
     @Bean
-    OAuth2TokenCustomizer<OAuth2TokenClaimsContext> tokenCustomizer() {
+    OAuth2TokenCustomizer<OAuth2TokenClaimsContext> tokenCustomizer(AuthRepository authRepository) {
         return context -> {
             if (!OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
                 return;
@@ -166,6 +167,15 @@ public class AuthorizationServerConfig {
                     .map(GrantedAuthority::getAuthority)
                     .collect(Collectors.toSet());
             context.getClaims().claim("roles", roles);
+
+            // The principal name is the user id. The username is looked up here so it is current at issue time
+            // (a refresh-token grant runs this again).
+            try {
+                authRepository.findById(Long.parseLong(context.getPrincipal().getName()))
+                        .ifPresent(user -> context.getClaims().claim("preferred_username", user.getUsername()));
+            } catch (NumberFormatException ignored) {
+                // not a user principal; no username claim
+            }
         };
     }
 

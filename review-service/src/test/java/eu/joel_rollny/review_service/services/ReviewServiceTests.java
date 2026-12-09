@@ -52,7 +52,7 @@ public class ReviewServiceTests {
         review.setRating(5);
         review.setDate(reviewDate);
 
-        updateReviewDTO = new UpdateReviewDTO(3L, "Mega Man rules x5", "Mega Man", "Karl Kurtz", 5);
+        updateReviewDTO = new UpdateReviewDTO(3L, "Mega Man rules x5", "Mega Man", 5);
     }
 
     @Test
@@ -105,8 +105,8 @@ public class ReviewServiceTests {
     public void shouldReturnCreatedReview() {
         when(reviewRepository.save(any(Review.class))).thenReturn(review);
 
-        CreateReviewDTO reviewDTO = new CreateReviewDTO( "Mega Man rules x5", "Mega Man", 5,  "Karl Kurtz", 5);
-        ReviewDTO result = reviewService.addReview(reviewDTO, 3L);
+        CreateReviewDTO reviewDTO = new CreateReviewDTO( "Mega Man rules x5", "Mega Man", 5,  5);
+        ReviewDTO result = reviewService.addReview(reviewDTO, 3L, "Karl Kurtz");
 
         assertNotNull(result);
         verify(reviewRepository, times(1)).save(any(Review.class));

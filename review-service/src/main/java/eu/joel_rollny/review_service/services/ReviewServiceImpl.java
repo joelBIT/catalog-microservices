@@ -16,8 +16,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
-import java.util.Objects;
-
 @Service
 public class ReviewServiceImpl implements ReviewService {
     private final ReviewRepository reviewRepository;
@@ -30,11 +28,10 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public ReviewDTO addReview(CreateReviewDTO review, Long userId) {
+    public ReviewDTO addReview(CreateReviewDTO review, long userId, String reviewerName) {
         Review mappedReview = reviewMapper.map(review);
-        if (Objects.nonNull(userId)) {      // Anyone is allowed to create reviews, not only authenticated users
-            mappedReview.setReviewerId(userId);
-        }
+        mappedReview.setReviewerId(userId);
+        mappedReview.setReviewerName(reviewerName);
         Review createdReview = reviewRepository.save(mappedReview);
         logger.info("Created review for game with id: {} by user with id: {}", review.gameId(), userId);
         return reviewMapper.map(createdReview);
@@ -55,7 +52,6 @@ public class ReviewServiceImpl implements ReviewService {
         foundReview.setReview(review.review());
         foundReview.setHeading(review.heading());
         foundReview.setRating(review.rating());
-        foundReview.setReviewerName(review.reviewerName());
         Review updatedReview = reviewRepository.save(foundReview);
 
         logger.info("Updated review for game with id: {} by user with id: {}", foundReview.getGameId(), foundReview.getReviewerId());
