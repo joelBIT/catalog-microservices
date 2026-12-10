@@ -36,6 +36,7 @@ public class FavouriteServiceTests {
     private final GameMapper gameMapper = new GameMapper("/covers/");
     private final Game game = new Game();
     private Favourite favourite;
+    private final long USER_ID = 55L;
 
     @BeforeEach
     void setUp() {
@@ -60,7 +61,7 @@ public class FavouriteServiceTests {
     public void shouldGetFavouriteDTOById() {
         when(favouriteRepository.findById(1L)).thenReturn(Optional.of(favourite));
 
-        FavouriteDTO result = favouriteService.getFavouriteById(1L);
+        FavouriteDTO result = favouriteService.getFavouriteById(1L, USER_ID, true);
         assertNotNull(result);
         verify(favouriteRepository, times(1)).findById(1L);
     }
@@ -71,7 +72,7 @@ public class FavouriteServiceTests {
         favourites.add(favourite);
         when(favouriteRepository.findByUserId(2L)).thenReturn(favourites);
 
-        List<FavouriteDTO> result = favouriteService.getFavourites(2L);
+        List<FavouriteDTO> result = favouriteService.getFavourites(2L, USER_ID, true);
 
         assertNotNull(result);
         assertEquals(1, result.size());

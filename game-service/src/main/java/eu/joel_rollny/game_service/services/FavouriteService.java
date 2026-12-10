@@ -7,6 +7,6 @@ import java.util.List;
 public interface FavouriteService {
     FavouriteDTO addFavourite(long userId, long gameId, long senderId);
     void deleteFavourite(long favouriteId, long senderId);
-    FavouriteDTO getFavouriteById(long favouriteId);
-    List<FavouriteDTO> getFavourites(long userId);
+    FavouriteDTO getFavouriteById(long favouriteId, long senderId, boolean admin);
+    List<FavouriteDTO> getFavourites(long userId, long senderId, boolean admin);
 }

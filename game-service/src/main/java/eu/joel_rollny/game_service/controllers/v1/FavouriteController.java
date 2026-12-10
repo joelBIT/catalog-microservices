@@ -13,8 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-import static eu.joel_rollny.game_service.utils.GameUtils.FAVOURITES_ENDPOINT;
-import static eu.joel_rollny.game_service.utils.GameUtils.userId;
+import static eu.joel_rollny.game_service.utils.GameUtils.*;
 
 /**
  * Handles collections of games (i.e., games a user has marked as "favourite").
@@ -30,13 +29,15 @@ public class FavouriteController {
     }
 
     @GetMapping("/{favourite_id}")
-    public FavouriteDTO getFavourite(@PathVariable("favourite_id") Long id) {
-        return favouriteService.getFavouriteById(id);
+    @PreAuthorize("hasAuthority('SCOPE_api.read')")
+    public FavouriteDTO getFavourite(@PathVariable("favourite_id") Long id, @AuthenticationPrincipal Jwt jwt) {
+        return favouriteService.getFavouriteById(id, userId(jwt), isAdmin());
     }
 
     @GetMapping("/user/{user_id}")
-    public List<FavouriteDTO> getFavourites(@PathVariable("user_id") long userId) {
-        return favouriteService.getFavourites(userId);
+    @PreAuthorize("hasAuthority('SCOPE_api.read')")
+    public List<FavouriteDTO> getFavourites(@PathVariable("user_id") long userId, @AuthenticationPrincipal Jwt jwt) {
+        return favouriteService.getFavourites(userId, userId(jwt), isAdmin());
     }
 
     @PostMapping

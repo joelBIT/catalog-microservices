@@ -50,12 +50,13 @@ public class FavouriteControllerTests {
 
     @Test
     public void shouldRetrieveFavouritesForUser() throws Exception {
+        authenticateWithSubject("55", "SCOPE_api.read");   // the token's user owns favourite 1
         List<FavouriteDTO> favourites = new ArrayList<>();
         favourites.add(new FavouriteDTO(1L, USER_ID, gameDTO));
         favourites.add(new FavouriteDTO(2L, USER_ID, gameDTO));
-        when(favouriteService.getFavourites(3L)).thenReturn(favourites);
+        when(favouriteService.getFavourites(USER_ID, USER_ID, false)).thenReturn(favourites);
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(FAVOURITES_ENDPOINT + "/user/{user_id}", 3)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(FAVOURITES_ENDPOINT + "/user/{user_id}", USER_ID)
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())
@@ -65,9 +66,10 @@ public class FavouriteControllerTests {
 
     @Test
     public void shouldReturnFavouriteById() throws Exception {
-        when(favouriteService.getFavouriteById(2)).thenReturn(new FavouriteDTO(1L, USER_ID, gameDTO));
+        authenticateWithSubject("1", "SCOPE_api.read");   // the token's user owns favourite 1
+        when(favouriteService.getFavouriteById(1L, 1L, false)).thenReturn(new FavouriteDTO(1L, 1L, gameDTO));
 
-        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(FAVOURITES_ENDPOINT + "/{id}", 2)
+        ResultActions response = mockMvc.perform(MockMvcRequestBuilders.get(FAVOURITES_ENDPOINT + "/{id}", 1)
                 .contentType(MediaType.APPLICATION_JSON));
 
         response.andExpect(MockMvcResultMatchers.status().isOk())

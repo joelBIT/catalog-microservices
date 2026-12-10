@@ -4,6 +4,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
+import org.springframework.security.core.Authentication;
 
 public final class GameUtils {
 
@@ -19,11 +20,11 @@ public final class GameUtils {
      * Puts a JWT with the given subject into the security context, like the resource server filter would.
      * Used in tests.
      */
-    public static void authenticateWithSubject(String subject) {
+    public static void authenticateWithSubject(String subject, String... scopes) {
         Jwt jwt = Jwt.withTokenValue("test-token")
                 .header("alg", "none")
                 .subject(subject)
-                .claim("scope", "api.write")
+                .claim("scope", String.join(" ", scopes))
                 .build();
         SecurityContextHolder.getContext().setAuthentication(new JwtAuthenticationToken(jwt));
     }
@@ -38,5 +39,12 @@ public final class GameUtils {
         } catch (NumberFormatException e) {
             throw new AccessDeniedException("Token does not belong to a user");
         }
+    }
+
+    /** True if the authenticated caller has the ADMIN role (the "roles" claim becomes ROLE_ADMIN in the converter). */
+    public static boolean isAdmin() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        return authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
     }
 }

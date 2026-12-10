@@ -71,21 +71,29 @@ public class FavouriteServiceImpl implements FavouriteService {
 
     @Override
     @Transactional(readOnly = true)
-    public FavouriteDTO getFavouriteById(long favouriteId) {
-        FavouriteDTO favourite = favouriteRepository.findById(favouriteId)
-                .map(this::map)
+    public FavouriteDTO getFavouriteById(long favouriteId, long senderId, boolean admin) {
+        Favourite favourite = favouriteRepository.findById(favouriteId)
                 .orElseThrow(() -> {
                     logger.error("Favourite with id: {} not found", favouriteId);
                     return new NotFoundException("No favourite found for id " + favouriteId);
                 });
 
+        if (!admin && favourite.getUserId() != senderId) {
+            // Same response as a missing id, so callers cannot probe which ids exist.
+            logger.warn("User {} tried to read favourite {} owned by another user", senderId, favouriteId);
+            throw new NotFoundException("No favourite found for id " + favouriteId);
+        }
+
         logger.info("Successfully fetched favourite with id: {}", favouriteId);
-        return favourite;
+        return map(favourite);
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<FavouriteDTO> getFavourites(long userId) {
+    public List<FavouriteDTO> getFavourites(long userId, long senderId, boolean admin) {
+        if (!admin && userId != senderId) {
+            throw new UserMismatchException("A user can only read their own favourites");
+        }
         logger.info("Retrieving favourites for user with id: {}", userId);
         return favouriteRepository.findByUserId(userId)
                 .stream()
