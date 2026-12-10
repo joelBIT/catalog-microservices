@@ -76,6 +76,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.invalidateSessions();
         authRepository.save(user);
         tokenRevoker.revokeAllFor(String.valueOf(user.getId()));
     }
@@ -133,6 +134,9 @@ public class AuthServiceImpl implements AuthService {
             return;
         }
         user.setEnabled(isEnabled);
+        if (!isEnabled) {
+            user.invalidateSessions();
+        }
         authRepository.save(user);
         if (!isEnabled) {
             // Refresh tokens would otherwise keep minting access tokens for up to 7 days.
@@ -163,6 +167,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         user.replaceRoles(validated);
+        user.invalidateSessions();
         authRepository.saveAndFlush(user);
         outboxWriter.rolesChanged(user);                     // event and role change commit together
         tokenRevoker.revokeAllFor(String.valueOf(userId));   // old tokens still carry the old roles, so they must die

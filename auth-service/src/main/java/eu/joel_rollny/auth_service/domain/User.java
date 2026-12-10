@@ -42,6 +42,10 @@ public class User {
     @Column(nullable = false)
     private boolean enabled;
 
+    /** Bumped whenever existing browser sessions must stop working: password change, disable, role change. */
+    @Column(nullable = false)
+    private long securityVersion;
+
     @Column(updatable = false, nullable = false)
     private LocalDateTime created;
 
@@ -99,6 +103,14 @@ public class User {
     public void replaceRoles(String... newRoles) {
         this.roles.clear();
         this.roles.addAll(Arrays.asList(newRoles));
+    }
+
+    public long getSecurityVersion() {
+        return securityVersion;
+    }
+
+    public void invalidateSessions() {
+        this.securityVersion++;
     }
 
     @Override

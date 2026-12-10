@@ -1,6 +1,7 @@
 package eu.joel_rollny.auth_service.configs;
 
 import eu.joel_rollny.auth_service.security.Oauth21AuthorizationRequestValidator;
+import eu.joel_rollny.auth_service.security.SessionSecurity;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,10 +31,7 @@ import org.springframework.security.oauth2.server.resource.introspection.OpaqueT
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
-import org.springframework.security.web.context.DelegatingSecurityContextRepository;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
-import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
-import org.springframework.security.web.context.SecurityContextRepository;
+import org.springframework.security.web.context.*;
 import org.springframework.security.web.util.matcher.AnyRequestMatcher;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
 
@@ -50,7 +48,7 @@ public class SecurityConfig {
 
     @Bean
     @Order(1)
-    SecurityFilterChain authorizationServerFilterChain(HttpSecurity http, UserInfoMapper userInfoMapper, OpaqueTokenIntrospector introspector) {
+    SecurityFilterChain authorizationServerFilterChain(HttpSecurity http, UserInfoMapper userInfoMapper, OpaqueTokenIntrospector introspector, SessionSecurity sessionSecurity) {
         // text/html (a browser) -> login page. The wildcard */* sent by API tools is ignored on purpose,
         // otherwise Bruno or curl would be redirected to an HTML page too.
         MediaTypeRequestMatcher browserRequests = new MediaTypeRequestMatcher(MediaType.TEXT_HTML);
@@ -81,7 +79,8 @@ public class SecurityConfig {
                 // are checked by the AuthorizationServerOpaqueTokenIntrospector bean (a direct lookup in the
                 // OAuth2AuthorizationService), not as JWTs.
                 .oauth2ResourceServer(rs -> rs
-                        .jwt(jwt -> jwt.authenticationManager(opaqueTokenAuthenticationManager)));
+                        .jwt(jwt -> jwt.authenticationManager(opaqueTokenAuthenticationManager)))
+                .addFilterAfter(new StaleSessionFilter(sessionSecurity), SecurityContextHolderFilter.class);
 
         return http.build();
     }
@@ -91,7 +90,9 @@ public class SecurityConfig {
     SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http,
                                                    JwtAuthenticationConverter converter,
                                                    @Value("${gateway.internal-jwks-uri}") String jwksUri,
-                                                   @Value("${gateway.internal-issuer}") String issuer) {
+                                                   @Value("${gateway.internal-issuer}") String issuer,
+                                                   SessionSecurity sessionSecurity,
+                                                   SessionStampingSuccessHandler successHandler) {
 
         // Built here, not as a @Bean: a second JwtDecoder bean would clash with the one chain 1 uses.
         NimbusJwtDecoder internalDecoder = NimbusJwtDecoder.withJwkSetUri(jwksUri).build();
@@ -102,8 +103,9 @@ public class SecurityConfig {
                         .requestMatchers(AUTH_ENDPOINT + "/signup", AUTH_ENDPOINT + "/signin").permitAll()
                         .requestMatchers("/login", "/default-ui.css", "/error", "/actuator/health").permitAll()
                         .anyRequest().authenticated())
-                .formLogin(Customizer.withDefaults())
-                .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.decoder(internalDecoder).jwtAuthenticationConverter(converter)));
+                .formLogin(form -> form.successHandler(successHandler))
+                .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwt.decoder(internalDecoder).jwtAuthenticationConverter(converter)))
+                .addFilterAfter(new StaleSessionFilter(sessionSecurity), SecurityContextHolderFilter.class);
         return http.build();
     }
 

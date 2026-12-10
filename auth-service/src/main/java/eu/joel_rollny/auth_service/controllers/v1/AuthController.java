@@ -1,6 +1,7 @@
 package eu.joel_rollny.auth_service.controllers.v1;
 
 import eu.joel_rollny.auth_service.dto.*;
+import eu.joel_rollny.auth_service.security.SessionSecurity;
 import eu.joel_rollny.auth_service.services.AuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -29,12 +30,14 @@ public class AuthController {
     private final AuthService authService;
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository;
+    private final SessionSecurity sessionSecurity;
     private final SecurityContextHolderStrategy securityContextHolderStrategy = SecurityContextHolder.getContextHolderStrategy();
 
-    public AuthController(AuthService authService, AuthenticationManager authenticationManager, SecurityContextRepository securityContextRepository) {
+    public AuthController(AuthService authService, AuthenticationManager authenticationManager, SecurityContextRepository securityContextRepository, SessionSecurity sessionSecurity) {
         this.authService = authService;
         this.authenticationManager = authenticationManager;
         this.securityContextRepository = securityContextRepository;
+        this.sessionSecurity = sessionSecurity;
     }
 
     @PostMapping("/signup")
@@ -57,6 +60,7 @@ public class AuthController {
         context.setAuthentication(authentication);
         securityContextHolderStrategy.setContext(context);
         securityContextRepository.saveContext(context, request, response);
+        sessionSecurity.stamp(request, authentication);
 
         return authService.getUser(Long.parseLong(authentication.getName()));
     }
