@@ -36,19 +36,20 @@ public class CorsConfig {
         // Authorization header, so no cookies are needed.
         CorsConfiguration bearerApi = createBearerApi(origins);
 
+        // /signin sets the session cookie that /oauth2/authorize relies on, so a browser fetch() needs
+        // credentials: "include". That requires allowCredentials=true and exact origins (enforced above).
+        // UrlBasedCorsConfigurationSource returns the FIRST matching pattern, not the most specific one,
+        // so this must be registered before /api/**.
+        CorsConfiguration authApi = new CorsConfiguration(bearerApi);
+        authApi.setAllowCredentials(true);
+        source.registerCorsConfiguration("/api/v1/auth/**", authApi);
+
         source.registerCorsConfiguration("/api/**", bearerApi);
         source.registerCorsConfiguration("/oauth2/token", bearerApi);
         source.registerCorsConfiguration("/oauth2/jwks", bearerApi);
         source.registerCorsConfiguration("/userinfo", bearerApi);
         source.registerCorsConfiguration("/.well-known/openid-configuration", bearerApi);
         source.registerCorsConfiguration("/.well-known/oauth-authorization-server", bearerApi);
-
-        // /signin sets the session cookie that /oauth2/authorize relies on,
-        // so a browser fetch() needs credentials: "include". That requires allowCredentials=true
-        // and exact origins (which are enforced). The more specific pattern wins over /api/**.
-        CorsConfiguration authApi = new CorsConfiguration(bearerApi);
-        authApi.setAllowCredentials(true);
-        source.registerCorsConfiguration("/api/v1/auth/**", authApi);
 
         // Deliberately absent: /oauth2/authorize. The browser is redirected there, never fetch()es it.
         return source;
