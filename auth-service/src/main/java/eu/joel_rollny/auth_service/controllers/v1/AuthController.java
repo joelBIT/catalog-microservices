@@ -80,7 +80,6 @@ public class AuthController {
     @PreAuthorize("hasAuthority('SCOPE_api.write')")
     public void changeUsername(@RequestBody @Valid ChangeUsernameDTO dto, @AuthenticationPrincipal Jwt jwt) {
         authService.changeUsername(dto.username(), userId(jwt));
-        // TODO: Publish a USERNAME_UPDATED_EVENT so that the user service updates the username for the user
     }
 
     /**
