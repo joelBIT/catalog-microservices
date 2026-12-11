@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 public interface ReviewRepository extends JpaRepository<Review, Long> {
     Page<Review> findAllByReviewerId(long reviewerId, Pageable pageable);
     Page<Review> findAllByGameId(int gameId, Pageable pageable);
+    boolean existsByReviewerIdAndGameId(long reviewerId, int gameId);
 
     @Modifying
     @Query("update Review r set r.reviewerName = :name where r.reviewerId = :userId")

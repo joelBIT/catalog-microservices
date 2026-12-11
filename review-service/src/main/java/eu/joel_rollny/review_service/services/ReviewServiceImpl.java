@@ -5,6 +5,7 @@ import eu.joel_rollny.review_service.dto.CreateReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewListDTO;
 import eu.joel_rollny.review_service.dto.UpdateReviewDTO;
+import eu.joel_rollny.review_service.exceptions.DuplicateException;
 import eu.joel_rollny.review_service.exceptions.NotFoundException;
 import eu.joel_rollny.review_service.exceptions.UserMismatchException;
 import eu.joel_rollny.review_service.mappers.ReviewMapper;
@@ -29,10 +30,15 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     public ReviewDTO addReview(CreateReviewDTO review, long userId, String reviewerName) {
+        if (reviewRepository.existsByReviewerIdAndGameId(userId, review.gameId())) {
+            throw new DuplicateException("You have already reviewed this game");
+        }
+
         Review mappedReview = reviewMapper.map(review);
         mappedReview.setReviewerId(userId);
         mappedReview.setReviewerName(reviewerName);
-        Review createdReview = reviewRepository.save(mappedReview);
+        Review createdReview = reviewRepository.saveAndFlush(mappedReview);     // a race on the unique constraint fails here
+
         logger.info("Created review for game with id: {} by user with id: {}", review.gameId(), userId);
         return reviewMapper.map(createdReview);
     }

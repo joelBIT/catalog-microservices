@@ -5,6 +5,7 @@ import eu.joel_rollny.review_service.dto.CreateReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewListDTO;
 import eu.joel_rollny.review_service.dto.UpdateReviewDTO;
+import eu.joel_rollny.review_service.exceptions.DuplicateException;
 import eu.joel_rollny.review_service.mappers.ReviewMapper;
 import eu.joel_rollny.review_service.repositories.ReviewRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -20,8 +21,7 @@ import org.springframework.data.domain.Pageable;
 import java.time.LocalDate;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -103,13 +103,23 @@ public class ReviewServiceTests {
 
     @Test
     public void shouldReturnCreatedReview() {
-        when(reviewRepository.save(any(Review.class))).thenReturn(review);
+        when(reviewRepository.saveAndFlush(any(Review.class))).thenReturn(review);
 
         CreateReviewDTO reviewDTO = new CreateReviewDTO( "Mega Man rules x5", "Mega Man", 5,  5);
         ReviewDTO result = reviewService.addReview(reviewDTO, 3L, "Karl Kurtz");
 
         assertNotNull(result);
-        verify(reviewRepository, times(1)).save(any(Review.class));
+        verify(reviewRepository, times(1)).saveAndFlush(any(Review.class));
+    }
+
+    @Test
+    public void shouldRejectSecondReviewOfTheSameGame() {
+        when(reviewRepository.existsByReviewerIdAndGameId(3L, 5)).thenReturn(true);
+
+        assertThrows(DuplicateException.class,
+                () -> reviewService.addReview(new CreateReviewDTO("x", "y", 5, 5), 3L, "Karl Kurtz"));
+
+        verify(reviewRepository, never()).saveAndFlush(any());
     }
 
     @Test

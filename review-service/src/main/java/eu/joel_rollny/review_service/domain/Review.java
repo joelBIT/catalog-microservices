@@ -1,6 +1,7 @@
 package eu.joel_rollny.review_service.domain;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -9,7 +10,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "REVIEWS")
+@Table(name = "REVIEWS",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"reviewer_id", "game_id"}))
 public class Review {
 
     public Review() {}
@@ -24,16 +26,18 @@ public class Review {
     private String heading;
 
     @Positive
-    @Column(nullable = false)
+    @Column(name = "game_id", nullable = false)
     private int gameId;
 
     @Positive
+    @Column(name = "reviewer_id")
     private long reviewerId;         // Is the same as the userId in the user service
 
     @NotBlank
     private String reviewerName;
 
     @Positive
+    @Max(5)
     @Column(nullable = false)
     private int rating;
 
