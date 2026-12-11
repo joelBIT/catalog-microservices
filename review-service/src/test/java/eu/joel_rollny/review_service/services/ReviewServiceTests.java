@@ -6,6 +6,7 @@ import eu.joel_rollny.review_service.dto.ReviewDTO;
 import eu.joel_rollny.review_service.dto.ReviewListDTO;
 import eu.joel_rollny.review_service.dto.UpdateReviewDTO;
 import eu.joel_rollny.review_service.exceptions.DuplicateException;
+import eu.joel_rollny.review_service.exceptions.GlobalExceptionHandler;
 import eu.joel_rollny.review_service.mappers.ReviewMapper;
 import eu.joel_rollny.review_service.repositories.ReviewRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -14,11 +15,17 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.core.MethodParameter;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ProblemDetail;
+import org.springframework.validation.BeanPropertyBindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 
 import java.time.LocalDate;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -120,6 +127,24 @@ public class ReviewServiceTests {
                 () -> reviewService.addReview(new CreateReviewDTO("x", "y", 5, 5), 3L, "Karl Kurtz"));
 
         verify(reviewRepository, never()).saveAndFlush(any());
+    }
+
+    @Test
+    void validationErrorsBecomeAProblemDetailWithAnErrorsMap() throws Exception {
+        BeanPropertyBindingResult result = new BeanPropertyBindingResult(new Object(), "dto");
+        result.addError(new FieldError("dto", "rating", "must be greater than 0"));
+        result.addError(new FieldError("dto", "rating", "must be less than or equal to 5"));
+        result.addError(new FieldError("dto", "heading", "must not be blank"));
+        MethodParameter parameter = new MethodParameter(Object.class.getMethod("equals", Object.class), 0);
+
+        ProblemDetail problem = new GlobalExceptionHandler()
+                .handleMethodArgumentNotValidException(new MethodArgumentNotValidException(parameter, result));
+
+        assertEquals(400, problem.getStatus());
+        assertEquals("Invalid request body", problem.getDetail());
+        Map<?, ?> errors = (Map<?, ?>) problem.getProperties().get("errors");
+        assertEquals("must be greater than 0; must be less than or equal to 5", errors.get("rating"));
+        assertEquals("must not be blank", errors.get("heading"));
     }
 
     @Test

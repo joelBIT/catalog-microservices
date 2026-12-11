@@ -16,35 +16,42 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    @ExceptionHandler({MethodArgumentNotValidException.class})
-    public ResponseEntity<?> handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
-        Map<String, String> errors = new HashMap<>();
-        exception.getBindingResult().getAllErrors().forEach(
-                error -> {
-                    String fieldName = error instanceof FieldError fe ? fe.getField() : error.getObjectName();
-                    String errorMessage = error.getDefaultMessage();
-                    errors.put(fieldName, errorMessage);
-                }
-        );
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ProblemDetail handleMethodArgumentNotValidException(MethodArgumentNotValidException exception) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        exception.getBindingResult().getAllErrors().forEach(error -> {
+            String fieldName = error instanceof FieldError fe ? fe.getField() : error.getObjectName();
+            String message = Objects.requireNonNullElse(error.getDefaultMessage(), "invalid");
+            errors.merge(fieldName, message, (first, second) -> first + "; " + second);
+        });
 
-        logger.error("MethodArgumentNotValidException", exception);
-        return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
+        logger.warn("Validation failed: {}", errors);
+        return validationProblem("Invalid request body", errors);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
     public ProblemDetail handleConstraintViolationException(ConstraintViolationException exception) {
-        Map<String, String> errors = new HashMap<>();
-        exception.getConstraintViolations().forEach(v -> errors.put(v.getPropertyPath().toString(), v.getMessage()));
-        logger.warn("ConstraintViolationException {}", errors);
-        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request parameters: " + errors);
+        Map<String, String> errors = new LinkedHashMap<>();
+        exception.getConstraintViolations().forEach(violation -> {
+            String path = violation.getPropertyPath().toString();
+            String name = path.substring(path.lastIndexOf('.') + 1); // "getGames.pageNumber" -> "pageNumber"
+            errors.merge(name, violation.getMessage(), (first, second) -> first + "; " + second);
+        });
+
+        logger.warn("Constraint violation: {}", errors);
+        return validationProblem("Invalid request parameters", errors);
+    }
+
+    private static ProblemDetail validationProblem(String detail, Map<String, String> errors) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detail);
+        problem.setProperty("errors", errors);
+        return problem;
     }
 
     @ExceptionHandler({MethodArgumentTypeMismatchException.class})
