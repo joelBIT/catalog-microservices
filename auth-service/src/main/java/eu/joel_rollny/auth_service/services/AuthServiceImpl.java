@@ -23,6 +23,8 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
 
+import static eu.joel_rollny.auth_service.utils.PasswordPolicy.requireBcryptCompatible;
+
 @Service
 public class AuthServiceImpl implements AuthService {
     private final AuthRepository authRepository;
@@ -69,6 +71,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public void changePassword(String currentPassword, String newPassword, long userId) {
+        requireBcryptCompatible(newPassword);
         User user = authRepository.findById(userId).orElseThrow(() -> new NotFoundException("User not found"));
 
         if (!passwordEncoder.matches(currentPassword, user.getPasswordHash())) {
@@ -112,6 +115,7 @@ public class AuthServiceImpl implements AuthService {
     @Override
     @Transactional
     public UserDTO signUp(CredentialsDTO credentials) {
+        requireBcryptCompatible(credentials.password());
         String normalizedEmail = credentials.email().trim().toLowerCase(Locale.ROOT);
 
         if (authRepository.existsByEmail(normalizedEmail)) {
