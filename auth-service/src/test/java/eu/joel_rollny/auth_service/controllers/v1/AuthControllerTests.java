@@ -2,6 +2,7 @@ package eu.joel_rollny.auth_service.controllers.v1;
 
 import eu.joel_rollny.auth_service.dto.CredentialsDTO;
 import eu.joel_rollny.auth_service.dto.UserDTO;
+import eu.joel_rollny.auth_service.security.SessionSecurity;
 import eu.joel_rollny.auth_service.services.AuthService;
 import jakarta.servlet.ServletException;
 import org.junit.jupiter.api.AfterEach;
@@ -52,13 +53,15 @@ public class AuthControllerTests {
     private AuthenticationManager authenticationManager;
     @Mock
     private SecurityContextRepository securityContextRepository;
+    @Mock
+    private SessionSecurity sessionSecurity;
 
     private AuthController controller;
     private MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        controller = new AuthController(authService, authenticationManager, securityContextRepository);
+        controller = new AuthController(authService, authenticationManager, securityContextRepository, sessionSecurity);
         mockMvc = MockMvcBuilders.standaloneSetup(controller)
                 // resolves @AuthenticationPrincipal Jwt from the SecurityContextHolder
                 .setCustomArgumentResolvers(new AuthenticationPrincipalArgumentResolver())
