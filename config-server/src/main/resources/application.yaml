@@ -1,6 +1,10 @@
 spring:
   application:
     name: config-server
+  config:
+    import:
+      - optional:file:.env[.properties]
+      - optional:file:config-server/.env[.properties]
   cloud:
     config:
       server:
@@ -8,7 +12,7 @@ spring:
           uri: https://github.com/joelBIT/catalog-microservices-configs.git # config repository uri
           default-label: main # branch to fetch
           username: joelBIT
-          password: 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 # fine-grained token with ONLY read access to config files
+          password: ${CONFIG_GIT_TOKEN}
           clone-on-start: true
 server:
   port: 8888
