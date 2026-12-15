@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 /**
  * A client should not be allowed to update anything in this entity (only via the AuthService or by an admin) except
@@ -42,10 +42,10 @@ public class User {
     private Profile profile;
 
     @Column(updatable = false, nullable = false)
-    private LocalDateTime created;
+    private Instant created;
 
     @Column(insertable = false)
-    private LocalDateTime lastModified;
+    private Instant lastModified;
 
     public Long getId() {
         return id;
@@ -110,11 +110,11 @@ public class User {
 
     @PrePersist
     public void onSave() {
-        this.created = LocalDateTime.now();
+        this.created = Instant.now();
     }
 
     @PreUpdate
     public void onUpdate() {
-        this.lastModified = LocalDateTime.now();
+        this.lastModified = Instant.now();
     }
 }

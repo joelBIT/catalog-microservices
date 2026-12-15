@@ -4,8 +4,8 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
 
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "GAMES")
@@ -41,10 +41,10 @@ public class Game {
     private LocalDate releaseDate;
 
     @Column(updatable = false, nullable = false)
-    private LocalDateTime created;
+    private Instant created;
 
     @Column(insertable = false)
-    private LocalDateTime lastModified;
+    private Instant lastModified;
 
     public Long getId() {
         return id;
@@ -133,11 +133,11 @@ public class Game {
 
     @PrePersist
     public void onSave() {
-        this.created = LocalDateTime.now();
+        this.created = Instant.now();
     }
 
     @PreUpdate
     public void onUpdate() {
-        this.lastModified = LocalDateTime.now();
+        this.lastModified = Instant.now();
     }
 }

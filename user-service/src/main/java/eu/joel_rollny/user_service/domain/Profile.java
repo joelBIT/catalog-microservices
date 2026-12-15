@@ -3,8 +3,8 @@ package eu.joel_rollny.user_service.domain;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Positive;
 
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "PROFILES")
@@ -29,6 +29,12 @@ public class Profile {
     private String bio;
 
     private LocalDate birthDate;
+
+    @Column(updatable = false, nullable = false)
+    private Instant created;
+
+    @Column(insertable = false)
+    private Instant lastModified;
 
     public Long getId() {
         return id;
@@ -94,12 +100,6 @@ public class Profile {
         this.birthDate = birthDate;
     }
 
-    @Column(updatable = false, nullable = false)
-    private LocalDateTime created;
-
-    @Column(insertable = false)
-    private LocalDateTime lastModified;
-
     @Override
     public String toString() {
         return String.format("Profile[%S]", this.id);
@@ -107,11 +107,11 @@ public class Profile {
 
     @PrePersist
     public void onSave() {
-        this.created = LocalDateTime.now();
+        this.created = Instant.now();
     }
 
     @PreUpdate
     public void onUpdate() {
-        this.lastModified = LocalDateTime.now();
+        this.lastModified = Instant.now();
     }
 }

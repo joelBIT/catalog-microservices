@@ -3,7 +3,7 @@ package eu.joel_rollny.auth_service.domain;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Locale;
@@ -47,10 +47,10 @@ public class User {
     private long securityVersion;
 
     @Column(updatable = false, nullable = false)
-    private LocalDateTime created;
+    private Instant created;
 
     @Column(insertable = false)
-    private LocalDateTime lastModified;
+    private Instant lastModified;
 
     public Long getId() {
         return id;
@@ -120,11 +120,11 @@ public class User {
 
     @PrePersist
     public void onSave() {
-        this.created = LocalDateTime.now();
+        this.created = Instant.now();
     }
 
     @PreUpdate
     public void onUpdate() {
-        this.lastModified = LocalDateTime.now();
+        this.lastModified = Instant.now();
     }
 }

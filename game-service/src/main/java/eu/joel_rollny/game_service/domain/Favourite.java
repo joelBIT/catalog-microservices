@@ -2,7 +2,7 @@ package eu.joel_rollny.game_service.domain;
 
 import jakarta.persistence.*;
 
-import java.time.LocalDateTime;
+import java.time.Instant;
 
 @Entity
 @Table(name = "FAVOURITES",
@@ -23,7 +23,7 @@ public class Favourite {
     private Game game;
 
     @Column(updatable = false, nullable = false)
-    private LocalDateTime created;
+    private Instant created;
 
     public Long getId() {
         return id;
@@ -56,6 +56,6 @@ public class Favourite {
 
     @PrePersist
     public void onSave() {
-        this.created = LocalDateTime.now();
+        this.created = Instant.now();
     }
 }
